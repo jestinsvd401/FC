@@ -2,7 +2,7 @@
 
 Next.js (App Router) helpdesk for migrant workers in Taiwan: emergency hotlines, anonymous chat, health navigation, workplace safety, self-check, community, and home-country guides. Staff use `/admin` (ADMIN role only).
 
-Stack: **Next.js 16**, **TypeScript**, **Tailwind CSS**, **Prisma** (PostgreSQL), **Zod**, **React Hook Form**, **lucide-react**.
+Stack: **Next.js 16**, **TypeScript**, **Tailwind CSS**, **Prisma** (PostgreSQL), **Zod**, **React Hook Form**, **lucide-react**. Installable as a **PWA** (`display: standalone`, service worker at `/sw.js`, manifest at `/manifest.webmanifest`).
 
 ## Environment variables
 
