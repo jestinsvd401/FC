@@ -100,7 +100,7 @@ export function HealthNav() {
     <div className="space-y-8">
       <h1 className="text-3xl font-black text-zinc-950">{dictionary.nav.healthNav}</h1>
 
-      <section className="space-y-3">
+      <section id="nhi" className="scroll-mt-24 space-y-3">
         <h2 className="text-xl font-black">{dictionary.health.nhiTitle}</h2>
         {loading && nhiCards.length === 0 ? <CardSkeleton /> : null}
         {!loading && nhiCards.length === 0 ? (
@@ -131,7 +131,7 @@ export function HealthNav() {
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section id="clinics" className="scroll-mt-24 space-y-3">
         <h2 className="text-xl font-black">{dictionary.health.clinicsTitle}</h2>
         <label className="block">
           <span className="sr-only">{dictionary.health.searchClinics}</span>
@@ -204,7 +204,10 @@ export function HealthNav() {
         )}
       </section>
 
-      <section className="space-y-3 rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 shadow-[4px_4px_0_#09090b]">
+      <section
+        id="symptoms"
+        className="scroll-mt-24 space-y-3 rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 shadow-[4px_4px_0_#09090b]"
+      >
         <h2 className="text-xl font-black">{dictionary.health.symptomsTitle}</h2>
         <p className="font-semibold">{dictionary.health.symptomsHint}</p>
         <div className="grid grid-cols-2 gap-2">

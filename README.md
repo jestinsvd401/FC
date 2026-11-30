@@ -33,7 +33,7 @@ Open [http://localhost:3000](http://localhost:3000). Staff back office: [http://
 - **Language counselor (EN):** `counselor.en@example.com` / `helpdesk-admin` → inbox at `/staff/desk`
 - New administrators and language staff register from `/staff`, then wait for Super Admin admission. They can update their profile at `/staff/profile`.
 
-Visitor demo: Home → Anonymous Chat (or Health / Safety / …) → choose language → pick **Medical**, **Legal**, or **Counselor** if admitted staff exists for that language. Chat links only to `LANGUAGE_STAFF` with matching language, matching desk kind, and `ADMITTED` status. Use a second browser (or incognito) to reply as language staff. Super Admin traces every conversation.
+Visitor demo: Home icons pick a language first, then section options. **Anonymous Chat** is Medical / Legal / Counselor (admitted language staff only). **Emergency** is 1955 / 110 / 119 / 113. **Self-Check**, **Health**, **Safety**, **Community**, and **Home country** have their own options (not chat desks). Chat links only to `LANGUAGE_STAFF` with matching language, matching desk kind, and `ADMITTED` status. Use a second browser to reply as language staff. Super Admin traces chats at `/staff/super/chats`.
 
 If Postgres is down:
 

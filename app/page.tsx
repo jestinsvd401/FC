@@ -32,8 +32,7 @@ export default function HomePage() {
 
       <section className="grid gap-4" aria-label="Quick access">
         <DashboardCard
-          href="tel:1955"
-          external
+          href="/visit?intent=emergency"
           tone="emergency"
           icon={PhoneCall}
           title={dictionary.home.emergencyHotlines}

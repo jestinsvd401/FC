@@ -59,7 +59,10 @@ export function SelfCheck() {
     <div className="space-y-6">
       <h1 className="text-3xl font-black">{dictionary.checkIn.title}</h1>
 
-      <section className="rounded-2xl border-4 border-zinc-950 bg-emerald-800 p-5 text-white shadow-[4px_4px_0_#09090b]">
+      <section
+        id="breathe"
+        className="scroll-mt-24 rounded-2xl border-4 border-zinc-950 bg-emerald-800 p-5 text-white shadow-[4px_4px_0_#09090b]"
+      >
         <p className="text-lg font-black">{dictionary.checkIn.breatheTitle}</p>
         <div className="mt-4 flex flex-col items-center gap-3">
           <div className="mh-breathe flex size-36 items-center justify-center rounded-full border-4 border-zinc-950 bg-amber-300 text-center text-lg font-black text-zinc-950">
@@ -73,7 +76,7 @@ export function SelfCheck() {
       </p>
 
       {step === 1 ? (
-        <label className="block rounded-2xl border-4 border-zinc-950 bg-white p-4">
+        <label id="mood" className="block scroll-mt-24 rounded-2xl border-4 border-zinc-950 bg-white p-4">
           <span className="text-xl font-black">{dictionary.checkIn.moodLabel}</span>
           <input
             type="range"
@@ -151,7 +154,7 @@ export function SelfCheck() {
       ) : null}
 
       {recent.length > 0 ? (
-        <section>
+        <section id="recent" className="scroll-mt-24">
           <h2 className="text-xl font-black">{dictionary.checkIn.recent}</h2>
           <ul className="mt-2 space-y-2">
             {recent.map((item) => (

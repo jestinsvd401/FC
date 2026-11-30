@@ -74,6 +74,13 @@ export function SafetyGuides() {
       .filter((row): row is NonNullable<typeof row> => row !== null);
   }, [guides]);
 
+  useEffect(() => {
+    const industry = new URLSearchParams(window.location.search).get("industry");
+    if (!industry) return;
+    const match = industryGuides.find(({ parsed }) => parsed.industry === industry);
+    if (match) setOpenId(match.guide.id);
+  }, [industryGuides]);
+
   return (
     <div className="space-y-6">
       <div>

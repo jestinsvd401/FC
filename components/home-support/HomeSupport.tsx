@@ -15,8 +15,10 @@ export function HomeSupport() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [topic, setTopic] = useState<string | null>(null);
 
   useEffect(() => {
+    setTopic(new URLSearchParams(window.location.search).get("topic"));
     const params = new URLSearchParams({
       category: "HOME_COUNTRY",
       language: locale,
@@ -40,6 +42,11 @@ export function HomeSupport() {
       return { guide, parsed };
     })
     .filter((row): row is { guide: GuideRecord; parsed: HomeGuideContent } => row !== null);
+
+  useEffect(() => {
+    if (!topic || cards.length === 0) return;
+    setOpenId(cards[0].guide.id);
+  }, [topic, cards]);
 
   return (
     <div className="space-y-6">
@@ -66,7 +73,9 @@ export function HomeSupport() {
               </button>
               {openId === guide.id ? (
                 <div className="space-y-3 border-t-4 border-zinc-950 bg-white p-4 text-zinc-950">
-                  {parsed.faqs.map((faq) => (
+                  {parsed.faqs
+                    .filter((faq) => !topic || faq.topic === topic)
+                    .map((faq) => (
                     <div
                       key={faq.question}
                       className="rounded-xl border-4 border-zinc-950 p-3"

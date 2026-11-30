@@ -84,7 +84,7 @@ export function CommunityBoard() {
         ))}
       </section>
 
-      <section className="space-y-3">
+      <section id="groups" className="scroll-mt-24 space-y-3">
         <h2 className="text-xl font-black">{dictionary.community.groups}</h2>
         {groups.map((group) => (
           <article
@@ -108,7 +108,7 @@ export function CommunityBoard() {
         ))}
       </section>
 
-      <section className="space-y-3">
+      <section id="events" className="scroll-mt-24 space-y-3">
         <h2 className="text-xl font-black">{dictionary.community.events}</h2>
         {events.map((event) => (
           <article
