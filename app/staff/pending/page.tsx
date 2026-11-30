@@ -11,17 +11,28 @@ export default function StaffPendingPage() {
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    void fetch("/api/auth/me")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { item?: { staffStatus: string; role: string } } | null) => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    async function check() {
+      try {
+        const response = await fetch("/api/auth/me");
+        const data = (await (response.ok ? response.json() : null)) as
+          | { item?: { staffStatus: string; role: string } }
+          | null;
         const next = data?.item?.staffStatus ?? null;
         setStatus(next);
         if (data?.item && next === "ADMITTED") {
           router.replace(postLoginPath(data.item.role, next));
           router.refresh();
         }
-      })
-      .catch(() => setStatus(null));
+      } catch {
+        setStatus(null);
+      }
+    }
+    void check();
+    timer = setInterval(() => void check(), 2500);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [router]);
 
   const rejected = status === "REJECTED";

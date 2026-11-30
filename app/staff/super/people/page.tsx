@@ -19,7 +19,7 @@ type Person = {
   deskKind: string;
 };
 
-const ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER", "VOLUNTEER"] as const;
+const ROLES = ["ADMIN", "LANGUAGE_STAFF", "SUPER_ADMIN"] as const;
 
 export default function SuperPeoplePage() {
   const { dictionary } = useLanguage();
@@ -33,7 +33,7 @@ export default function SuperPeoplePage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<(typeof ROLES)[number]>("LANGUAGE_STAFF");
+  const [role, setRole] = useState<(typeof ROLES)[number]>("ADMIN");
   const [languagePref, setLanguagePref] = useState<Locale>("en");
   const [deskKind, setDeskKind] = useState("COUNSELOR");
 
@@ -85,11 +85,16 @@ export default function SuperPeoplePage() {
   }
 
   async function setStatus(id: string, staffStatus: Person["staffStatus"]) {
-    await fetch("/api/staff/members", {
+    setFormError("");
+    const response = await fetch("/api/staff/members", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, staffStatus }),
     });
+    if (!response.ok) {
+      setFormError(dictionary.common.error);
+      return;
+    }
     load();
   }
 

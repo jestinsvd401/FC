@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { jsonError } from "@/lib/http";
+import { findStaffByEmail } from "@/lib/staff-data";
 import { isAccountRole, isDeskAdminRole, isStaffRole } from "@/lib/staff-roles";
 
 export const ADMIN_COOKIE = "mh_role";
@@ -12,11 +13,26 @@ export function demoAdminPassword() {
 
 export async function getSession() {
   const jar = await cookies();
-  return {
-    role: jar.get(ADMIN_COOKIE)?.value ?? null,
-    email: jar.get(ADMIN_EMAIL_COOKIE)?.value ?? null,
-    status: jar.get(STAFF_STATUS_COOKIE)?.value ?? null,
-  };
+  const email = jar.get(ADMIN_EMAIL_COOKIE)?.value ?? null;
+  let role = jar.get(ADMIN_COOKIE)?.value ?? null;
+  let status = jar.get(STAFF_STATUS_COOKIE)?.value ?? null;
+  if (email) {
+    const user = await findStaffByEmail(email);
+    if (user) {
+      role = user.role;
+      status = user.staffStatus;
+      if (
+        jar.get(ADMIN_COOKIE)?.value !== role ||
+        jar.get(STAFF_STATUS_COOKIE)?.value !== status
+      ) {
+        const options = cookieOptions();
+        jar.set(ADMIN_COOKIE, role, options);
+        jar.set(ADMIN_EMAIL_COOKIE, email, options);
+        jar.set(STAFF_STATUS_COOKIE, status, options);
+      }
+    }
+  }
+  return { role, email, status };
 }
 
 export async function getAdminRole() {
