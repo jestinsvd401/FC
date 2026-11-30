@@ -197,6 +197,21 @@ const HERO_TITLE = "At Your Service 24/7";
 const HERO_BODY =
   "Serving the migrants in Taiwan- Especially for their physical and mental health";
 
+export async function getHeroMedia() {
+  try {
+    const row = await prisma.announcement.findUnique({ where: { id: HERO_POST_ID } });
+    if (!row?.published || !row.mediaUrl) return { item: null, source: "postgres" as const };
+    return { item: mapAnnouncement(row), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("getHeroMedia", error);
+    const item =
+      memoryStore().announcements.find(
+        (row) => row.id === HERO_POST_ID && row.published && Boolean(row.mediaUrl),
+      ) ?? null;
+    return { item, source: "catalog" as const };
+  }
+}
+
 export async function postHeroMedia(input: { mediaUrl: string; mediaKind: "image" | "video" }) {
   const now = new Date();
   try {

@@ -157,16 +157,31 @@ export default function SuperAnnouncementsPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={mediaUrl} alt="" className="max-h-48 w-full rounded-xl border-4 border-zinc-950 object-cover" />
             )}
-            <button
-              type="button"
-              className="min-h-11 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black"
-              onClick={() => {
-                setMediaUrl(null);
-                setMediaKind(null);
-              }}
-            >
-              {dictionary.super.removeMedia}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="min-h-11 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black"
+                onClick={() => {
+                  setMediaUrl(null);
+                  setMediaKind(null);
+                }}
+              >
+                {dictionary.super.removeMedia}
+              </button>
+              <button
+                type="button"
+                className="min-h-11 rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 text-sm font-black"
+                onClick={() => {
+                  void fetch("/api/admin/hero", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ mediaUrl, mediaKind }),
+                  });
+                }}
+              >
+                {dictionary.admin.setHero}
+              </button>
+            </div>
           </div>
         ) : null}
         {uploading ? <p className="font-black">{dictionary.common.loading}</p> : null}

@@ -218,6 +218,8 @@ const en: Dictionary = {
     mediaEmpty: "No uploaded files yet.",
     postHome: "Post to Home announcements and News",
     postedHome: "Posted to Home announcements and News.",
+    setHero: "Set as Home hero video",
+    heroSet: "This file now plays on the Home hero.",
   },
   staff: {
     entryTitle: "Staff",
@@ -292,7 +294,7 @@ const en: Dictionary = {
     hubTitle: "Super Admin hub",
     hubIntro: "Only Super Admin can manage announcements, app content, Home icons, and registered admins.",
     announcements: "Announcements",
-    announcementsHint: "Create, edit, or remove Home announcements and News posts. Upload a photo or video to show it there, not in the Home hero.",
+    announcementsHint: "Create, edit, or remove Home announcements and News posts. Super Admin can also set the Home hero video.",
     media: "Hero photo or video",
     mediaHint: "Use the computer file picker (Downloads, Desktop, or any folder). Photos, videos, or PDF up to 10 MB. Camera and photo library are optional, not required.",
     uploadMedia: "Upload media",

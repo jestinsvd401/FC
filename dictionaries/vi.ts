@@ -217,6 +217,8 @@ const vi: Dictionary = {
     mediaEmpty: "Chưa có tệp tải lên.",
     postHome: "Đăng lên thông báo Trang chủ và Tin tức",
     postedHome: "Đã đăng lên thông báo Trang chủ và Tin tức.",
+    setHero: "Đặt làm video hero Trang chủ",
+    heroSet: "Tệp này đang phát trên hero Trang chủ.",
   },
   staff: {
     entryTitle: "Nhân sự",
