@@ -217,6 +217,8 @@ const id: Dictionary = {
     mediaEmpty: "Belum ada file unggahan.",
     postHome: "Pasang di pengumuman Beranda dan Berita",
     postedHome: "Dipasang di pengumuman Beranda dan Berita.",
+    setHero: "Jadikan video hero Beranda",
+    heroSet: "File ini sekarang diputar di hero Beranda.",
   },
   staff: {
     entryTitle: "Staf",

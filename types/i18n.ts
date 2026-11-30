@@ -217,6 +217,8 @@ export type Dictionary = {
     mediaEmpty: string;
     postHome: string;
     postedHome: string;
+    setHero: string;
+    heroSet: string;
   };
   staff: {
     entryTitle: string;

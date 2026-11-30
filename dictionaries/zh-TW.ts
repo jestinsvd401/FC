@@ -215,6 +215,8 @@ const zhTW: Dictionary = {
     mediaEmpty: "尚未上傳檔案。",
     postHome: "發布到首頁公告與最新消息",
     postedHome: "已發布到首頁公告與最新消息。",
+    setHero: "設為首頁主視覺影片",
+    heroSet: "此檔案現在會在首頁主視覺播放。",
   },
   staff: {
     entryTitle: "工作人員",

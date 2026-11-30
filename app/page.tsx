@@ -43,6 +43,7 @@ export default function HomePage() {
   const { dictionary, locale } = useLanguage();
   const [icons, setIcons] = useState<HomeIconRecord[]>(defaultRecords);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
+  const [hero, setHero] = useState<AnnouncementRecord | null>(null);
 
   useEffect(() => {
     void fetch("/api/home-icons")
@@ -59,6 +60,13 @@ export default function HomePage() {
       .then((data: { items?: AnnouncementRecord[] }) => setAnnouncements(data.items ?? []))
       .catch(() => undefined);
   }, [locale]);
+
+  useEffect(() => {
+    void fetch("/api/hero")
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((data: { item?: AnnouncementRecord | null }) => setHero(data.item ?? null))
+      .catch(() => setHero(null));
+  }, []);
 
   const labels = useMemo(
     () =>
@@ -108,7 +116,7 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       <section className="relative min-h-[22rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[28rem]">
-        <HeroBackdrop src={null} kind={null} />
+        <HeroBackdrop src={hero?.mediaUrl ?? null} kind={hero?.mediaKind ?? null} />
         <div className="absolute inset-0 bg-zinc-950/20" />
         <div className="relative flex min-h-[22rem] items-center justify-center p-4 sm:min-h-[28rem] sm:p-8">
           <div className="w-full max-w-3xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-4 py-6 text-center shadow-[6px_6px_0_#09090b] sm:px-8 sm:py-10">
@@ -137,15 +145,18 @@ export default function HomePage() {
       </section>
 
       {cards.length > 0 ? (
-        <section className="space-y-2" aria-label={dictionary.super.announcements}>
+        <section className="space-y-1.5" aria-label={dictionary.super.announcements}>
           {cards.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 text-zinc-950 shadow-[4px_4px_0_#09090b]"
+              className="rounded-lg border-2 border-zinc-950 bg-amber-300 px-3 py-1.5 text-zinc-950"
             >
-              <h2 className="text-xl font-black">{item.title}</h2>
-              <p className="mt-1 text-sm font-semibold leading-snug">{item.body}</p>
-              <AnnouncementMedia item={item} />
+              <h2 className="text-sm font-black leading-tight">{item.title}</h2>
+              <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug">{item.body}</p>
+              <AnnouncementMedia
+                item={item}
+                className="mt-1 max-h-20 w-full rounded-md border-2 border-zinc-950"
+              />
             </article>
           ))}
         </section>

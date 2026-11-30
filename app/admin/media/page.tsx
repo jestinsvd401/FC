@@ -23,6 +23,8 @@ export default function AdminMediaPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [posted, setPosted] = useState<string | null>(null);
+  const [heroId, setHeroId] = useState<string | null>(null);
+  const [isSuper, setIsSuper] = useState(false);
 
   const load = useCallback(() => {
     setError(false);
@@ -41,6 +43,15 @@ export default function AdminMediaPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    void fetch("/api/auth/me")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { item?: { role?: string } } | null) => {
+        setIsSuper(data?.item?.role === "SUPER_ADMIN");
+      })
+      .catch(() => setIsSuper(false));
+  }, []);
 
   async function onFile(file: File) {
     setBusy(true);
@@ -63,6 +74,21 @@ export default function AdminMediaPage() {
         setPosted(result.id);
       }
       load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function setHero(item: MediaListItem) {
+    if (item.kind === "doc") return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/hero", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mediaUrl: item.url, mediaKind: item.kind }),
+      });
+      if (response.ok) setHeroId(item.id);
     } finally {
       setBusy(false);
     }
@@ -111,7 +137,20 @@ export default function AdminMediaPage() {
               {item.filename} · {item.kind}
             </p>
             {posted === item.id ? <p className="text-sm font-black text-emerald-800">{dictionary.admin.postedHome}</p> : null}
+            {heroId === item.id ? (
+              <p className="text-sm font-black text-emerald-800">{dictionary.admin.heroSet}</p>
+            ) : null}
             <div className="mt-2 flex flex-wrap gap-2">
+              {isSuper && item.kind !== "doc" ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="min-h-11 rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 text-sm font-black"
+                  onClick={() => void setHero(item)}
+                >
+                  {dictionary.admin.setHero}
+                </button>
+              ) : null}
               <button
                 type="button"
                 disabled={busy}

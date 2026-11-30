@@ -218,6 +218,8 @@ const tl: Dictionary = {
     mediaEmpty: "Wala pang na-upload na file.",
     postHome: "I-post sa Home announcements at News",
     postedHome: "Na-post sa Home announcements at News.",
+    setHero: "Itakda bilang Home hero video",
+    heroSet: "Ito na ang nagpe-play sa Home hero.",
   },
   staff: {
     entryTitle: "Staff",
