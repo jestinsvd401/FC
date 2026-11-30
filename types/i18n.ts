@@ -22,6 +22,26 @@ export type Dictionary = {
     showMenu: string;
     officialSite: string;
   };
+  org: {
+    about: string;
+    news: string;
+    services: string;
+    international: string;
+    support: string;
+    mission: string;
+    whoWeAre: string;
+    contact: string;
+    latestNews: string;
+    stories: string;
+    events: string;
+    helpdesk: string;
+    partnerships: string;
+    advocacy: string;
+    network: string;
+    donate: string;
+    volunteer: string;
+    partner: string;
+  };
   home: {
     emergencyHotlines: string;
     emergencyHotlinesHint: string;
