@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archivo_Black } from "next/font/google";
-import { ChevronDown, ExternalLink, LogIn, Menu, PanelTopClose } from "lucide-react";
+import { ChevronDown, ExternalLink, Menu, PanelTopClose } from "lucide-react";
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -27,7 +27,6 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [officeOpen, setOfficeOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
 
   useEffect(() => {
     const stored = window.sessionStorage.getItem(MENU_KEY);
@@ -38,7 +37,6 @@ export function Header() {
   useEffect(() => {
     setOpenGroup(null);
     setOfficeOpen(false);
-    setLoginOpen(false);
   }, [pathname]);
 
   function toggleMenu() {
@@ -48,7 +46,6 @@ export function Header() {
       return next;
     });
     setOpenGroup(null);
-    setLoginOpen(false);
   }
 
   const loginItems = loginOptions(dictionary);
@@ -80,7 +77,6 @@ export function Header() {
             onClick={() => {
               setOfficeOpen((open) => !open);
               setOpenGroup(null);
-              setLoginOpen(false);
             }}
             className="relative block size-16 overflow-hidden rounded-full border-4 border-zinc-950 bg-white shadow-[3px_3px_0_#09090b] sm:size-20"
             aria-expanded={officeOpen}
@@ -142,45 +138,6 @@ export function Header() {
 
         <div className="relative z-10 flex shrink-0 items-center gap-2">
           <ActionArea compact />
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setLoginOpen((open) => !open);
-                setOfficeOpen(false);
-                setOpenGroup(null);
-              }}
-              className="inline-flex min-h-12 items-center gap-1 rounded-xl border-4 border-zinc-950 bg-zinc-950 px-2 text-sm font-black text-amber-300 hover:bg-white hover:text-zinc-950 sm:px-3"
-              aria-expanded={loginOpen}
-              aria-haspopup="menu"
-              title={dictionary.nav.loginArea}
-            >
-              <LogIn className="size-5" strokeWidth={2.5} aria-hidden />
-              <span className="hidden sm:inline">{dictionary.nav.loginArea}</span>
-            </button>
-            {loginOpen ? (
-              <div
-                role="menu"
-                aria-label={dictionary.nav.loginArea}
-                className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
-              >
-                <p className="px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
-                  {dictionary.nav.loginArea}
-                </p>
-                {loginItems.map((item) => (
-                  <Link
-                    key={`bar-${item.href}`}
-                    role="menuitem"
-                    href={item.href}
-                    onClick={() => setLoginOpen(false)}
-                    className="mt-1 block min-h-12 rounded-xl px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-          </div>
           <button
             type="button"
             onClick={toggleMenu}
@@ -226,7 +183,6 @@ export function Header() {
                         aria-label={`${group.label} menu`}
                         onClick={() => {
                           setOpenGroup(expanded ? null : group.id);
-                          setLoginOpen(false);
                           setOfficeOpen(false);
                         }}
                         className={`inline-flex min-h-11 items-center rounded-r-xl border-4 border-zinc-950 px-2 ${
@@ -264,61 +220,6 @@ export function Header() {
                   </li>
                 );
               })}
-              <li className="relative">
-                <div className="flex">
-                  <Link
-                    href="/staff/login"
-                    className={`inline-flex min-h-11 items-center rounded-l-xl border-4 border-r-0 border-zinc-950 px-3 text-sm font-black ${
-                      pathname.startsWith("/staff")
-                        ? "bg-zinc-950 text-amber-300"
-                        : "bg-zinc-950 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                    }`}
-                  >
-                    {dictionary.nav.loginArea}
-                  </Link>
-                  <button
-                    type="button"
-                    aria-expanded={openGroup === "login"}
-                    aria-haspopup="menu"
-                    aria-label={`${dictionary.nav.loginArea} menu`}
-                    onClick={() => {
-                      setOpenGroup(openGroup === "login" ? null : "login");
-                      setLoginOpen(false);
-                      setOfficeOpen(false);
-                    }}
-                    className={`inline-flex min-h-11 items-center rounded-r-xl border-4 border-zinc-950 px-2 ${
-                      openGroup === "login" || pathname.startsWith("/staff")
-                        ? "bg-zinc-950 text-amber-300"
-                        : "bg-zinc-950 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                    }`}
-                  >
-                    <ChevronDown
-                      className={`size-5 transition ${openGroup === "login" ? "rotate-180" : ""}`}
-                      strokeWidth={2.5}
-                      aria-hidden
-                    />
-                  </button>
-                </div>
-                {openGroup === "login" ? (
-                  <ul
-                    role="menu"
-                    className="absolute right-0 z-50 mt-1 min-w-[16rem] rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24] sm:left-0 sm:right-auto"
-                  >
-                    {loginItems.map((item) => (
-                      <li key={`nav-${item.href}`} role="none">
-                        <Link
-                          role="menuitem"
-                          href={item.href}
-                          onClick={() => setOpenGroup(null)}
-                          className="block min-h-11 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </li>
             </ul>
           </nav>
           <div className="mx-auto flex max-w-5xl justify-end px-3 pb-2">
