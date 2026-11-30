@@ -32,6 +32,10 @@ export type ChatSessionRecord = {
   linkageOk: boolean;
   staffEmail?: string | null;
   staffName?: string | null;
+  staffRole?: string | null;
+  workerEmail?: string | null;
+  workerName?: string | null;
+  workerRole?: string | null;
   createdAt: string;
 };
 

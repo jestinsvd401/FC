@@ -279,7 +279,7 @@ const vi: Dictionary = {
     language: "Ngôn ngữ bàn",
     email: "Email",
     traces: "Truy vết chat",
-    tracesHint: "Mọi cuộc trò chuyện với khớp ngôn ngữ, trạng thái duyệt và vai.",
+    tracesHint: "Mọi chat giữa quản trị đã đăng ký, nhân sự và người dùng, gồm cả hai bên và tin nhắn.",
     inboxEmpty: "Chưa có cuộc trò chuyện.",
     deskKind: "Loại hỗ trợ",
   },

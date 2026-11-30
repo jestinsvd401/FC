@@ -63,7 +63,16 @@ export default function SuperChatTracesPage() {
                   return `${label} · ${item.language} · ${item.status}`;
                 })()}
               </p>
-              <p className="text-sm font-bold break-all">{item.staffEmail || "unassigned"}</p>
+              <p className="text-sm font-bold break-all">
+                {dictionary.staff.userAccount}: {item.workerName || item.workerEmail || item.workerId}
+                {item.workerRole ? ` · ${item.workerRole}` : ""}
+                {item.workerEmail && item.workerName ? ` · ${item.workerEmail}` : ""}
+              </p>
+              <p className="text-sm font-bold break-all">
+                {dictionary.staff.registeredStaff}: {item.staffName || item.staffEmail || "unassigned"}
+                {item.staffRole ? ` · ${item.staffRole}` : ""}
+                {item.staffEmail && item.staffName ? ` · ${item.staffEmail}` : ""}
+              </p>
               <p className="text-sm font-bold">
                 {dictionary.chat.langMatch}:{item.languageMatch ? "Y" : "N"} ·{" "}
                 {dictionary.chat.admittedMatch}:{item.admittedMatch ? "Y" : "N"} ·{" "}

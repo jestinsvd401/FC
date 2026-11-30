@@ -277,7 +277,7 @@ const zhTW: Dictionary = {
     language: "平台語言",
     email: "電子郵件",
     traces: "對話追蹤",
-    tracesHint: "每則對話都可核對語言、核准狀態與角色。",
+    tracesHint: "所有註冊管理員、人員與使用者之間的對話，含雙方與訊息。",
     inboxEmpty: "尚無對話。",
     deskKind: "協助類型",
   },

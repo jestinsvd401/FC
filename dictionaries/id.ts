@@ -279,7 +279,7 @@ const id: Dictionary = {
     language: "Bahasa meja",
     email: "Email",
     traces: "Jejak chat",
-    tracesHint: "Setiap percakapan dengan kecocokan bahasa, status diterima, dan peran.",
+    tracesHint: "Semua chat antara admin terdaftar, staf, dan pengguna, termasuk kedua belah pihak dan pesan.",
     inboxEmpty: "Belum ada percakapan.",
     deskKind: "Jenis bantuan",
   },

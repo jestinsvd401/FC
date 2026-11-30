@@ -280,7 +280,7 @@ const en: Dictionary = {
     language: "Desk language",
     email: "Email",
     traces: "Chat traces",
-    tracesHint: "Every conversation with language match, admitted status, and role match.",
+    tracesHint: "All chats among registered admins, staff, and users, with messages and both sides of the conversation.",
     inboxEmpty: "No conversations yet.",
     deskKind: "Help type",
   },
