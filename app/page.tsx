@@ -103,25 +103,20 @@ export default function HomePage() {
     .filter((item) => item.enabled && HOME_ICON_KEYS.includes(item.iconKey))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
-  const withMedia = announcements.filter((item) => item.published && item.mediaUrl);
-  const videos = withMedia.filter((item) => item.mediaKind === "video");
-  const pool = videos.length > 0 ? videos : withMedia;
-  const hero =
-    [...pool].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))[0] ?? null;
-  const cards = announcements.filter((item) => !hero || item.id !== hero.id);
+  const cards = announcements.filter((item) => item.published);
 
   return (
     <div className="space-y-6">
       <section className="relative min-h-[22rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[28rem]">
-        <HeroBackdrop src={hero?.mediaUrl ?? null} kind={hero?.mediaKind ?? null} />
+        <HeroBackdrop src={null} kind={null} />
         <div className="absolute inset-0 bg-zinc-950/20" />
         <div className="relative flex min-h-[22rem] items-center justify-center p-4 sm:min-h-[28rem] sm:p-8">
           <div className="w-full max-w-3xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-4 py-6 text-center shadow-[6px_6px_0_#09090b] sm:px-8 sm:py-10">
             <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-zinc-950 sm:text-6xl">
-              {hero?.title || "At Your Service 24/7"}
+              At Your Service 24/7
             </h1>
             <p className="mt-4 text-xl font-black leading-snug text-white [text-shadow:0_2px_0_#09090b,2px_2px_0_#09090b] sm:text-3xl">
-              {hero?.body || "Serving the migrants in Taiwan- Especially for their physical and mental health"}
+              Serving the migrants in Taiwan- Especially for their physical and mental health
             </p>
           </div>
         </div>

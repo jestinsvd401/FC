@@ -105,11 +105,14 @@ export async function listAnnouncements(opts?: { publishedOnly?: boolean; langua
   }
 }
 
+const HERO_POST_ID = "ann-hero-media";
+
 function filterAnnouncements(
   items: AnnouncementRecord[],
   opts?: { publishedOnly?: boolean; language?: string },
 ) {
   return items.filter((item) => {
+    if (item.id === HERO_POST_ID) return false;
     if (opts?.publishedOnly && !item.published) return false;
     if (opts?.language && item.language !== "all" && item.language !== opts.language) return false;
     return true;
@@ -190,7 +193,6 @@ export async function saveAnnouncement(
   }
 }
 
-const HERO_POST_ID = "ann-hero-media";
 const HERO_TITLE = "At Your Service 24/7";
 const HERO_BODY =
   "Serving the migrants in Taiwan- Especially for their physical and mental health";
@@ -255,12 +257,9 @@ export async function publishMediaToSite(input: {
   mediaKind: "image" | "video";
   filename?: string;
 }) {
-  const hero = await postHeroMedia(input);
   const items = await listAnnouncements();
-  const already = items.find(
-    (item) => item.id !== HERO_POST_ID && item.mediaUrl === input.mediaUrl && item.published,
-  );
-  if (already) return { hero: hero.item, feed: already, source: hero.source };
+  const already = items.find((item) => item.mediaUrl === input.mediaUrl && item.published);
+  if (already) return { feed: already, source: "postgres" as const };
   const stem = (input.filename ?? "").replace(/\.[^.]+$/, "").trim();
   const title = stem.length >= 2 ? stem.slice(0, 160) : "Home update";
   const saved = await saveAnnouncement({
@@ -271,7 +270,7 @@ export async function publishMediaToSite(input: {
     mediaUrl: input.mediaUrl,
     mediaKind: input.mediaKind,
   });
-  return { hero: hero.item, feed: saved.item, source: saved.source };
+  return { feed: saved.item, source: saved.source };
 }
 
 export async function deleteAnnouncement(id: string) {
