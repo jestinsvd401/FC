@@ -12,6 +12,15 @@ export type Dictionary = {
     healthNav: string;
     safetyGuides: string;
     emergency: string;
+    chat: string;
+    health: string;
+    safety: string;
+    community: string;
+    homeSupport: string;
+    staff: string;
+    hideMenu: string;
+    showMenu: string;
+    officialSite: string;
   };
   home: {
     emergencyHotlines: string;
