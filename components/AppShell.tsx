@@ -8,7 +8,7 @@ import { LanguageProvider } from "@/components/providers/LanguageProvider";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isAdmin = pathname.startsWith("/admin");
+  const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/staff");
 
   return (
     <LanguageProvider>

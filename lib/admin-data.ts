@@ -1,6 +1,7 @@
 import { ChatStatus, GuideCategory, Role } from "@prisma/client";
 import { isMissingDatabase } from "@/lib/db-errors";
-import { memoryStore, newId, type AdminUser } from "@/lib/memory-store";
+import { memoryStore, newId, publicStaffUser, type StaffUser } from "@/lib/memory-store";
+export { findUserByEmail } from "@/lib/staff-data";
 import { prisma } from "@/lib/prisma";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
 
@@ -234,12 +235,14 @@ export async function adminListUsers(q: string, page: number, pageSize: number) 
     return { items: rows, total, page, pageSize, source: "postgres" as const };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("adminListUsers", error);
-    const filtered = memoryStore().users.filter((user) => user.email.toLowerCase().includes(query));
+    const filtered = memoryStore()
+      .users.filter((user) => user.email.toLowerCase().includes(query))
+      .map(publicStaffUser);
     return { ...paginate(filtered, page, pageSize), source: "catalog" as const };
   }
 }
 
-export async function adminSetUserRole(id: string, role: AdminUser["role"]) {
+export async function adminSetUserRole(id: string, role: StaffUser["role"]) {
   try {
     const row = await prisma.user.update({
       where: { id },
@@ -252,18 +255,6 @@ export async function adminSetUserRole(id: string, role: AdminUser["role"]) {
     const user = memoryStore().users.find((item) => item.id === id);
     if (!user) return { item: null, source: "catalog" as const };
     user.role = role;
-    return { item: user, source: "catalog" as const };
-  }
-}
-
-export async function findUserByEmail(email: string) {
-  try {
-    return await prisma.user.findUnique({
-      where: { email },
-      select: { id: true, email: true, role: true },
-    });
-  } catch (error) {
-    if (!isMissingDatabase(error)) console.error("findUserByEmail", error);
-    return memoryStore().users.find((item) => item.email === email) ?? null;
+    return { item: publicStaffUser(user), source: "catalog" as const };
   }
 }

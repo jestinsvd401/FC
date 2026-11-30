@@ -5,6 +5,29 @@ export const loginSchema = z.object({
   password: z.string().min(4).max(72),
 });
 
+export const registerSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(4).max(72),
+  displayName: z.string().min(2).max(80),
+  phone: z.string().max(40),
+  organization: z.string().max(120),
+  role: z.enum(["ADMIN", "LANGUAGE_STAFF"]),
+  languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
+});
+
+export const profileSchema = z.object({
+  displayName: z.string().min(2).max(80).optional(),
+  phone: z.string().max(40).optional(),
+  organization: z.string().max(120).optional(),
+  languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]).optional(),
+  password: z.string().min(4).max(72).optional(),
+});
+
+export const admitSchema = z.object({
+  id: z.string().min(1),
+  staffStatus: z.enum(["PENDING", "ADMITTED", "REJECTED"]),
+});
+
 export const clinicSchema = z.object({
   name: z.string().min(2).max(160),
   address: z.string().min(4).max(240),
@@ -31,7 +54,7 @@ export const guidePatchSchema = guideSchema.partial().extend({
 
 export const userRoleSchema = z.object({
   id: z.string().min(1),
-  role: z.enum(["WORKER", "VOLUNTEER", "ADMIN"]),
+  role: z.enum(["WORKER", "VOLUNTEER", "ADMIN", "SUPER_ADMIN", "LANGUAGE_STAFF"]),
 });
 
 export const checkInSchema = z.object({

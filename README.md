@@ -1,6 +1,6 @@
 # Migrant Helpdesk
 
-Next.js (App Router) helpdesk for migrant workers in Taiwan: emergency hotlines, anonymous chat, health navigation, workplace safety, self-check, community, and home-country guides. Staff use `/admin` (ADMIN role only).
+Next.js (App Router) helpdesk for migrant workers in Taiwan: emergency hotlines, anonymous chat, health navigation, workplace safety, self-check, community, and home-country guides. Home has a separate **Staff** control that opens the back office (`/staff`): Super Admin, Administrators, and language-staff platforms (EN, zh-TW, ID, VI, TL, TH).
 
 Stack: **Next.js 16**, **TypeScript**, **Tailwind CSS**, **Prisma** (PostgreSQL), **Zod**, **React Hook Form**, **lucide-react**. Installable as a **PWA** (`display: standalone`, service worker at `/sw.js`, manifest at `/manifest.webmanifest`).
 
@@ -11,7 +11,7 @@ Copy `.env.example` to `.env` (never commit secrets):
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | For persist | Postgres connection string (local or Supabase) |
-| `ADMIN_DEMO_PASSWORD` | No (default `helpdesk-admin`) | Password for `admin@example.com` staff login |
+| `ADMIN_DEMO_PASSWORD` | No (default `helpdesk-admin`) | Password for seeded Super Admin and demo admin |
 
 Without a reachable Postgres, APIs still run using the in-repo catalog / memory fallback so the UI can be previewed.
 
@@ -26,7 +26,11 @@ npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Staff: [http://localhost:3000/admin/login](http://localhost:3000/admin/login) — `admin@example.com` / `helpdesk-admin`.
+Open [http://localhost:3000](http://localhost:3000). Staff back office: [http://localhost:3000/staff](http://localhost:3000/staff).
+
+- **Super Admin:** `superadmin@example.com` / `helpdesk-admin` → admit queue at `/staff/super`
+- **Admitted admin (demo):** `admin@example.com` / `helpdesk-admin` → `/admin/dashboard`
+- New administrators and language staff register from `/staff`, then wait for Super Admin admission. They can update their profile at `/staff/profile`.
 
 If Postgres is down:
 
@@ -50,7 +54,7 @@ npm run typecheck
    - `DATABASE_URL` = Supabase URI
    - `ADMIN_DEMO_PASSWORD` = a strong password
 4. Deploy. `postinstall` runs `prisma generate`; `npm run build` generates the client then builds Next.js.
-5. Open `/admin/login` on the production domain.
+5. Open `/staff` on the production domain. Super Admin: `superadmin@example.com` plus `ADMIN_DEMO_PASSWORD`.
 
 Anonymous `vercel deploy --temporary` previews work without login but expire (~60 minutes) and use catalog fallback unless `DATABASE_URL` is set.
 
@@ -67,7 +71,8 @@ Anonymous `vercel deploy --temporary` previews work without login but expire (~6
 ## Layout
 
 - `app/` pages and `app/api/` routes (Zod-validated)
-- `app/admin/` RBAC back-office (`middleware.ts` requires `mh_role=ADMIN`)
+- `app/staff/` back office (Super Admin, admin/language registration, profile, admit queue)
+- `app/admin/` clinic/guide tools (`middleware.ts` requires admitted `SUPER_ADMIN` or `ADMIN`)
 - `components/` UI, i18n provider, admin CRUD
 - `dictionaries/` en, zh-TW, id, vi, tl, th
 - `lib/` Prisma, catalogs, admin/support data

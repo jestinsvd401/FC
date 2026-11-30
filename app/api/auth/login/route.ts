@@ -1,20 +1,33 @@
 import { NextResponse } from "next/server";
-import { demoAdminPassword, setAdminSession } from "@/lib/admin-auth";
+import { demoAdminPassword, setStaffSession } from "@/lib/admin-auth";
 import { loginSchema } from "@/lib/admin-schemas";
-import { findUserByEmail } from "@/lib/admin-data";
+import { findStaffByEmail } from "@/lib/staff-data";
 import { jsonError, readJson } from "@/lib/http";
+import { verifyPassword } from "@/lib/password";
+import { isStaffRole, postLoginPath } from "@/lib/staff-roles";
 
 export async function POST(request: Request) {
   const parsed = await readJson(request, loginSchema);
   if ("error" in parsed) return parsed.error;
   const { email, password } = parsed.data;
-  if (password !== demoAdminPassword()) {
+  const user = await findStaffByEmail(email.toLowerCase());
+  if (!user || !isStaffRole(user.role)) {
+    return jsonError("Staff only", 403);
+  }
+  const hashedOk = verifyPassword(password, user.passwordHash);
+  const demoOk =
+    !user.passwordHash &&
+    password === demoAdminPassword() &&
+    (user.email === "superadmin@example.com" || user.email === "admin@example.com");
+  if (!hashedOk && !demoOk) {
     return jsonError("Invalid credentials", 401);
   }
-  const user = await findUserByEmail(email.toLowerCase());
-  if (!user || user.role !== "ADMIN") {
-    return jsonError("Admin only", 403);
-  }
-  await setAdminSession(user.email);
-  return NextResponse.json({ ok: true, email: user.email });
+  await setStaffSession(user.email, user.role, user.staffStatus);
+  return NextResponse.json({
+    ok: true,
+    email: user.email,
+    role: user.role,
+    staffStatus: user.staffStatus,
+    redirect: postLoginPath(user.role, user.staffStatus),
+  });
 }

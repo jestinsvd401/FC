@@ -11,6 +11,14 @@ enum Role {
   WORKER
   VOLUNTEER
   ADMIN
+  SUPER_ADMIN
+  LANGUAGE_STAFF
+}
+
+enum StaffStatus {
+  PENDING
+  ADMITTED
+  REJECTED
 }
 
 enum GuideCategory {
@@ -26,26 +34,33 @@ enum ChatStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  role         Role
-  languagePref String   @map("language_pref")
-  createdAt    DateTime @default(now()) @map("created_at")
+  id            String      @id @default(cuid())
+  email         String      @unique
+  passwordHash  String?     @map("password_hash")
+  displayName   String      @default("") @map("display_name")
+  role          Role
+  languagePref  String      @map("language_pref")
+  staffStatus   StaffStatus @default(ADMITTED) @map("staff_status")
+  phone         String      @default("")
+  organization  String      @default("")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
 
   workerChatSessions    ChatSession[] @relation("ChatSessionWorker")
   volunteerChatSessions ChatSession[] @relation("ChatSessionVolunteer")
   checkIns              CheckIn[]
 
+  @@index([role, staffStatus])
   @@map("users")
 }
 
 model Guide {
-  id        String         @id @default(cuid())
+  id        String        @id @default(cuid())
   category  GuideCategory
   language  String
   title     String
-  content   String         @db.Text
-  imageUrl  String?        @map("image_url")
+  content   String        @db.Text
+  imageUrl  String?       @map("image_url")
 
   @@index([category, language])
   @@map("guides")

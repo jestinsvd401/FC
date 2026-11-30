@@ -6,7 +6,7 @@ type DashboardCardProps = {
   title: string;
   hint: string;
   icon: LucideIcon;
-  tone: "emergency" | "chat" | "check" | "health" | "safety" | "community" | "home";
+  tone: "emergency" | "chat" | "check" | "health" | "safety" | "community" | "home" | "staff";
   external?: boolean;
 };
 
@@ -41,6 +41,10 @@ const tones: Record<
   home: {
     card: "bg-orange-700 text-white",
     iconWrap: "bg-white text-orange-800",
+  },
+  staff: {
+    card: "bg-white text-zinc-950",
+    iconWrap: "bg-zinc-950 text-amber-300",
   },
 };
 

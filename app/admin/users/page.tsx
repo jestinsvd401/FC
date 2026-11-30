@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import type { AdminUser } from "@/lib/memory-store";
+import type { StaffRoleName } from "@/lib/memory-store";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 export default function AdminUsersPage() {
   const { dictionary } = useLanguage();
-  const [items, setItems] = useState<AdminUser[]>([]);
+  const [items, setItems] = useState<{ id: string; email: string; role: StaffRoleName }[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [q, setQ] = useState("");
@@ -23,7 +23,7 @@ export default function AdminUsersPage() {
     void fetch(`/api/admin/users?${params}`)
       .then((response) => {
         if (!response.ok) throw new Error("list");
-        return response.json() as Promise<{ items: AdminUser[]; total: number }>;
+        return response.json() as Promise<{ items: { id: string; email: string; role: StaffRoleName }[]; total: number }>;
       })
       .then((data) => {
         setItems(data.items);
@@ -37,7 +37,7 @@ export default function AdminUsersPage() {
     load();
   }, [load]);
 
-  async function setRole(id: string, role: AdminUser["role"]) {
+  async function setRole(id: string, role: StaffRoleName) {
     await fetch("/api/admin/users", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -69,7 +69,7 @@ export default function AdminUsersPage() {
             <p className="font-black break-all">{user.email}</p>
             <p className="text-sm font-bold">{user.role}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {(["WORKER", "VOLUNTEER", "ADMIN"] as const).map((role) => (
+              {(["WORKER", "VOLUNTEER", "ADMIN", "LANGUAGE_STAFF"] as const).map((role) => (
                 <button
                   key={role}
                   type="button"

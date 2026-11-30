@@ -2,8 +2,10 @@ import {
   ChatStatus,
   PrismaClient,
   Role,
+  StaffStatus,
 } from "@prisma/client";
 import { CLINICS, GUIDES } from "../lib/catalog";
+import { hashPassword } from "../lib/password";
 
 const prisma = new PrismaClient();
 
@@ -14,27 +16,61 @@ async function main() {
   await prisma.clinic.deleteMany();
   await prisma.user.deleteMany();
 
+  const passwordHash = hashPassword(process.env.ADMIN_DEMO_PASSWORD ?? "helpdesk-admin");
+
   const worker = await prisma.user.create({
     data: {
       email: "worker@example.com",
+      displayName: "Worker",
       role: Role.WORKER,
       languagePref: "id",
+      staffStatus: StaffStatus.ADMITTED,
     },
   });
 
   const volunteer = await prisma.user.create({
     data: {
       email: "volunteer@example.com",
+      displayName: "Volunteer",
       role: Role.VOLUNTEER,
       languagePref: "zh-TW",
+      staffStatus: StaffStatus.ADMITTED,
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      email: "superadmin@example.com",
+      passwordHash,
+      displayName: "Super Admin",
+      role: Role.SUPER_ADMIN,
+      languagePref: "en",
+      staffStatus: StaffStatus.ADMITTED,
+      organization: "Migrant Helpdesk",
     },
   });
 
   await prisma.user.create({
     data: {
       email: "admin@example.com",
+      passwordHash,
+      displayName: "Helpdesk Admin",
       role: Role.ADMIN,
       languagePref: "en",
+      staffStatus: StaffStatus.ADMITTED,
+      organization: "Migrant Helpdesk",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      email: "lang.en@example.com",
+      passwordHash,
+      displayName: "English desk (pending)",
+      role: Role.LANGUAGE_STAFF,
+      languagePref: "en",
+      staffStatus: StaffStatus.PENDING,
+      organization: "Language desk",
     },
   });
 

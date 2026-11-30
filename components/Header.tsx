@@ -22,10 +22,10 @@ export function Header() {
         </Link>
         <div className="flex shrink-0 items-center gap-2">
           <Link
-            href="/admin/login"
-            className="hidden min-h-12 items-center rounded-xl border-2 border-zinc-950 bg-white px-2 text-xs font-black sm:inline-flex"
+            href="/staff"
+            className="inline-flex min-h-12 items-center rounded-xl border-2 border-zinc-950 bg-white px-2 text-xs font-black sm:px-3 sm:text-sm"
           >
-            {dictionary.admin.staff}
+            {dictionary.staff.entryTitle}
           </Link>
           <LanguageSwitcher />
         </div>

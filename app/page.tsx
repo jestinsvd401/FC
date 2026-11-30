@@ -7,6 +7,7 @@ import {
   MessageCircle,
   PhoneCall,
   ShieldCheck,
+  UserCog,
   Users,
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
@@ -79,6 +80,19 @@ export default function HomePage() {
           icon={Globe}
           title={dictionary.extra.homeCountry}
           hint={dictionary.extra.homeCountryHint}
+        />
+      </section>
+
+      <section className="space-y-3" aria-label={dictionary.staff.entryTitle}>
+        <p className="text-sm font-black uppercase tracking-wide text-zinc-700">
+          {dictionary.staff.officeTitle}
+        </p>
+        <DashboardCard
+          href="/staff"
+          tone="staff"
+          icon={UserCog}
+          title={dictionary.staff.entryTitle}
+          hint={dictionary.staff.entryHint}
         />
       </section>
     </div>
