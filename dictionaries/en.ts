@@ -213,6 +213,11 @@ const en: Dictionary = {
     phone: "Phone",
     title: "Title",
     staff: "Staff",
+    media: "Media",
+    mediaHint: "See, add, or remove videos, images, and files. Post a video or photo to play it as the Home hero background.",
+    mediaEmpty: "No uploaded files yet.",
+    postHome: "Post to Home hero",
+    postedHome: "Posted. This video or photo now plays on Home.",
   },
   staff: {
     entryTitle: "Staff",

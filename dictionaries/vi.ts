@@ -212,6 +212,11 @@ const vi: Dictionary = {
     phone: "Điện thoại",
     title: "Tiêu đề",
     staff: "Nội bộ",
+    media: "Media",
+    mediaHint: "Xem, thêm hoặc xóa video, ảnh và tệp. Đăng video hoặc ảnh làm nền hero Trang chủ.",
+    mediaEmpty: "Chưa có tệp tải lên.",
+    postHome: "Đăng lên hero Trang chủ",
+    postedHome: "Đã đăng. Video hoặc ảnh này phát trên Trang chủ.",
   },
   staff: {
     entryTitle: "Nhân sự",

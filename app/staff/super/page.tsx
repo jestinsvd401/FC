@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Inbox, LayoutGrid, MessageSquareText, Shield, Users } from "lucide-react";
+import { Bell, Images, Inbox, LayoutGrid, MessageSquareText, Shield, Users } from "lucide-react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -14,6 +14,13 @@ export default function SuperAdminHubPage() {
       hint: dictionary.super.announcementsHint,
       icon: Bell,
       tone: "bg-amber-300 text-zinc-950",
+    },
+    {
+      href: "/admin/media",
+      title: dictionary.admin.media,
+      hint: dictionary.admin.mediaHint,
+      icon: Images,
+      tone: "bg-white text-zinc-950",
     },
     {
       href: "/staff/super/content",

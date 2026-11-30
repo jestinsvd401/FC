@@ -213,6 +213,11 @@ const tl: Dictionary = {
     phone: "Phone",
     title: "Title",
     staff: "Staff",
+    media: "Media",
+    mediaHint: "Tingnan, magdagdag, o magtanggal ng video, larawan, at file. I-post ang video o larawan bilang Home hero background.",
+    mediaEmpty: "Wala pang na-upload na file.",
+    postHome: "I-post sa Home hero",
+    postedHome: "Na-post. Nagpe-play na ito sa Home.",
   },
   staff: {
     entryTitle: "Staff",

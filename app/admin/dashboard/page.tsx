@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { MediaFileInput } from "@/components/ui/MediaFileInput";
+import Link from "next/link";
 
 type Stats = { activeChats: number; checkIns: number; clinics: number };
 
@@ -13,8 +13,6 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [uploaded, setUploaded] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -58,42 +56,13 @@ export default function AdminDashboardPage() {
           </article>
         ))}
       </div>
-      <form
-        className="space-y-2 rounded-2xl border-4 border-zinc-950 bg-white p-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const input = event.currentTarget.elements.namedItem("file");
-          const file = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
-          if (!file) return;
-          setUploadError(null);
-          const data = new FormData();
-          data.set("file", file);
-          void fetch("/api/admin/media", { method: "POST", body: data })
-            .then(async (response) => {
-              const result = (await response.json().catch(() => null)) as
-                | { url?: string; error?: string }
-                | null;
-              if (!response.ok) {
-                setUploadError(result?.error || dictionary.common.error);
-                return;
-              }
-              if (result?.url) setUploaded(result.url);
-            });
-        }}
+      <Link
+        href="/admin/media"
+        className="block rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 font-black"
       >
-        <p className="font-black">{dictionary.super.uploadMedia}</p>
-        <p className="text-sm font-semibold">{dictionary.super.mediaHint}</p>
-        <MediaFileInput name="file" />
-        <button type="submit" className="min-h-12 w-full rounded-xl border-4 border-zinc-950 bg-amber-300 font-black">
-          {dictionary.super.uploadMedia}
-        </button>
-        {uploadError ? <ErrorState message={uploadError} /> : null}
-        {uploaded ? (
-          <a href={uploaded} className="block break-all text-sm font-black underline">
-            {uploaded}
-          </a>
-        ) : null}
-      </form>
+        {dictionary.admin.media}
+        <span className="mt-1 block text-sm font-semibold">{dictionary.admin.mediaHint}</span>
+      </Link>
     </div>
   );
 }

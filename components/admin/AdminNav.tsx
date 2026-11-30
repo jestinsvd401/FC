@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Hospital,
+  Images,
   LayoutDashboard,
   LogOut,
   Users,
@@ -13,8 +14,9 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
-const LINKS: { href: string; key: "dashboard" | "clinics" | "guides" | "users"; icon: LucideIcon }[] = [
+const LINKS: { href: string; key: "dashboard" | "media" | "clinics" | "guides" | "users"; icon: LucideIcon }[] = [
   { href: "/admin/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/admin/media", key: "media", icon: Images },
   { href: "/admin/clinics", key: "clinics", icon: Hospital },
   { href: "/admin/guides", key: "guides", icon: BookOpen },
   { href: "/admin/users", key: "users", icon: Users },

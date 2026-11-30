@@ -190,6 +190,66 @@ export async function saveAnnouncement(
   }
 }
 
+const HERO_POST_ID = "ann-hero-media";
+const HERO_TITLE = "At Your Service 24/7";
+const HERO_BODY =
+  "Serving the migrants in Taiwan- Especially for their physical and mental health";
+
+export async function postHeroMedia(input: { mediaUrl: string; mediaKind: "image" | "video" }) {
+  const now = new Date();
+  try {
+    const row = await prisma.announcement.upsert({
+      where: { id: HERO_POST_ID },
+      create: {
+        id: HERO_POST_ID,
+        title: HERO_TITLE,
+        body: HERO_BODY,
+        language: "all",
+        published: true,
+        mediaUrl: input.mediaUrl,
+        mediaKind: input.mediaKind,
+        createdAt: now,
+      },
+      update: {
+        published: true,
+        mediaUrl: input.mediaUrl,
+        mediaKind: input.mediaKind,
+        createdAt: now,
+      },
+    });
+    return { item: mapAnnouncement(row), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("postHeroMedia", error);
+    const store = memoryStore();
+    if (store.announcements.length === 0) {
+      store.announcements = structuredClone(DEFAULT_ANNOUNCEMENTS);
+    }
+    const existing = store.announcements.find((item) => item.id === HERO_POST_ID);
+    const stampNow = stamp();
+    if (existing) {
+      existing.mediaUrl = input.mediaUrl;
+      existing.mediaKind = input.mediaKind;
+      existing.published = true;
+      existing.updatedAt = stampNow;
+      existing.createdAt = stampNow;
+      return { item: existing, source: "catalog" as const };
+    }
+    const item: AnnouncementRecord = {
+      id: HERO_POST_ID,
+      title: HERO_TITLE,
+      body: HERO_BODY,
+      language: "all",
+      published: true,
+      mediaUrl: input.mediaUrl,
+      mediaKind: input.mediaKind,
+      createdAt: stampNow,
+      updatedAt: stampNow,
+    };
+    store.announcements.unshift(item);
+    return { item, source: "catalog" as const };
+  }
+}
+
 export async function deleteAnnouncement(id: string) {
   try {
     await prisma.announcement.delete({ where: { id } });

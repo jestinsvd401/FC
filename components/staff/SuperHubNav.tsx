@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 const LINKS = [
   { href: "/staff/super", key: "hub" as const },
   { href: "/staff/super/announcements", key: "announcements" as const },
+  { href: "/admin/media", key: "media" as const },
   { href: "/staff/super/content", key: "content" as const },
   { href: "/staff/super/home-icons", key: "homeIcons" as const },
   { href: "/staff/super/people", key: "people" as const },

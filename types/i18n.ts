@@ -212,6 +212,11 @@ export type Dictionary = {
     phone: string;
     title: string;
     staff: string;
+    media: string;
+    mediaHint: string;
+    mediaEmpty: string;
+    postHome: string;
+    postedHome: string;
   };
   staff: {
     entryTitle: string;
