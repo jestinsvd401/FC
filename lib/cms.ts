@@ -19,6 +19,8 @@ const DEFAULT_ANNOUNCEMENTS: AnnouncementRecord[] = [
     body: "Use the Home icons for emergency numbers, anonymous chat (Medical, Legal, Counselor), health, safety, community groups, and home-country support.",
     language: "all",
     published: true,
+    mediaUrl: null,
+    mediaKind: null,
     createdAt: "2026-11-30T00:00:00.000Z",
     updatedAt: "2026-11-30T00:00:00.000Z",
   },
@@ -34,6 +36,8 @@ function mapAnnouncement(row: {
   body: string;
   language: string;
   published: boolean;
+  mediaUrl?: string | null;
+  mediaKind?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }): AnnouncementRecord {
@@ -43,6 +47,8 @@ function mapAnnouncement(row: {
     body: row.body,
     language: row.language,
     published: row.published,
+    mediaUrl: row.mediaUrl ?? null,
+    mediaKind: row.mediaKind === "video" || row.mediaKind === "image" ? row.mediaKind : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -117,9 +123,13 @@ export async function saveAnnouncement(
     body: string;
     language: string;
     published: boolean;
+    mediaUrl?: string | null;
+    mediaKind?: "image" | "video" | null;
   },
 ) {
   const now = stamp();
+  const mediaUrl = input.mediaUrl === undefined ? undefined : input.mediaUrl;
+  const mediaKind = input.mediaKind === undefined ? undefined : input.mediaKind;
   try {
     if (input.id) {
       const row = await prisma.announcement.update({
@@ -129,6 +139,8 @@ export async function saveAnnouncement(
           body: input.body,
           language: input.language,
           published: input.published,
+          ...(mediaUrl !== undefined ? { mediaUrl } : {}),
+          ...(mediaKind !== undefined ? { mediaKind } : {}),
         },
       });
       return { item: mapAnnouncement(row), source: "postgres" as const };
@@ -139,6 +151,8 @@ export async function saveAnnouncement(
         body: input.body,
         language: input.language,
         published: input.published,
+        mediaUrl: mediaUrl ?? null,
+        mediaKind: mediaKind ?? null,
       },
     });
     return { item: mapAnnouncement(row), source: "postgres" as const };
@@ -155,6 +169,8 @@ export async function saveAnnouncement(
       existing.body = input.body;
       existing.language = input.language;
       existing.published = input.published;
+      if (mediaUrl !== undefined) existing.mediaUrl = mediaUrl;
+      if (mediaKind !== undefined) existing.mediaKind = mediaKind;
       existing.updatedAt = now;
       return { item: existing, source: "catalog" as const };
     }
@@ -164,6 +180,8 @@ export async function saveAnnouncement(
       body: input.body,
       language: input.language,
       published: input.published,
+      mediaUrl: mediaUrl ?? null,
+      mediaKind: mediaKind ?? null,
       createdAt: now,
       updatedAt: now,
     };

@@ -33,6 +33,8 @@ export async function PATCH(request: Request) {
       body: rest.body ?? current.body,
       language: rest.language ?? current.language,
       published: rest.published ?? current.published,
+      mediaUrl: rest.mediaUrl !== undefined ? rest.mediaUrl : current.mediaUrl,
+      mediaKind: rest.mediaKind !== undefined ? rest.mediaKind : current.mediaKind,
     }),
   );
 }

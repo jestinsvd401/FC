@@ -17,6 +17,24 @@ export function isVisitIntent(value: string | null | undefined): value is VisitI
   return VISIT_INTENTS.includes(value as VisitIntent);
 }
 
+export function intentFromPath(pathname: string): VisitIntent | null {
+  if (pathname.startsWith("/chat")) return "chat";
+  if (pathname.startsWith("/emergency")) return "emergency";
+  if (pathname.startsWith("/check-in")) return "check-in";
+  if (pathname.startsWith("/health")) return "health";
+  if (pathname.startsWith("/safety")) return "safety";
+  if (pathname.startsWith("/community")) return "community";
+  if (pathname.startsWith("/home-support")) return "home-support";
+  return null;
+}
+
+function withLang(path: string, language: Locale) {
+  const [pathname, hash] = path.split("#");
+  const joiner = pathname.includes("?") ? "&" : "?";
+  const next = `${pathname}${joiner}lang=${encodeURIComponent(language)}`;
+  return hash ? `${next}#${hash}` : next;
+}
+
 export type VisitChoice = {
   id: string;
   label: (dictionary: Dictionary) => string;
@@ -34,19 +52,19 @@ export function visitChoices(intent: VisitIntent): VisitChoice[] {
           id: "medical",
           chatKind: "MEDICAL",
           label: (d) => d.visit.medical,
-          href: (lang) => `/chat?lang=${encodeURIComponent(lang)}&kind=MEDICAL`,
+          href: (lang) => `/chat?lang=${encodeURIComponent(lang)}&kind=MEDICAL&intent=chat`,
         },
         {
           id: "legal",
           chatKind: "LEGAL",
           label: (d) => d.visit.legal,
-          href: (lang) => `/chat?lang=${encodeURIComponent(lang)}&kind=LEGAL`,
+          href: (lang) => `/chat?lang=${encodeURIComponent(lang)}&kind=LEGAL&intent=chat`,
         },
         {
           id: "counselor",
           chatKind: "COUNSELOR",
           label: (d) => d.visit.counselor,
-          href: (lang) => `/chat?lang=${encodeURIComponent(lang)}&kind=COUNSELOR`,
+          href: (lang) => `/chat?lang=${encodeURIComponent(lang)}&kind=COUNSELOR&intent=chat`,
         },
       ];
     case "emergency":
@@ -85,17 +103,17 @@ export function visitChoices(intent: VisitIntent): VisitChoice[] {
         {
           id: "mood",
           label: (d) => d.visit.checkMood,
-          href: () => "/check-in#mood",
+          href: (lang) => withLang("/check-in?intent=check-in#mood", lang),
         },
         {
           id: "breathe",
           label: (d) => d.visit.checkBreathe,
-          href: () => "/check-in#breathe",
+          href: (lang) => withLang("/check-in?intent=check-in#breathe", lang),
         },
         {
           id: "recent",
           label: (d) => d.visit.checkRecent,
-          href: () => "/check-in#recent",
+          href: (lang) => withLang("/check-in?intent=check-in#recent", lang),
         },
       ];
     case "health":
@@ -103,17 +121,17 @@ export function visitChoices(intent: VisitIntent): VisitChoice[] {
         {
           id: "nhi",
           label: (d) => d.visit.healthNhi,
-          href: () => "/health#nhi",
+          href: (lang) => withLang("/health?intent=health#nhi", lang),
         },
         {
           id: "clinics",
           label: (d) => d.visit.healthClinics,
-          href: () => "/health#clinics",
+          href: (lang) => withLang("/health?intent=health#clinics", lang),
         },
         {
           id: "symptoms",
           label: (d) => d.visit.healthSymptoms,
-          href: () => "/health#symptoms",
+          href: (lang) => withLang("/health?intent=health#symptoms", lang),
         },
       ];
     case "safety":
@@ -121,17 +139,17 @@ export function visitChoices(intent: VisitIntent): VisitChoice[] {
         {
           id: "factory",
           label: (d) => d.visit.safetyFactory,
-          href: () => "/safety?industry=factory",
+          href: (lang) => withLang("/safety?industry=factory&intent=safety", lang),
         },
         {
           id: "fishing",
           label: (d) => d.visit.safetyFishing,
-          href: () => "/safety?industry=fishing",
+          href: (lang) => withLang("/safety?industry=fishing&intent=safety", lang),
         },
         {
           id: "caregiving",
           label: (d) => d.visit.safetyCaregiving,
-          href: () => "/safety?industry=caregiving",
+          href: (lang) => withLang("/safety?industry=caregiving&intent=safety", lang),
         },
       ];
     case "community":
@@ -139,12 +157,12 @@ export function visitChoices(intent: VisitIntent): VisitChoice[] {
         {
           id: "circles",
           label: (d) => d.visit.communityCircles,
-          href: () => "/community#groups",
+          href: (lang) => withLang("/community?intent=community#groups", lang),
         },
         {
           id: "meetups",
           label: (d) => d.visit.communityMeetups,
-          href: () => "/community#events",
+          href: (lang) => withLang("/community?intent=community#events", lang),
         },
       ];
     case "home-support":
@@ -152,17 +170,17 @@ export function visitChoices(intent: VisitIntent): VisitChoice[] {
         {
           id: "eldercare",
           label: (d) => d.visit.homeEldercare,
-          href: () => "/home-support?topic=eldercare",
+          href: (lang) => withLang("/home-support?topic=eldercare&intent=home-support", lang),
         },
         {
           id: "remittance",
           label: (d) => d.visit.homeRemittance,
-          href: () => "/home-support?topic=remittance",
+          href: (lang) => withLang("/home-support?topic=remittance&intent=home-support", lang),
         },
         {
           id: "government",
           label: (d) => d.visit.homeGovernment,
-          href: () => "/home-support?topic=government",
+          href: (lang) => withLang("/home-support?topic=government&intent=home-support", lang),
         },
       ];
   }

@@ -23,6 +23,8 @@ export type Dictionary = {
     officialSite: string;
     loginArea: string;
     registerUser: string;
+    back: string;
+    close: string;
   };
   org: {
     about: string;
@@ -274,6 +276,10 @@ export type Dictionary = {
     hubIntro: string;
     announcements: string;
     announcementsHint: string;
+    media: string;
+    mediaHint: string;
+    uploadMedia: string;
+    removeMedia: string;
     content: string;
     contentHint: string;
     homeIcons: string;

@@ -58,7 +58,7 @@ export function Header() {
 
 
   return (
-    <header className="sticky top-0 z-40 border-b-4 border-zinc-950 bg-amber-300">
+    <header className="border-b-4 border-zinc-950 bg-amber-300">
       <div className="border-b-4 border-zinc-950 bg-zinc-950 text-amber-300">
         <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 text-center sm:px-4">
           <p className="min-w-0 text-sm font-black leading-snug">

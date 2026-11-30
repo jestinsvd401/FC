@@ -1,23 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { DeskKindName } from "@/lib/desk";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { isVisitIntent, visitChoices } from "@/lib/visit-intents";
+import { isLocale } from "@/lib/staff-roles";
 import { LOCALES, LOCALE_LABELS, type Locale } from "@/types/i18n";
 
 type StaffOption = { kind: DeskKindName; staffCount: number; available: boolean };
 
 function VisitFlow() {
   const { dictionary, setLocale } = useLanguage();
+  const router = useRouter();
   const params = useSearchParams();
   const intentParam = params.get("intent");
   const intent = isVisitIntent(intentParam) ? intentParam : "chat";
-  const [language, setLanguage] = useState<Locale | null>(null);
+  const langParam = params.get("lang");
+  const language = isLocale(langParam) ? langParam : null;
   const [staffOptions, setStaffOptions] = useState<StaffOption[] | null>(null);
   const [error, setError] = useState(false);
   const choices = useMemo(() => visitChoices(intent), [intent]);
@@ -40,6 +43,10 @@ function VisitFlow() {
       .catch(() => setError(true));
   }, [intent, language, setLocale]);
 
+  function pickLanguage(locale: Locale) {
+    router.push(`/visit?intent=${encodeURIComponent(intent)}&lang=${encodeURIComponent(locale)}`);
+  }
+
   if (!language) {
     return (
       <div className="space-y-4">
@@ -50,7 +57,7 @@ function VisitFlow() {
             <button
               key={locale}
               type="button"
-              onClick={() => setLanguage(locale)}
+              onClick={() => pickLanguage(locale)}
               className="min-h-16 rounded-2xl border-4 border-zinc-950 bg-amber-300 px-4 text-left text-xl font-black"
             >
               {LOCALE_LABELS[locale]}
@@ -69,7 +76,7 @@ function VisitFlow() {
         {LOCALE_LABELS[language]}
       </p>
       {intent === "chat" && error ? (
-        <ErrorState message={dictionary.common.error} onRetry={() => setLanguage(language)} />
+        <ErrorState message={dictionary.common.error} onRetry={() => pickLanguage(language)} />
       ) : null}
       {intent === "chat" && !staffOptions && !error ? <CardSkeleton /> : null}
       <div className="grid gap-3">

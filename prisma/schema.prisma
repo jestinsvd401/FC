@@ -127,10 +127,23 @@ model Announcement {
   body       String   @db.Text
   language   String   @default("all")
   published  Boolean  @default(true)
+  mediaUrl   String?  @map("media_url")
+  mediaKind  String?  @map("media_kind")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
   @@map("announcements")
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  mime      String
+  kind      String
+  filename  String
+  bytes     Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("media_assets")
 }
 
 model HomeIcon {

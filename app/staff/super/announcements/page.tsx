@@ -19,6 +19,9 @@ export default function SuperAnnouncementsPage() {
   const [body, setBody] = useState("");
   const [language, setLanguage] = useState("all");
   const [published, setPublished] = useState(true);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const [mediaKind, setMediaKind] = useState<"image" | "video" | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -43,10 +46,30 @@ export default function SuperAnnouncementsPage() {
     setBody("");
     setLanguage("all");
     setPublished(true);
+    setMediaUrl(null);
+    setMediaKind(null);
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const data = new FormData();
+      data.set("file", file);
+      const response = await fetch("/api/super/media", { method: "POST", body: data });
+      if (!response.ok) return;
+      const result = (await response.json()) as { url?: string; kind?: "image" | "video" };
+      if (result.url && result.kind) {
+        setMediaUrl(result.url);
+        setMediaKind(result.kind);
+      }
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function save() {
-    const payload = { title, body, language, published };
+    const payload = { title, body, language, published, mediaUrl, mediaKind };
     const response = await fetch("/api/super/announcements", {
       method: editing ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
@@ -102,6 +125,16 @@ export default function SuperAnnouncementsPage() {
               </option>
             ))}
           </select>
+          <label className="block min-h-12 flex-1 rounded-xl border-4 border-zinc-950 bg-white px-3 py-2 font-black">
+            <span>{dictionary.super.uploadMedia}</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+              className="mt-1 block w-full text-sm font-semibold"
+              onChange={(event) => void onFile(event.target.files?.[0])}
+            />
+            <span className="mt-1 block text-xs font-semibold">{dictionary.super.mediaHint}</span>
+          </label>
           <label className="flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 font-black">
             <input
               type="checkbox"
@@ -111,6 +144,27 @@ export default function SuperAnnouncementsPage() {
             {published ? dictionary.super.published : dictionary.super.unpublished}
           </label>
         </div>
+        {mediaUrl ? (
+          <div className="space-y-2">
+            {mediaKind === "video" ? (
+              <video src={mediaUrl} className="max-h-48 w-full rounded-xl border-4 border-zinc-950 bg-zinc-950" controls muted />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={mediaUrl} alt="" className="max-h-48 w-full rounded-xl border-4 border-zinc-950 object-cover" />
+            )}
+            <button
+              type="button"
+              className="min-h-11 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black"
+              onClick={() => {
+                setMediaUrl(null);
+                setMediaKind(null);
+              }}
+            >
+              {dictionary.super.removeMedia}
+            </button>
+          </div>
+        ) : null}
+        {uploading ? <p className="font-black">{dictionary.common.loading}</p> : null}
         <div className="flex gap-2">
           <button type="submit" className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 bg-zinc-950 font-black text-amber-300">
             {dictionary.admin.save}
@@ -130,6 +184,14 @@ export default function SuperAnnouncementsPage() {
           <li key={item.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
             <p className="font-black">{item.title}</p>
             <p className="text-sm font-semibold">{item.body}</p>
+            {item.mediaUrl ? (
+              item.mediaKind === "video" ? (
+                <video src={item.mediaUrl} className="mt-2 max-h-32 w-full rounded-lg border-2 border-zinc-950" muted />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.mediaUrl} alt="" className="mt-2 max-h-32 w-full rounded-lg border-2 border-zinc-950 object-cover" />
+              )
+            ) : null}
             <p className="mt-1 text-sm font-bold">
               {item.language} · {item.published ? dictionary.super.published : dictionary.super.unpublished}
             </p>
@@ -143,6 +205,8 @@ export default function SuperAnnouncementsPage() {
                   setBody(item.body);
                   setLanguage(item.language);
                   setPublished(item.published);
+                  setMediaUrl(item.mediaUrl);
+                  setMediaKind(item.mediaKind);
                 }}
               >
                 {dictionary.admin.edit}

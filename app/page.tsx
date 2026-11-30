@@ -102,32 +102,48 @@ export default function HomePage() {
     .filter((item) => item.enabled && HOME_ICON_KEYS.includes(item.iconKey))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
+  const hero = announcements.find((item) => item.mediaUrl && item.published) ?? null;
+  const cards = announcements.filter((item) => !hero || item.id !== hero.id);
 
   return (
     <div className="space-y-6">
-      <section className="relative min-h-[11rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b]">
-        <Image
-          src="/hero-helpdesk.jpg"
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 768px) 100vw, 768px"
-          className="object-cover"
-        />
+      <section className="relative min-h-[14rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[16rem]">
+        {hero?.mediaKind === "video" && hero.mediaUrl ? (
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            src={hero.mediaUrl}
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+        ) : hero?.mediaUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={hero.mediaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <Image
+            src="/hero-helpdesk.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-zinc-950/75" />
         <div className="relative p-5 text-center">
           <h1 className="text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b] sm:text-4xl">
-            At Your Service 24/7
+            {hero?.title || "At Your Service 24/7"}
           </h1>
           <p className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">
-            Serving the migrants in Taiwan- Especially for their physical and mental health
+            {hero?.body || "Serving the migrants in Taiwan- Especially for their physical and mental health"}
           </p>
         </div>
       </section>
 
-      {announcements.length > 0 ? (
+      {cards.length > 0 ? (
         <section className="space-y-2" aria-label={dictionary.super.announcements}>
-          {announcements.map((item) => (
+          {cards.map((item) => (
             <article
               key={item.id}
               className="rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 text-zinc-950 shadow-[4px_4px_0_#09090b]"

@@ -209,6 +209,8 @@ export function memoryStore(): Memory {
           body: "Use the Home icons for emergency numbers, anonymous chat (Medical, Legal, Counselor), health, safety, community groups, and home-country support.",
           language: "all",
           published: true,
+          mediaUrl: null,
+          mediaKind: null,
           createdAt: "2026-11-30T00:00:00.000Z",
           updatedAt: "2026-11-30T00:00:00.000Z",
         },

@@ -58,6 +58,8 @@ export type AnnouncementRecord = {
   body: string;
   language: string;
   published: boolean;
+  mediaUrl: string | null;
+  mediaKind: "image" | "video" | null;
   createdAt: string;
   updatedAt: string;
 };
