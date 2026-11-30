@@ -1,3 +1,5 @@
+import type { DeskKindName } from "@/lib/desk";
+
 export type CheckInRecord = {
   id: string;
   workerId: string;
@@ -9,19 +11,34 @@ export type CheckInRecord = {
 
 export type ChatStatusValue = "PENDING" | "ACTIVE" | "CLOSED";
 
+export type ChatLinkage = {
+  languageMatch: boolean;
+  admittedMatch: boolean;
+  kindMatch: boolean;
+  linkageOk: boolean;
+};
+
 export type ChatSessionRecord = {
   id: string;
   workerId: string;
   volunteerId: string | null;
   volunteerAlias: string;
+  language: string;
+  serviceKind: DeskKindName;
   status: ChatStatusValue;
+  languageMatch: boolean;
+  admittedMatch: boolean;
+  kindMatch: boolean;
+  linkageOk: boolean;
+  staffEmail?: string | null;
+  staffName?: string | null;
   createdAt: string;
 };
 
 export type ChatMessageRecord = {
   id: string;
   sessionId: string;
-  from: "worker" | "volunteer";
+  from: "visitor" | "staff";
   body: string;
   createdAt: string;
 };

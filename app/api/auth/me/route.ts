@@ -18,6 +18,7 @@ export async function GET() {
       role: user.role,
       languagePref: user.languagePref,
       staffStatus: user.staffStatus,
+      deskKind: "deskKind" in user ? user.deskKind : "COUNSELOR",
       phone: user.phone,
       organization: user.organization,
     },

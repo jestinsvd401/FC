@@ -1,4 +1,5 @@
-import { Role, StaffStatus } from "@prisma/client";
+import { DeskKind, Role, StaffStatus } from "@prisma/client";
+import type { DeskKindName } from "@/lib/desk";
 import { isMissingDatabase } from "@/lib/db-errors";
 import { hashPassword } from "@/lib/password";
 import { memoryStore, newId, publicStaffUser, type StaffRoleName, type StaffStatusName, type StaffUser } from "@/lib/memory-store";
@@ -11,6 +12,7 @@ const publicSelect = {
   role: true,
   languagePref: true,
   staffStatus: true,
+  deskKind: true,
   phone: true,
   organization: true,
 } as const;
@@ -52,6 +54,7 @@ export async function createStaffAccount(input: {
   languagePref: string;
   phone?: string;
   organization?: string;
+  deskKind?: DeskKindName;
 }) {
   const email = input.email.toLowerCase();
   const existing = await findStaffByEmail(email);
@@ -64,6 +67,7 @@ export async function createStaffAccount(input: {
     role: input.role,
     languagePref: input.languagePref,
     staffStatus: "PENDING" as const,
+    deskKind: input.deskKind ?? "COUNSELOR",
     phone: input.phone ?? "",
     organization: input.organization ?? "",
   };
@@ -73,6 +77,7 @@ export async function createStaffAccount(input: {
         ...data,
         role: toRole(data.role),
         staffStatus: StaffStatus.PENDING,
+        deskKind: data.deskKind as DeskKind,
       },
       select: publicSelect,
     });

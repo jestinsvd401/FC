@@ -1,5 +1,7 @@
 import { CLINICS, GUIDES } from "@/lib/catalog";
+import type { DeskKindName } from "@/lib/desk";
 import { hashPassword } from "@/lib/password";
+import { LOCALES } from "@/types/i18n";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
 import type {
   ChatMessageRecord,
@@ -24,6 +26,7 @@ export type StaffUser = {
   role: StaffRoleName;
   languagePref: string;
   staffStatus: StaffStatusName;
+  deskKind: DeskKindName;
   phone: string;
   organization: string;
 };
@@ -46,9 +49,36 @@ function demoPassword() {
   return process.env.ADMIN_DEMO_PASSWORD ?? "helpdesk-admin";
 }
 
+function staff(
+  hashed: string,
+  partial: Omit<StaffUser, "passwordHash" | "phone" | "organization"> & {
+    phone?: string;
+    organization?: string;
+    passwordHash?: string | null;
+  },
+): StaffUser {
+  return {
+    phone: "",
+    organization: "Language desk",
+    passwordHash: hashed,
+    ...partial,
+  };
+}
+
 export function memoryStore(): Memory {
   if (!globalForMemory.__mhStore) {
     const hashed = hashPassword(demoPassword());
+    const languageStaff = LOCALES.flatMap((locale) => [
+      staff(hashed, {
+        id: `counselor-${locale}`,
+        email: `counselor.${locale.toLowerCase()}@example.com`,
+        displayName: `Counselor (${locale})`,
+        role: "LANGUAGE_STAFF",
+        languagePref: locale,
+        staffStatus: "ADMITTED",
+        deskKind: "COUNSELOR",
+      }),
+    ]);
     globalForMemory.__mhStore = {
       checkIns: [],
       sessions: [],
@@ -56,40 +86,64 @@ export function memoryStore(): Memory {
       clinics: structuredClone(CLINICS),
       guides: structuredClone(GUIDES),
       users: [
-        {
+        staff(hashed, {
           id: "super-1",
           email: "superadmin@example.com",
-          passwordHash: hashed,
           displayName: "Super Admin",
           role: "SUPER_ADMIN",
           languagePref: "en",
           staffStatus: "ADMITTED",
-          phone: "",
+          deskKind: "COUNSELOR",
           organization: "Migrant Helpdesk",
-        },
-        {
+        }),
+        staff(hashed, {
           id: "admin-1",
           email: "admin@example.com",
-          passwordHash: hashed,
           displayName: "Helpdesk Admin",
           role: "ADMIN",
           languagePref: "en",
           staffStatus: "ADMITTED",
-          phone: "",
+          deskKind: "COUNSELOR",
           organization: "Migrant Helpdesk",
-        },
-        {
+        }),
+        staff(hashed, {
           id: "lang-pending-1",
           email: "lang.en@example.com",
-          passwordHash: hashed,
           displayName: "English desk (pending)",
           role: "LANGUAGE_STAFF",
           languagePref: "en",
           staffStatus: "PENDING",
-          phone: "",
-          organization: "Language desk",
-        },
-        {
+          deskKind: "COUNSELOR",
+        }),
+        staff(hashed, {
+          id: "doctor-en",
+          email: "doctor.en@example.com",
+          displayName: "Doctor (en)",
+          role: "LANGUAGE_STAFF",
+          languagePref: "en",
+          staffStatus: "ADMITTED",
+          deskKind: "DOCTOR",
+        }),
+        staff(hashed, {
+          id: "nurse-id",
+          email: "nurse.id@example.com",
+          displayName: "Nurse (id)",
+          role: "LANGUAGE_STAFF",
+          languagePref: "id",
+          staffStatus: "ADMITTED",
+          deskKind: "NURSE",
+        }),
+        staff(hashed, {
+          id: "legal-vi",
+          email: "legal.vi@example.com",
+          displayName: "Legal (vi)",
+          role: "LANGUAGE_STAFF",
+          languagePref: "vi",
+          staffStatus: "ADMITTED",
+          deskKind: "LEGAL",
+        }),
+        ...languageStaff,
+        staff("", {
           id: "vol-1",
           email: "volunteer@example.com",
           passwordHash: null,
@@ -97,10 +151,10 @@ export function memoryStore(): Memory {
           role: "VOLUNTEER",
           languagePref: "zh-TW",
           staffStatus: "ADMITTED",
-          phone: "",
+          deskKind: "COUNSELOR",
           organization: "",
-        },
-        {
+        }),
+        staff("", {
           id: "work-1",
           email: "worker@example.com",
           passwordHash: null,
@@ -108,9 +162,9 @@ export function memoryStore(): Memory {
           role: "WORKER",
           languagePref: "id",
           staffStatus: "ADMITTED",
-          phone: "",
+          deskKind: "COUNSELOR",
           organization: "",
-        },
+        }),
       ],
     };
   }
@@ -129,6 +183,7 @@ export function publicStaffUser(user: StaffUser) {
     role: user.role,
     languagePref: user.languagePref,
     staffStatus: user.staffStatus,
+    deskKind: user.deskKind,
     phone: user.phone,
     organization: user.organization,
   };

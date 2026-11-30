@@ -1,6 +1,7 @@
-import { ChatStatus, Role } from "@prisma/client";
+import { ChatStatus, DeskKind, Role, StaffStatus } from "@prisma/client";
 import { isMissingDatabase } from "@/lib/db-errors";
-import { memoryStore, newId } from "@/lib/memory-store";
+import type { DeskKindName } from "@/lib/desk";
+import { memoryStore, newId, type StaffUser } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
 import type {
   ChatMessageRecord,
@@ -8,32 +9,29 @@ import type {
   CheckInRecord,
 } from "@/types/support";
 
-const ANON_EMAIL = "anonymous.worker@helpdesk.local";
-const VOLUNTEER_EMAIL = "volunteer@example.com";
-const VOLUNTEER_ALIAS = "Counselor M.";
+const ANON_PREFIX = "anon.";
+const ANON_DOMAIN = "@helpdesk.local";
 
-const REPLIES = [
-  "I hear you. You do not have to share your legal name. What feels most urgent right now?",
-  "Thank you for telling me. You can pause anytime. Would you like ideas for 1955 or a local center?",
-  "That sounds heavy. You are not alone. We can go one step at a time.",
-];
+function visitorEmail(visitorKey: string) {
+  const safe = visitorKey.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || "guest";
+  return `${ANON_PREFIX}${safe}${ANON_DOMAIN}`;
+}
 
-async function ensurePeople(language: string) {
-  const worker = await prisma.user.upsert({
-    where: { email: ANON_EMAIL },
-    update: { languagePref: language },
-    create: { email: ANON_EMAIL, role: Role.WORKER, languagePref: language },
-  });
-  const volunteer = await prisma.user.upsert({
-    where: { email: VOLUNTEER_EMAIL },
-    update: {},
-    create: {
-      email: VOLUNTEER_EMAIL,
-      role: Role.VOLUNTEER,
-      languagePref: "zh-TW",
-    },
-  });
-  return { worker, volunteer };
+function verifyLinkage(staff: {
+  role: string;
+  staffStatus: string;
+  languagePref: string;
+  deskKind: string;
+} | null | undefined, language: string, kind: DeskKindName) {
+  const languageMatch = staff?.languagePref === language;
+  const admittedMatch = staff?.role === "LANGUAGE_STAFF" && staff.staffStatus === "ADMITTED";
+  const kindMatch = staff?.deskKind === kind;
+  return {
+    languageMatch: Boolean(languageMatch),
+    admittedMatch: Boolean(admittedMatch),
+    kindMatch: Boolean(kindMatch),
+    linkageOk: Boolean(languageMatch && admittedMatch && kindMatch),
+  };
 }
 
 function mapSession(
@@ -41,19 +39,114 @@ function mapSession(
     id: string;
     workerId: string;
     volunteerId: string | null;
-    status: ChatStatus;
-    createdAt: Date;
+    language?: string;
+    serviceKind?: DeskKind | DeskKindName;
+    status: ChatStatus | ChatSessionRecord["status"];
+    languageMatch?: boolean;
+    admittedMatch?: boolean;
+    kindMatch?: boolean;
+    linkageOk?: boolean;
+    createdAt: Date | string;
+    volunteer?: { email: string; displayName: string } | null;
   },
-  alias = VOLUNTEER_ALIAS,
 ): ChatSessionRecord {
+  const createdAt =
+    typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString();
+  const alias = row.volunteer?.displayName || row.volunteer?.email || "Language staff";
   return {
     id: row.id,
     workerId: row.workerId,
     volunteerId: row.volunteerId,
     volunteerAlias: alias,
+    language: row.language ?? "en",
+    serviceKind: (row.serviceKind as DeskKindName) ?? "COUNSELOR",
     status: row.status,
-    createdAt: row.createdAt.toISOString(),
+    languageMatch: row.languageMatch ?? false,
+    admittedMatch: row.admittedMatch ?? false,
+    kindMatch: row.kindMatch ?? false,
+    linkageOk: row.linkageOk ?? false,
+    staffEmail: row.volunteer?.email ?? null,
+    staffName: row.volunteer?.displayName ?? null,
+    createdAt,
   };
+}
+
+function memoryStaffMatch(language: string, kind: DeskKindName) {
+  return memoryStore().users.find(
+    (user) =>
+      user.role === "LANGUAGE_STAFF" &&
+      user.staffStatus === "ADMITTED" &&
+      user.languagePref === language &&
+      user.deskKind === kind,
+  );
+}
+
+async function ensureVisitor(visitorKey: string, language: string) {
+  const email = visitorEmail(visitorKey);
+  return prisma.user.upsert({
+    where: { email },
+    update: { languagePref: language },
+    create: {
+      email,
+      displayName: "Anonymous visitor",
+      role: Role.WORKER,
+      languagePref: language,
+      staffStatus: StaffStatus.ADMITTED,
+    },
+  });
+}
+
+async function findAdmittedStaff(language: string, kind: DeskKindName) {
+  return prisma.user.findFirst({
+    where: {
+      role: Role.LANGUAGE_STAFF,
+      staffStatus: StaffStatus.ADMITTED,
+      languagePref: language,
+      deskKind: kind as DeskKind,
+    },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export async function listVisitOptions(language: string) {
+  const kinds: DeskKindName[] = ["COUNSELOR", "DOCTOR", "NURSE", "LEGAL"];
+  try {
+    const rows = await prisma.user.groupBy({
+      by: ["deskKind"],
+      where: {
+        role: Role.LANGUAGE_STAFF,
+        staffStatus: StaffStatus.ADMITTED,
+        languagePref: language,
+      },
+      _count: { _all: true },
+    });
+    const counts = Object.fromEntries(rows.map((row) => [row.deskKind, row._count._all])) as Record<
+      string,
+      number
+    >;
+    return {
+      language,
+      source: "postgres" as const,
+      options: kinds.map((kind) => ({
+        kind,
+        staffCount: counts[kind] ?? 0,
+        available: (counts[kind] ?? 0) > 0,
+      })),
+    };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listVisitOptions", error);
+    const options = kinds.map((kind) => {
+      const staffCount = memoryStore().users.filter(
+        (user) =>
+          user.role === "LANGUAGE_STAFF" &&
+          user.staffStatus === "ADMITTED" &&
+          user.languagePref === language &&
+          user.deskKind === kind,
+      ).length;
+      return { kind, staffCount, available: staffCount > 0 };
+    });
+    return { language, source: "catalog" as const, options };
+  }
 }
 
 export async function saveCheckIn(input: {
@@ -66,7 +159,7 @@ export async function saveCheckIn(input: {
   const stressLevel = Math.min(5, Math.max(1, Math.round(input.stressLevel)));
   const notes = input.notes.trim() || null;
   try {
-    const { worker } = await ensurePeople(input.language);
+    const worker = await ensureVisitor("checkin", input.language);
     const row = await prisma.checkIn.create({
       data: { workerId: worker.id, moodScore, stressLevel, notes },
     });
@@ -122,24 +215,45 @@ export async function listCheckIns(): Promise<{
   }
 }
 
-export async function createChatSession(language: string): Promise<{
+export async function createChatSession(
+  language: string,
+  kind: DeskKindName,
+  visitorKey: string,
+): Promise<{
   session: ChatSessionRecord;
   source: "postgres" | "catalog";
 }> {
   try {
-    const { worker } = await ensurePeople(language);
+    const worker = await ensureVisitor(visitorKey, language);
+    const staff = await findAdmittedStaff(language, kind);
+    const flags = verifyLinkage(staff, language, kind);
     const row = await prisma.chatSession.create({
-      data: { workerId: worker.id, status: ChatStatus.PENDING },
+      data: {
+        workerId: worker.id,
+        volunteerId: flags.linkageOk && staff ? staff.id : null,
+        language,
+        serviceKind: kind as DeskKind,
+        status: flags.linkageOk ? ChatStatus.ACTIVE : ChatStatus.PENDING,
+        ...flags,
+      },
+      include: { volunteer: { select: { email: true, displayName: true } } },
     });
     return { session: mapSession(row), source: "postgres" };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("createChatSession", error);
+    const staff = memoryStaffMatch(language, kind);
+    const flags = verifyLinkage(staff, language, kind);
     const session: ChatSessionRecord = {
       id: newId(),
-      workerId: "anonymous",
-      volunteerId: null,
-      volunteerAlias: VOLUNTEER_ALIAS,
-      status: "PENDING",
+      workerId: visitorKey,
+      volunteerId: flags.linkageOk && staff ? staff.id : null,
+      volunteerAlias: staff?.displayName ?? "Language staff",
+      language,
+      serviceKind: kind,
+      status: flags.linkageOk ? "ACTIVE" : "PENDING",
+      ...flags,
+      staffEmail: staff?.email ?? null,
+      staffName: staff?.displayName ?? null,
       createdAt: new Date().toISOString(),
     };
     memoryStore().sessions.unshift(session);
@@ -147,12 +261,19 @@ export async function createChatSession(language: string): Promise<{
   }
 }
 
+const sessionInclude = {
+  volunteer: { select: { email: true, displayName: true, role: true, staffStatus: true, languagePref: true, deskKind: true } },
+} as const;
+
 export async function getChatSession(id: string): Promise<{
   session: ChatSessionRecord | null;
   source: "postgres" | "catalog";
 }> {
   try {
-    const row = await prisma.chatSession.findUnique({ where: { id } });
+    const row = await prisma.chatSession.findUnique({
+      where: { id },
+      include: sessionInclude,
+    });
     if (row) return { session: mapSession(row), source: "postgres" };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("getChatSession", error);
@@ -161,15 +282,29 @@ export async function getChatSession(id: string): Promise<{
   return { session, source: "catalog" };
 }
 
-export async function activateChatSession(id: string): Promise<{
+export async function activateChatSession(
+  id: string,
+  staff?: StaffUser | { id: string; email: string; displayName: string; role: string; staffStatus: string; languagePref: string; deskKind: string },
+): Promise<{
   session: ChatSessionRecord | null;
   source: "postgres" | "catalog";
 }> {
+  const existing = await getChatSession(id);
+  if (!existing.session) return existing;
+  if (!staff) return existing;
+  const flags = verifyLinkage(staff, existing.session.language, existing.session.serviceKind);
+  if (!flags.linkageOk) {
+    return { session: { ...existing.session, ...flags, linkageOk: false }, source: existing.source };
+  }
   try {
-    const { volunteer } = await ensurePeople("en");
     const row = await prisma.chatSession.update({
       where: { id },
-      data: { status: ChatStatus.ACTIVE, volunteerId: volunteer.id },
+      data: {
+        status: ChatStatus.ACTIVE,
+        volunteerId: staff.id,
+        ...flags,
+      },
+      include: sessionInclude,
     });
     return { session: mapSession(row), source: "postgres" };
   } catch (error) {
@@ -177,31 +312,118 @@ export async function activateChatSession(id: string): Promise<{
     const session = memoryStore().sessions.find((item) => item.id === id);
     if (session) {
       session.status = "ACTIVE";
-      session.volunteerId = "volunteer-sim";
+      session.volunteerId = staff.id;
+      session.staffEmail = "email" in staff ? staff.email : null;
+      session.staffName = "displayName" in staff ? staff.displayName : null;
+      Object.assign(session, flags);
       return { session, source: "catalog" };
     }
     return { session: null, source: "catalog" };
   }
 }
 
-export function listMessages(sessionId: string): ChatMessageRecord[] {
-  return memoryStore().messages.filter((item) => item.sessionId === sessionId);
+function mapMessage(row: { id: string; sessionId: string; sender: string; body: string; createdAt: Date | string }): ChatMessageRecord {
+  const from = row.sender === "staff" ? "staff" : "visitor";
+  const createdAt = typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString();
+  return { id: row.id, sessionId: row.sessionId, from, body: row.body, createdAt };
 }
 
-export function addMessage(sessionId: string, body: string, from: "worker" | "volunteer") {
-  const message: ChatMessageRecord = {
-    id: newId(),
-    sessionId,
-    from,
-    body,
-    createdAt: new Date().toISOString(),
-  };
-  memoryStore().messages.push(message);
-  return message;
+export async function listMessages(sessionId: string): Promise<ChatMessageRecord[]> {
+  try {
+    const rows = await prisma.chatMessage.findMany({
+      where: { sessionId },
+      orderBy: { createdAt: "asc" },
+    });
+    return rows.map(mapMessage);
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listMessages", error);
+    return memoryStore().messages.filter((item) => item.sessionId === sessionId);
+  }
 }
 
-export function volunteerReply(sessionId: string) {
-  const count = listMessages(sessionId).filter((item) => item.from === "volunteer").length;
-  const body = REPLIES[count % REPLIES.length];
-  return addMessage(sessionId, body, "volunteer");
+export async function addMessage(
+  sessionId: string,
+  body: string,
+  from: "visitor" | "staff",
+): Promise<ChatMessageRecord> {
+  try {
+    const row = await prisma.chatMessage.create({
+      data: { sessionId, sender: from, body },
+    });
+    return mapMessage(row);
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("addMessage", error);
+    const message: ChatMessageRecord = {
+      id: newId(),
+      sessionId,
+      from,
+      body,
+      createdAt: new Date().toISOString(),
+    };
+    memoryStore().messages.push(message);
+    return message;
+  }
+}
+
+export async function listStaffInbox(staff: {
+  id: string;
+  role: string;
+  languagePref: string;
+  deskKind: string;
+}) {
+  try {
+    const rows = await prisma.chatSession.findMany({
+      where: {
+        OR: [
+          { volunteerId: staff.id },
+          {
+            language: staff.languagePref,
+            serviceKind: staff.deskKind as DeskKind,
+            volunteerId: null,
+          },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+      include: sessionInclude,
+    });
+    return { items: rows.map(mapSession), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listStaffInbox", error);
+    const items = memoryStore().sessions.filter(
+      (session) =>
+        session.volunteerId === staff.id ||
+        (session.language === staff.languagePref &&
+          session.serviceKind === staff.deskKind &&
+          !session.volunteerId),
+    );
+    return { items, source: "catalog" as const };
+  }
+}
+
+export async function listChatTraces() {
+  try {
+    const rows = await prisma.chatSession.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: {
+        ...sessionInclude,
+        messages: { orderBy: { createdAt: "asc" } },
+      },
+    });
+    return {
+      source: "postgres" as const,
+      items: rows.map((row) => ({
+        ...mapSession(row),
+        messages: row.messages.map(mapMessage),
+      })),
+    };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listChatTraces", error);
+    const items = memoryStore().sessions.map((session) => ({
+      ...session,
+      messages: memoryStore().messages.filter((item) => item.sessionId === session.id),
+    }));
+    return { source: "catalog" as const, items };
+  }
 }

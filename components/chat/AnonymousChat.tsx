@@ -1,37 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { isDeskKind } from "@/lib/desk";
+import { isLocale } from "@/lib/staff-roles";
 import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
+import { CardSkeleton } from "@/components/ui/Skeleton";
 
-function isEveningOrWeekend(date: Date) {
-  const hour = date.getHours();
-  const day = date.getDay();
-  return day === 0 || day === 6 || hour >= 18 || hour < 8;
-}
-
-export function AnonymousChat() {
-  const { dictionary, locale } = useLanguage();
+function ChatInner() {
+  const { dictionary, locale, setLocale } = useLanguage();
+  const params = useSearchParams();
+  const langParam = params.get("lang");
+  const kindParam = params.get("kind");
+  const language = isLocale(langParam) ? langParam : locale;
+  const kind = isDeskKind(kindParam) ? kindParam : "COUNSELOR";
   const [session, setSession] = useState<ChatSessionRecord | null>(null);
   const [messages, setMessages] = useState<ChatMessageRecord[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [offHours, setOffHours] = useState(false);
 
   useEffect(() => {
-    setOffHours(!isEveningOrWeekend(new Date()));
-  }, []);
+    setLocale(language);
+  }, [language, setLocale]);
 
   useEffect(() => {
     if (!session) return;
-    const timer = window.setInterval(() => {
+    const tick = () => {
+      void fetch(`/api/chat/sessions?id=${session.id}`)
+        .then((response) => response.json() as Promise<{ session: ChatSessionRecord }>)
+        .then((data) => {
+          if (data.session) setSession(data.session);
+        })
+        .catch(() => undefined);
       void fetch(`/api/chat/messages?sessionId=${session.id}`)
         .then((response) => response.json() as Promise<{ messages: ChatMessageRecord[] }>)
         .then((data) => setMessages(data.messages ?? []))
         .catch(() => undefined);
-    }, 2500);
+    };
+    tick();
+    const timer = window.setInterval(tick, 2500);
     return () => window.clearInterval(timer);
-  }, [session]);
+  }, [session?.id]);
 
   async function requestSession() {
     setBusy(true);
@@ -39,20 +49,9 @@ export function AnonymousChat() {
       const created = await fetch("/api/chat/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: locale }),
+        body: JSON.stringify({ language, kind }),
       }).then((response) => response.json() as Promise<{ session: ChatSessionRecord }>);
       setSession(created.session);
-      window.setTimeout(() => {
-        void fetch("/api/chat/sessions", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: created.session.id }),
-        })
-          .then((response) => response.json() as Promise<{ session: ChatSessionRecord }>)
-          .then((data) => {
-            if (data.session) setSession(data.session);
-          });
-      }, 1800);
     } finally {
       setBusy(false);
     }
@@ -73,23 +72,14 @@ export function AnonymousChat() {
     setMessages(data.messages ?? []);
   }
 
-  const statusLabel =
-    session?.status === "ACTIVE"
-      ? dictionary.chat.connected
-      : session
-        ? dictionary.chat.pending
-        : null;
+  const connected = session?.status === "ACTIVE" && session.linkageOk;
 
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black">{dictionary.chat.title}</h1>
       <p className="text-lg font-semibold">{dictionary.chat.anonymousNote}</p>
-      <p
-        className={`rounded-2xl border-4 border-zinc-950 p-4 text-base font-bold ${
-          offHours ? "bg-amber-300 text-zinc-950" : "bg-emerald-800 text-white"
-        }`}
-      >
-        {offHours ? dictionary.chat.availabilityOffHours : dictionary.chat.availability}
+      <p className="rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-4 text-base font-bold text-amber-300">
+        {kind} · {language}
       </p>
 
       {!session ? (
@@ -104,9 +94,25 @@ export function AnonymousChat() {
       ) : (
         <>
           <p className="inline-block rounded-xl border-4 border-zinc-950 bg-zinc-950 px-3 py-2 font-black text-amber-300">
-            {statusLabel}
+            {connected ? dictionary.chat.connected : dictionary.chat.pending}
           </p>
-          {session.status === "ACTIVE" ? (
+          <p className="font-semibold">
+            {connected
+              ? `${dictionary.chat.linkedTo} ${session.volunteerAlias}`
+              : dictionary.chat.waiting}
+          </p>
+          <ul className="text-sm font-bold">
+            <li>
+              {dictionary.chat.langMatch}: {session.languageMatch ? "yes" : "no"}
+            </li>
+            <li>
+              {dictionary.chat.admittedMatch}: {session.admittedMatch ? "yes" : "no"}
+            </li>
+            <li>
+              {dictionary.chat.kindMatch}: {session.kindMatch ? "yes" : "no"}
+            </li>
+          </ul>
+          {connected ? (
             <div className="space-y-3">
               <ul className="min-h-48 space-y-2 rounded-2xl border-4 border-zinc-950 bg-white p-3">
                 {messages.length === 0 ? (
@@ -116,7 +122,7 @@ export function AnonymousChat() {
                   <li
                     key={message.id}
                     className={`max-w-[90%] rounded-xl border-4 border-zinc-950 px-3 py-2 font-bold ${
-                      message.from === "worker"
+                      message.from === "visitor"
                         ? "ml-auto bg-blue-800 text-white"
                         : "bg-amber-300 text-zinc-950"
                     }`}
@@ -145,10 +151,18 @@ export function AnonymousChat() {
               </div>
             </div>
           ) : (
-            <p className="font-bold">{dictionary.chat.waiting}</p>
+            <p className="font-bold">{dictionary.chat.noStaff}</p>
           )}
         </>
       )}
     </div>
+  );
+}
+
+export function AnonymousChat() {
+  return (
+    <Suspense fallback={<CardSkeleton />}>
+      <ChatInner />
+    </Suspense>
   );
 }

@@ -82,6 +82,24 @@ export type Dictionary = {
     availabilityOffHours: string;
     send: string;
     placeholder: string;
+    linkedTo: string;
+    noStaff: string;
+    langMatch: string;
+    admittedMatch: string;
+    kindMatch: string;
+  };
+  visit: {
+    pickLanguage: string;
+    pickHint: string;
+    optionsTitle: string;
+    optionsIntro: string;
+    counselor: string;
+    doctor: string;
+    nurse: string;
+    legal: string;
+    available: string;
+    unavailable: string;
+    openSection: string;
   };
   community: {
     title: string;
@@ -181,6 +199,9 @@ export type Dictionary = {
     status: string;
     language: string;
     email: string;
+    traces: string;
+    tracesHint: string;
+    inboxEmpty: string;
   };
 };
 

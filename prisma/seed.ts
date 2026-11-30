@@ -1,15 +1,17 @@
 import {
-  ChatStatus,
+  DeskKind,
   PrismaClient,
   Role,
   StaffStatus,
 } from "@prisma/client";
 import { CLINICS, GUIDES } from "../lib/catalog";
 import { hashPassword } from "../lib/password";
+import { LOCALES } from "../types/i18n";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.chatMessage.deleteMany();
   await prisma.checkIn.deleteMany();
   await prisma.chatSession.deleteMany();
   await prisma.guide.deleteMany();
@@ -28,7 +30,7 @@ async function main() {
     },
   });
 
-  const volunteer = await prisma.user.create({
+  await prisma.user.create({
     data: {
       email: "volunteer@example.com",
       displayName: "Volunteer",
@@ -70,20 +72,67 @@ async function main() {
       role: Role.LANGUAGE_STAFF,
       languagePref: "en",
       staffStatus: StaffStatus.PENDING,
+      deskKind: DeskKind.COUNSELOR,
+      organization: "Language desk",
+    },
+  });
+
+  for (const locale of LOCALES) {
+    await prisma.user.create({
+      data: {
+        email: `counselor.${locale.toLowerCase()}@example.com`,
+        passwordHash,
+        displayName: `Counselor (${locale})`,
+        role: Role.LANGUAGE_STAFF,
+        languagePref: locale,
+        staffStatus: StaffStatus.ADMITTED,
+        deskKind: DeskKind.COUNSELOR,
+        organization: "Language desk",
+      },
+    });
+  }
+
+  await prisma.user.create({
+    data: {
+      email: "doctor.en@example.com",
+      passwordHash,
+      displayName: "Doctor (en)",
+      role: Role.LANGUAGE_STAFF,
+      languagePref: "en",
+      staffStatus: StaffStatus.ADMITTED,
+      deskKind: DeskKind.DOCTOR,
+      organization: "Language desk",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      email: "nurse.id@example.com",
+      passwordHash,
+      displayName: "Nurse (id)",
+      role: Role.LANGUAGE_STAFF,
+      languagePref: "id",
+      staffStatus: StaffStatus.ADMITTED,
+      deskKind: DeskKind.NURSE,
+      organization: "Language desk",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      email: "legal.vi@example.com",
+      passwordHash,
+      displayName: "Legal (vi)",
+      role: Role.LANGUAGE_STAFF,
+      languagePref: "vi",
+      staffStatus: StaffStatus.ADMITTED,
+      deskKind: DeskKind.LEGAL,
       organization: "Language desk",
     },
   });
 
   await prisma.clinic.createMany({ data: CLINICS });
   await prisma.guide.createMany({ data: GUIDES });
-
-  await prisma.chatSession.create({
-    data: {
-      workerId: worker.id,
-      volunteerId: volunteer.id,
-      status: ChatStatus.ACTIVE,
-    },
-  });
 
   await prisma.checkIn.create({
     data: {

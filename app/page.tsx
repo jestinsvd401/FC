@@ -40,42 +40,42 @@ export default function HomePage() {
           hint={dictionary.home.emergencyHotlinesHint}
         />
         <DashboardCard
-          href="/chat"
+          href="/visit?intent=chat"
           tone="chat"
           icon={MessageCircle}
           title={dictionary.home.anonymousChat}
           hint={dictionary.home.anonymousChatHint}
         />
         <DashboardCard
-          href="/check-in"
+          href="/visit?intent=check-in"
           tone="check"
           icon={HeartPulse}
           title={dictionary.home.selfCheck}
           hint={dictionary.home.selfCheckHint}
         />
         <DashboardCard
-          href="/health"
+          href="/visit?intent=health"
           tone="health"
           icon={Hospital}
           title={dictionary.home.healthNavigation}
           hint={dictionary.home.healthNavigationHint}
         />
         <DashboardCard
-          href="/safety"
+          href="/visit?intent=safety"
           tone="safety"
           icon={ShieldCheck}
           title={dictionary.home.workplaceSafety}
           hint={dictionary.home.workplaceSafetyHint}
         />
         <DashboardCard
-          href="/community"
+          href="/visit?intent=community"
           tone="community"
           icon={Users}
           title={dictionary.extra.community}
           hint={dictionary.extra.communityHint}
         />
         <DashboardCard
-          href="/home-support"
+          href="/visit?intent=home-support"
           tone="home"
           icon={Globe}
           title={dictionary.extra.homeCountry}

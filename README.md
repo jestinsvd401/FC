@@ -28,9 +28,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Staff back office: [http://localhost:3000/staff](http://localhost:3000/staff).
 
-- **Super Admin:** `superadmin@example.com` / `helpdesk-admin` → admit queue at `/staff/super`
+- **Super Admin:** `superadmin@example.com` / `helpdesk-admin` → admit queue at `/staff/super`, chat traces at `/staff/super/chats`
 - **Admitted admin (demo):** `admin@example.com` / `helpdesk-admin` → `/admin/dashboard`
+- **Language counselor (EN):** `counselor.en@example.com` / `helpdesk-admin` → inbox at `/staff/desk`
 - New administrators and language staff register from `/staff`, then wait for Super Admin admission. They can update their profile at `/staff/profile`.
+
+Visitor demo: Home → Anonymous Chat (or Health / Safety / …) → choose language → pick Counselor/Doctor/Nurse/Legal if admitted staff exists for that language. Chat links only to `LANGUAGE_STAFF` with matching language, matching desk kind, and `ADMITTED` status. Use a second browser (or incognito) to reply as language staff. Super Admin traces every conversation.
 
 If Postgres is down:
 
@@ -71,7 +74,8 @@ Anonymous `vercel deploy --temporary` previews work without login but expire (~6
 ## Layout
 
 - `app/` pages and `app/api/` routes (Zod-validated)
-- `app/staff/` back office (Super Admin, admin/language registration, profile, admit queue)
+- `app/visit/` language-first visitor gate, then available doctor/counselor options
+- `app/staff/` back office (Super Admin, admin/language registration, profile, admit queue, chat traces)
 - `app/admin/` clinic/guide tools (`middleware.ts` requires admitted `SUPER_ADMIN` or `ADMIN`)
 - `components/` UI, i18n provider, admin CRUD
 - `dictionaries/` en, zh-TW, id, vi, tl, th

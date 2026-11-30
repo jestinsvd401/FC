@@ -21,6 +21,13 @@ enum StaffStatus {
   REJECTED
 }
 
+enum DeskKind {
+  COUNSELOR
+  DOCTOR
+  NURSE
+  LEGAL
+}
+
 enum GuideCategory {
   HEALTH
   SAFETY
@@ -41,6 +48,7 @@ model User {
   role          Role
   languagePref  String      @map("language_pref")
   staffStatus   StaffStatus @default(ADMITTED) @map("staff_status")
+  deskKind      DeskKind    @default(COUNSELOR) @map("desk_kind")
   phone         String      @default("")
   organization  String      @default("")
   createdAt     DateTime    @default(now()) @map("created_at")
@@ -51,6 +59,7 @@ model User {
   checkIns              CheckIn[]
 
   @@index([role, staffStatus])
+  @@index([role, languagePref, deskKind, staffStatus])
   @@map("users")
 }
 
@@ -78,18 +87,39 @@ model Clinic {
 }
 
 model ChatSession {
-  id          String     @id @default(cuid())
-  workerId    String
-  volunteerId String?
-  status      ChatStatus
-  createdAt   DateTime   @default(now())
+  id             String     @id @default(cuid())
+  workerId       String
+  volunteerId    String?
+  language       String     @default("en")
+  serviceKind    DeskKind   @default(COUNSELOR) @map("service_kind")
+  status         ChatStatus
+  languageMatch  Boolean    @default(false) @map("language_match")
+  admittedMatch  Boolean    @default(false) @map("admitted_match")
+  kindMatch      Boolean    @default(false) @map("kind_match")
+  linkageOk      Boolean    @default(false) @map("linkage_ok")
+  createdAt      DateTime   @default(now())
 
-  worker    User  @relation("ChatSessionWorker", fields: [workerId], references: [id])
-  volunteer User? @relation("ChatSessionVolunteer", fields: [volunteerId], references: [id])
+  worker    User          @relation("ChatSessionWorker", fields: [workerId], references: [id])
+  volunteer User?         @relation("ChatSessionVolunteer", fields: [volunteerId], references: [id])
+  messages  ChatMessage[]
 
   @@index([workerId])
   @@index([volunteerId])
+  @@index([language, serviceKind, status])
   @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String   @map("session_id")
+  sender    String
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("chat_messages")
 }
 
 model CheckIn {

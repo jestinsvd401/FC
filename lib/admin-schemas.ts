@@ -13,6 +13,7 @@ export const registerSchema = z.object({
   organization: z.string().max(120),
   role: z.enum(["ADMIN", "LANGUAGE_STAFF"]),
   languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
+  deskKind: z.enum(["COUNSELOR", "DOCTOR", "NURSE", "LEGAL"]).optional(),
 });
 
 export const profileSchema = z.object({
@@ -65,7 +66,9 @@ export const checkInSchema = z.object({
 });
 
 export const chatCreateSchema = z.object({
-  language: z.string().min(2).max(12).optional().default("en"),
+  language: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
+  kind: z.enum(["COUNSELOR", "DOCTOR", "NURSE", "LEGAL"]),
+  visitorKey: z.string().min(8).max(80).optional(),
 });
 
 export const chatActivateSchema = z.object({
