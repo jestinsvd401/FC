@@ -224,6 +224,13 @@ export type Dictionary = {
     administratorsHint: string;
     languageDesk: string;
     languageDeskHint: string;
+    registeredStaff: string;
+    registeredStaffHint: string;
+    userAccount: string;
+    userAccountHint: string;
+    pickLogin: string;
+    myChats: string;
+    contactStaff: string;
     register: string;
     login: string;
     displayName: string;

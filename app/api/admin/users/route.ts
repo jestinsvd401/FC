@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireSuperAdmin } from "@/lib/admin-auth";
 import { listQuerySchema, userRoleSchema } from "@/lib/admin-schemas";
 import { adminListUsers, adminSetUserRole } from "@/lib/admin-data";
 import { jsonError, readJson } from "@/lib/http";
 
 export async function GET(request: Request) {
-  const denied = await requireAdmin();
+  const denied = await requireSuperAdmin();
   if (denied) return denied;
   const parsed = listQuerySchema.safeParse(
     Object.fromEntries(new URL(request.url).searchParams.entries()),
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const denied = await requireAdmin();
+  const denied = await requireSuperAdmin();
   if (denied) return denied;
   const parsed = await readJson(request, userRoleSchema);
   if ("error" in parsed) return parsed.error;

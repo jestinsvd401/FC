@@ -26,6 +26,7 @@ export default function AdminGuidesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [mediaUrl, setMediaUrl] = useState("");
   const form = useForm<FormValues>({
     resolver: zodResolver(guideSchema.omit({ imageUrl: true })),
     defaultValues: { category: "SAFETY", language: "en", title: "", content: "" },
@@ -56,7 +57,7 @@ export default function AdminGuidesPage() {
     const response = await fetch("/api/admin/guides", {
       method: editing ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(editing ? { ...values, id: editing } : values),
+      body: JSON.stringify(editing ? { ...values, id: editing, imageUrl: mediaUrl || null } : { ...values, imageUrl: mediaUrl || null }),
     });
     if (response.ok) {
       setEditing(null);
@@ -88,6 +89,22 @@ export default function AdminGuidesPage() {
         <input {...form.register("language")} placeholder="en" className="min-h-12 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
         <input {...form.register("title")} placeholder={dictionary.admin.title} className="min-h-12 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
         <textarea {...form.register("content")} className="min-h-28 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf"
+          className="min-h-12 w-full font-semibold"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const data = new FormData();
+            data.set("file", file);
+            void fetch("/api/admin/media", { method: "POST", body: data })
+              .then((response) => (response.ok ? response.json() : null))
+              .then((result: { url?: string } | null) => {
+                if (result?.url) setMediaUrl(result.url);
+              });
+          }}
+        />
         <button type="submit" className="min-h-12 w-full rounded-xl border-4 border-zinc-950 bg-amber-300 font-black">
           {editing ? dictionary.admin.save : dictionary.admin.add}
         </button>
@@ -107,6 +124,7 @@ export default function AdminGuidesPage() {
                 className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 font-black"
                 onClick={() => {
                   setEditing(item.id);
+                  setMediaUrl(item.imageUrl ?? "");
                   form.reset({
                     category: item.category,
                     language: item.language,

@@ -12,6 +12,7 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [uploaded, setUploaded] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -55,6 +56,34 @@ export default function AdminDashboardPage() {
           </article>
         ))}
       </div>
+      <form
+        className="space-y-2 rounded-2xl border-4 border-zinc-950 bg-white p-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const input = event.currentTarget.elements.namedItem("file");
+          const file = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
+          if (!file) return;
+          const data = new FormData();
+          data.set("file", file);
+          void fetch("/api/admin/media", { method: "POST", body: data })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((result: { url?: string } | null) => {
+              if (result?.url) setUploaded(result.url);
+            });
+        }}
+      >
+        <p className="font-black">{dictionary.super.uploadMedia}</p>
+        <p className="text-sm font-semibold">{dictionary.super.mediaHint}</p>
+        <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf" className="min-h-12 w-full font-semibold" />
+        <button type="submit" className="min-h-12 w-full rounded-xl border-4 border-zinc-950 bg-amber-300 font-black">
+          {dictionary.super.uploadMedia}
+        </button>
+        {uploaded ? (
+          <a href={uploaded} className="block break-all text-sm font-black underline">
+            {uploaded}
+          </a>
+        ) : null}
+      </form>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export const registerSchema = z.object({
   displayName: z.string().min(2).max(80),
   phone: z.string().max(40),
   organization: z.string().max(120),
-  role: z.enum(["ADMIN", "LANGUAGE_STAFF"]),
+  role: z.enum(["ADMIN", "LANGUAGE_STAFF", "WORKER"]),
   languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
   deskKind: z.enum(["COUNSELOR", "MEDICAL", "LEGAL"]),
 });

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getSession, requireStaff, setStaffSession } from "@/lib/admin-auth";
+import { getSession, requireAccount, setStaffSession } from "@/lib/admin-auth";
 import { profileSchema } from "@/lib/admin-schemas";
 import { jsonError, readJson } from "@/lib/http";
 import { findStaffByEmail, updateOwnProfile } from "@/lib/staff-data";
 
 export async function PATCH(request: Request) {
-  const denied = await requireStaff();
+  const denied = await requireAccount();
   if (denied) return denied;
   const session = await getSession();
   if (!session.email) return jsonError("Staff only", 401);

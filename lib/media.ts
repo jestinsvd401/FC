@@ -4,16 +4,17 @@ import { prisma } from "@/lib/prisma";
 
 export const MEDIA_MAX_BYTES = 4_000_000;
 
-const KINDS: Record<string, "image" | "video"> = {
+const KINDS: Record<string, "image" | "video" | "doc"> = {
   "image/jpeg": "image",
   "image/png": "image",
   "image/webp": "image",
   "image/gif": "image",
   "video/mp4": "video",
   "video/webm": "video",
+  "application/pdf": "doc",
 };
 
-type MemoryMedia = { id: string; mime: string; kind: "image" | "video"; filename: string; bytes: Uint8Array };
+type MemoryMedia = { id: string; mime: string; kind: "image" | "video" | "doc"; filename: string; bytes: Uint8Array };
 
 const globalForMedia = globalThis as unknown as { __mhMedia?: Map<string, MemoryMedia> };
 
@@ -40,7 +41,7 @@ export async function saveMediaAsset(input: { mime: string; filename: string; by
       },
       select: { id: true, kind: true },
     });
-    return { id: row.id, kind: row.kind as "image" | "video", url: `/api/media/${row.id}` };
+    return { id: row.id, kind: row.kind as "image" | "video" | "doc", url: `/api/media/${row.id}` };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("saveMediaAsset");
     const id = newId();

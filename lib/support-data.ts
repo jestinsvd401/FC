@@ -219,12 +219,18 @@ export async function createChatSession(
   language: string,
   kind: DeskKindName,
   visitorKey: string,
+  workerId?: string,
 ): Promise<{
   session: ChatSessionRecord;
   source: "postgres" | "catalog";
 }> {
   try {
-    const worker = await ensureVisitor(visitorKey, language);
+    const worker = workerId
+      ? await prisma.user.findUnique({ where: { id: workerId } })
+      : await ensureVisitor(visitorKey, language);
+    if (!worker) {
+      throw new Error("worker");
+    }
     const staff = await findAdmittedStaff(language, kind);
     const flags = verifyLinkage(staff, language, kind);
     const row = await prisma.chatSession.create({
@@ -245,7 +251,7 @@ export async function createChatSession(
     const flags = verifyLinkage(staff, language, kind);
     const session: ChatSessionRecord = {
       id: newId(),
-      workerId: visitorKey,
+      workerId: workerId || visitorKey,
       volunteerId: flags.linkageOk && staff ? staff.id : null,
       volunteerAlias: staff?.displayName ?? "Language staff",
       language,
@@ -398,6 +404,24 @@ export async function listStaffInbox(staff: {
           !session.volunteerId),
     );
     return { items, source: "catalog" as const };
+  }
+}
+
+export async function listWorkerChats(workerId: string) {
+  try {
+    const rows = await prisma.chatSession.findMany({
+      where: { workerId },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+      include: sessionInclude,
+    });
+    return { items: rows.map(mapSession), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listWorkerChats", error);
+    return {
+      items: memoryStore().sessions.filter((session) => session.workerId === workerId),
+      source: "catalog" as const,
+    };
   }
 }
 

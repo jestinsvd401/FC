@@ -50,7 +50,7 @@ export async function createStaffAccount(input: {
   email: string;
   password: string;
   displayName: string;
-  role: "ADMIN" | "LANGUAGE_STAFF";
+  role: "ADMIN" | "LANGUAGE_STAFF" | "WORKER";
   languagePref: string;
   phone?: string;
   organization?: string;
@@ -60,13 +60,14 @@ export async function createStaffAccount(input: {
   const existing = await findStaffByEmail(email);
   if (existing) return { error: "exists" as const };
   const passwordHash = hashPassword(input.password);
+  const staffStatus = input.role === "WORKER" ? ("ADMITTED" as const) : ("PENDING" as const);
   const data = {
     email,
     passwordHash,
     displayName: input.displayName,
     role: input.role,
     languagePref: input.languagePref,
-    staffStatus: "PENDING" as const,
+    staffStatus,
     deskKind: input.deskKind ?? "COUNSELOR",
     phone: input.phone ?? "",
     organization: input.organization ?? "",
@@ -76,7 +77,7 @@ export async function createStaffAccount(input: {
       data: {
         ...data,
         role: toRole(data.role),
-        staffStatus: StaffStatus.PENDING,
+        staffStatus: staffStatus === "ADMITTED" ? StaffStatus.ADMITTED : StaffStatus.PENDING,
         deskKind: data.deskKind as DeskKind,
       },
       select: publicSelect,

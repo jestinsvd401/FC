@@ -4,7 +4,7 @@ import { loginSchema } from "@/lib/admin-schemas";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { jsonError, readJson } from "@/lib/http";
 import { verifyPassword } from "@/lib/password";
-import { isStaffRole, postLoginPath } from "@/lib/staff-roles";
+import { isAccountRole, postLoginPath } from "@/lib/staff-roles";
 import { superAdminEmail, superAdminPassword } from "@/lib/super-admin-account";
 
 export async function POST(request: Request) {
@@ -12,8 +12,8 @@ export async function POST(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { email, password } = parsed.data;
   const user = await findStaffByEmail(email.toLowerCase());
-  if (!user || !isStaffRole(user.role)) {
-    return jsonError("Staff only", 403);
+  if (!user || !isAccountRole(user.role)) {
+    return jsonError("Unknown account", 403);
   }
   const hashedOk = verifyPassword(password, user.passwordHash);
   const demoOk =

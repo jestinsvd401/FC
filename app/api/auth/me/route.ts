@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getSession, requireStaff } from "@/lib/admin-auth";
+import { getSession, requireAccount } from "@/lib/admin-auth";
 import { jsonError } from "@/lib/http";
 import { findStaffByEmail } from "@/lib/staff-data";
 
 export async function GET() {
-  const denied = await requireStaff();
+  const denied = await requireAccount();
   if (denied) return denied;
   const session = await getSession();
   if (!session.email) return jsonError("Staff only", 401);

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   if (!(file instanceof File) || file.size < 1) return jsonError("File required", 400);
   if (file.size > MEDIA_MAX_BYTES) return jsonError("File too large", 413);
   const mime = file.type || "application/octet-stream";
-  if (!mediaKindFor(mime)) return jsonError("Use a photo or MP4/WebM video", 400);
+  if (!mediaKindFor(mime)) return jsonError("Use a photo, MP4/WebM video, or PDF", 400);
   const bytes = Buffer.from(await file.arrayBuffer());
   const saved = await saveMediaAsset({ mime, filename: file.name, bytes });
   if ("error" in saved) {

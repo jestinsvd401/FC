@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -23,6 +24,14 @@ export function AdminNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { dictionary } = useLanguage();
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    void fetch("/api/auth/me")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { item?: { role: string } } | null) => setRole(data?.item?.role ?? null))
+      .catch(() => setRole(null));
+  }, []);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -34,7 +43,7 @@ export function AdminNav() {
 
   return (
     <nav className="mb-4 flex flex-wrap gap-2">
-      {LINKS.map((link) => {
+      {LINKS.filter((link) => link.key !== "users" || role === "SUPER_ADMIN").map((link) => {
         const active = pathname === link.href;
         const Icon = link.icon;
         return (

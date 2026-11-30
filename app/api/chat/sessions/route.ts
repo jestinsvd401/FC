@@ -1,15 +1,12 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { chatActivateSchema, chatCreateSchema } from "@/lib/admin-schemas";
-import { getSession, requireAdmittedStaff } from "@/lib/admin-auth";
+import { getSession, requireRegisteredStaff } from "@/lib/admin-auth";
 import { jsonError, readJson } from "@/lib/http";
 import { isDeskKind } from "@/lib/desk";
 import { findStaffByEmail } from "@/lib/staff-data";
-import {
-  activateChatSession,
-  createChatSession,
-  getChatSession,
-} from "@/lib/support-data";
+import { loadAccessibleChat } from "@/lib/chat-access";
+import { activateChatSession, createChatSession } from "@/lib/support-data";
 import { randomBytes } from "node:crypto";
 
 async function visitorKeyFromCookie() {
@@ -30,7 +27,11 @@ export async function GET(request: Request) {
   try {
     const id = new URL(request.url).searchParams.get("id");
     if (!id) return jsonError("id required");
-    return NextResponse.json(await getChatSession(id));
+    const loaded = await loadAccessibleChat(id);
+    if ("error" in loaded) {
+      return jsonError(loaded.error === "missing" ? "Not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
+    }
+    return NextResponse.json(loaded);
   } catch (error) {
     console.error(error);
     return jsonError("Could not load session", 500);
@@ -41,9 +42,15 @@ export async function POST(request: Request) {
   try {
     const parsed = await readJson(request, chatCreateSchema);
     if ("error" in parsed) return parsed.error;
+    const auth = await getSession();
+    let workerId: string | undefined;
+    if (auth.role === "WORKER" && auth.email) {
+      const user = await findStaffByEmail(auth.email);
+      workerId = user?.id;
+    }
     const visitorKey = parsed.data.visitorKey || (await visitorKeyFromCookie());
     return NextResponse.json(
-      await createChatSession(parsed.data.language, parsed.data.kind, visitorKey),
+      await createChatSession(parsed.data.language, parsed.data.kind, visitorKey, workerId),
     );
   } catch (error) {
     console.error(error);
@@ -53,7 +60,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const denied = await requireAdmittedStaff();
+    const denied = await requireRegisteredStaff();
     if (denied) return denied;
     const parsed = await readJson(request, chatActivateSchema);
     if ("error" in parsed) return parsed.error;

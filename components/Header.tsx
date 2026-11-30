@@ -9,6 +9,7 @@ import { ChevronDown, ExternalLink, LogIn, Menu, PanelTopClose } from "lucide-re
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { loginOptions } from "@/lib/login-options";
 import { orgNav } from "@/lib/org-nav";
 
 const wordmark = Archivo_Black({
@@ -50,11 +51,7 @@ export function Header() {
     setLoginOpen(false);
   }
 
-  const loginItems = [
-    { href: "/staff/login?role=SUPER_ADMIN", label: dictionary.staff.superAdmin },
-    { href: "/staff/login?role=ADMIN", label: dictionary.staff.administrators },
-    { href: "/staff", label: dictionary.nav.registerUser },
-  ];
+  const loginItems = loginOptions(dictionary);
 
 
   return (
@@ -108,20 +105,18 @@ export function Header() {
               <p className="px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
                 {dictionary.staff.officeTitle}
               </p>
-              <Link
-                href="/staff/login?role=SUPER_ADMIN"
-                onClick={() => setOfficeOpen(false)}
-                className="mt-1 block min-h-12 rounded-xl bg-amber-300 px-3 py-2 text-sm font-black text-zinc-950 hover:bg-white"
-              >
-                {dictionary.staff.superAdmin}
-              </Link>
-              <Link
-                href="/staff/login?role=ADMIN"
-                onClick={() => setOfficeOpen(false)}
-                className="mt-2 block min-h-12 rounded-xl border-2 border-amber-300 px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-              >
-                {dictionary.staff.administrators}
-              </Link>
+              {loginItems
+                .filter((item) => item.role !== "WORKER")
+                .map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOfficeOpen(false)}
+                    className="mt-1 block min-h-12 rounded-xl bg-amber-300 px-3 py-2 text-sm font-black text-zinc-950 hover:bg-white"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
             </div>
           ) : null}
         </div>
@@ -272,7 +267,7 @@ export function Header() {
               <li className="relative">
                 <div className="flex">
                   <Link
-                    href="/staff"
+                    href="/staff/login"
                     className={`inline-flex min-h-11 items-center rounded-l-xl border-4 border-r-0 border-zinc-950 px-3 text-sm font-black ${
                       pathname.startsWith("/staff")
                         ? "bg-zinc-950 text-amber-300"

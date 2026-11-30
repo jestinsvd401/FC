@@ -17,7 +17,7 @@ type FormValues = {
   displayName: string;
   phone: string;
   organization: string;
-  role: "ADMIN" | "LANGUAGE_STAFF";
+  role: "ADMIN" | "LANGUAGE_STAFF" | "WORKER";
   languagePref: "en" | "zh-TW" | "id" | "vi" | "tl" | "th";
   deskKind: "COUNSELOR" | "MEDICAL" | "LEGAL";
 };
@@ -26,7 +26,12 @@ function StaffRegisterForm() {
   const { dictionary, locale } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
-  const requestedRole = params.get("role") === "LANGUAGE_STAFF" ? "LANGUAGE_STAFF" : "ADMIN";
+  const requestedRole =
+    params.get("role") === "LANGUAGE_STAFF"
+      ? "LANGUAGE_STAFF"
+      : params.get("role") === "WORKER"
+        ? "WORKER"
+        : "ADMIN";
   const langParam = params.get("lang");
   const requestedLang = isLocale(langParam) ? langParam : locale;
   const [error, setError] = useState<string | null>(null);
@@ -63,17 +68,21 @@ function StaffRegisterForm() {
       return;
     }
     setOk(true);
-    router.push("/staff/login?from=/staff/pending");
+    router.push(requestedRole === "WORKER" ? "/staff/login?role=WORKER&from=/account" : "/staff/login?from=/staff/pending");
   }
 
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-black">{dictionary.staff.signUpTitle}</h1>
-      <p className="font-semibold">{dictionary.staff.signUpHint}</p>
+      <p className="font-semibold">
+        {requestedRole === "WORKER" ? dictionary.staff.userAccountHint : dictionary.staff.signUpHint}
+      </p>
       <p className="rounded-xl border-4 border-zinc-950 bg-amber-200 px-3 py-2 font-black">
         {requestedRole === "LANGUAGE_STAFF"
-          ? `${dictionary.staff.languageDesk}: ${LOCALE_LABELS[requestedLang]}`
-          : dictionary.staff.administrators}
+          ? `${dictionary.staff.registeredStaff}: ${LOCALE_LABELS[requestedLang]}`
+          : requestedRole === "WORKER"
+            ? dictionary.staff.userAccount
+            : dictionary.staff.administrators}
       </p>
       {error ? <ErrorState message={error} /> : null}
       {ok ? <p className="font-black text-emerald-800">{dictionary.staff.registerOk}</p> : null}
@@ -116,7 +125,7 @@ function StaffRegisterForm() {
             className="mt-1 min-h-14 w-full rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
           />
         </label>
-        {requestedRole === "ADMIN" ? (
+        {requestedRole === "ADMIN" || requestedRole === "WORKER" ? (
           <label className="block text-sm font-black">
             {dictionary.staff.language}
             <select

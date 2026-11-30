@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { jsonError } from "@/lib/http";
-import { isDeskAdminRole, isStaffRole } from "@/lib/staff-roles";
+import { isAccountRole, isDeskAdminRole, isStaffRole } from "@/lib/staff-roles";
 
 export const ADMIN_COOKIE = "mh_role";
 export const ADMIN_EMAIL_COOKIE = "mh_email";
@@ -60,6 +60,14 @@ export async function requireStaff() {
   return null;
 }
 
+export async function requireAccount() {
+  const session = await getSession();
+  if (!isAccountRole(session.role)) {
+    return jsonError("Sign in required", 401);
+  }
+  return null;
+}
+
 export async function requireAdmittedStaff() {
   const session = await getSession();
   if (!isStaffRole(session.role)) {
@@ -67,6 +75,17 @@ export async function requireAdmittedStaff() {
   }
   if (session.status !== "ADMITTED") {
     return jsonError("Awaiting admission", 403);
+  }
+  return null;
+}
+
+export async function requireRegisteredStaff() {
+  const session = await getSession();
+  if (
+    (session.role !== "LANGUAGE_STAFF" && session.role !== "SUPER_ADMIN") ||
+    session.status !== "ADMITTED"
+  ) {
+    return jsonError("Registered staff only", 403);
   }
   return null;
 }
