@@ -217,7 +217,7 @@ const th: Dictionary = {
     entryTitle: "เจ้าหน้าที่",
     entryHint: "สำนักงานหลังบ้าน Super Admin ผู้ดูแล และโต๊ะภาษา",
     officeTitle: "สำนักงานเจ้าหน้าที่",
-    officeIntro: "เลือก Super Admin สมัครผู้ดูแล หรือโต๊ะภาษา คนงานใช้การ์ดในหน้าแรก",
+    officeIntro: "เข้าสู่ระบบเป็น Super Admin, ผู้ดูแล, เจ้าหน้าที่ที่ลงทะเบียน หรือผู้ใช้",
     superAdmin: "Super Admin",
     superAdminHint: "เข้าสู่ระบบเพื่อดูและอนุมัติผู้ดูแลกับเจ้าหน้าที่ภาษา",
     administrators: "ผู้ดูแล",

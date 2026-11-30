@@ -217,7 +217,7 @@ const vi: Dictionary = {
     entryTitle: "Nhân sự",
     entryHint: "Hậu đài Super Admin, quản trị viên và bàn ngôn ngữ",
     officeTitle: "Hậu đài nhân sự",
-    officeIntro: "Chọn Super Admin, đăng ký quản trị, hoặc bàn ngôn ngữ. Người lao động dùng thẻ trên Trang chủ.",
+    officeIntro: "Đăng nhập Super Admin, Quản trị, Nhân sự đã đăng ký, hoặc Người dùng.",
     superAdmin: "Super Admin",
     superAdminHint: "Đăng nhập để xem và duyệt quản trị viên cùng nhân sự ngôn ngữ",
     administrators: "Quản trị viên",

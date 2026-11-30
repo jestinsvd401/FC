@@ -218,7 +218,7 @@ const en: Dictionary = {
     entryTitle: "Staff",
     entryHint: "Back office for Super Admin, administrators, and language desks",
     officeTitle: "Staff back office",
-    officeIntro: "Choose Super Admin, administrator sign-up, or a language desk. Workers stay on the Home cards.",
+    officeIntro: "Sign in as Super Admin, Admin, Registered Staff, or User.",
     superAdmin: "Super Admin",
     superAdminHint: "Sign in to view and admit administrators and language staff",
     administrators: "Administrators",

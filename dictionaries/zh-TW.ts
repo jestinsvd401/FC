@@ -215,7 +215,7 @@ const zhTW: Dictionary = {
     entryTitle: "工作人員",
     entryHint: "超級管理員、管理員與語系平台後台",
     officeTitle: "工作人員後台",
-    officeIntro: "選擇超級管理員、管理員註冊，或語系平台。移工請使用首頁服務卡片。",
+    officeIntro: "以超級管理員、管理員、註冊人員或使用者登入。",
     superAdmin: "超級管理員",
     superAdminHint: "登入後審核管理員與語系人員",
     administrators: "管理員",

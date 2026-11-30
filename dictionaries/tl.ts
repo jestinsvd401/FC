@@ -218,7 +218,7 @@ const tl: Dictionary = {
     entryTitle: "Staff",
     entryHint: "Back office para sa Super Admin, administrators, at language desks",
     officeTitle: "Staff back office",
-    officeIntro: "Pumili ng Super Admin, administrator sign-up, o language desk. Ang workers ay nasa Home cards.",
+    officeIntro: "Mag-sign in bilang Super Admin, Admin, Registered Staff, o User.",
     superAdmin: "Super Admin",
     superAdminHint: "Mag-sign in para tingnan at i-admit ang administrators at language staff",
     administrators: "Administrators",

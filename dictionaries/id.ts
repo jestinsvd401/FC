@@ -217,7 +217,7 @@ const id: Dictionary = {
     entryTitle: "Staf",
     entryHint: "Kantor belakang Super Admin, administrator, dan meja bahasa",
     officeTitle: "Kantor staf",
-    officeIntro: "Pilih Super Admin, daftar administrator, atau meja bahasa. Pekerja memakai kartu di Beranda.",
+    officeIntro: "Masuk sebagai Super Admin, Admin, Staf terdaftar, atau Pengguna.",
     superAdmin: "Super Admin",
     superAdminHint: "Masuk untuk melihat dan menerima administrator serta staf bahasa",
     administrators: "Administrator",
