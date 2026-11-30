@@ -214,7 +214,7 @@ const en: Dictionary = {
     title: "Title",
     staff: "Staff",
     media: "Media",
-    mediaHint: "See, add, or remove videos, images, and files. Post a video or photo to play it as the Home hero background.",
+    mediaHint: "Upload videos, images, and files from any folder on this computer, including Downloads. They appear in Home announcements and News.",
     mediaEmpty: "No uploaded files yet.",
     postHome: "Post to Home hero",
     postedHome: "Posted. This video or photo now plays on Home.",

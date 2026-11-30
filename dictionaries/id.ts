@@ -213,7 +213,7 @@ const id: Dictionary = {
     title: "Judul",
     staff: "Staf",
     media: "Media",
-    mediaHint: "Lihat, tambah, atau hapus video, gambar, dan file. Publikasikan video atau foto sebagai latar hero Beranda.",
+    mediaHint: "Unggah video, gambar, dan file dari folder apa pun di komputer, termasuk Downloads. Tampil di pengumuman Beranda dan Berita.",
     mediaEmpty: "Belum ada file unggahan.",
     postHome: "Pasang di hero Beranda",
     postedHome: "Dipasang. Video atau foto ini diputar di Beranda.",

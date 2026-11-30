@@ -214,7 +214,7 @@ const tl: Dictionary = {
     title: "Title",
     staff: "Staff",
     media: "Media",
-    mediaHint: "Tingnan, magdagdag, o magtanggal ng video, larawan, at file. I-post ang video o larawan bilang Home hero background.",
+    mediaHint: "Mag-upload ng video, larawan, at file mula sa anumang folder sa computer, kasama ang Downloads. Lilitaw sa Home announcements at News.",
     mediaEmpty: "Wala pang na-upload na file.",
     postHome: "I-post sa Home hero",
     postedHome: "Na-post. Nagpe-play na ito sa Home.",

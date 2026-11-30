@@ -211,7 +211,7 @@ const zhTW: Dictionary = {
     title: "標題",
     staff: "後台",
     media: "媒體",
-    mediaHint: "查看、新增或刪除影片、圖片與檔案。將影片或照片發布為首頁主視覺背景。",
+    mediaHint: "可從電腦任何資料夾（含下載）上傳影片、圖片與檔案。會顯示在首頁公告與最新消息。",
     mediaEmpty: "尚未上傳檔案。",
     postHome: "發布到首頁主視覺",
     postedHome: "已發布。此影片或照片現在會在首頁播放。",

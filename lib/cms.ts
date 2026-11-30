@@ -250,6 +250,30 @@ export async function postHeroMedia(input: { mediaUrl: string; mediaKind: "image
   }
 }
 
+export async function publishMediaToSite(input: {
+  mediaUrl: string;
+  mediaKind: "image" | "video";
+  filename?: string;
+}) {
+  const hero = await postHeroMedia(input);
+  const items = await listAnnouncements();
+  const already = items.find(
+    (item) => item.id !== HERO_POST_ID && item.mediaUrl === input.mediaUrl && item.published,
+  );
+  if (already) return { hero: hero.item, feed: already, source: hero.source };
+  const stem = (input.filename ?? "").replace(/\.[^.]+$/, "").trim();
+  const title = stem.length >= 2 ? stem.slice(0, 160) : "Home update";
+  const saved = await saveAnnouncement({
+    title,
+    body: title,
+    language: "all",
+    published: true,
+    mediaUrl: input.mediaUrl,
+    mediaKind: input.mediaKind,
+  });
+  return { hero: hero.item, feed: saved.item, source: saved.source };
+}
+
 export async function deleteAnnouncement(id: string) {
   try {
     await prisma.announcement.delete({ where: { id } });

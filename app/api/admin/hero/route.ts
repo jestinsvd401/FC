@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { heroMediaSchema } from "@/lib/admin-schemas";
-import { postHeroMedia } from "@/lib/cms";
+import { publishMediaToSite } from "@/lib/cms";
 import { jsonError, readJson } from "@/lib/http";
 
 export async function POST(request: Request) {
@@ -12,5 +12,5 @@ export async function POST(request: Request) {
   if (!parsed.data.mediaUrl.startsWith("/api/media/")) {
     return jsonError("Use an uploaded file", 400);
   }
-  return NextResponse.json(await postHeroMedia(parsed.data));
+  return NextResponse.json(await publishMediaToSite(parsed.data));
 }
