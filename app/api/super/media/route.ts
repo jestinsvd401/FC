@@ -1,21 +1,19 @@
 import { NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/admin-auth";
 import { jsonError } from "@/lib/http";
-import { MEDIA_MAX_BYTES, mediaKindFor, saveMediaAsset } from "@/lib/media";
+import { ingestUploadedFile } from "@/lib/media";
 
 export async function POST(request: Request) {
   const denied = await requireSuperAdmin();
   if (denied) return denied;
   const form = await request.formData();
   const file = form.get("file");
-  if (!(file instanceof File) || file.size < 1) return jsonError("File required", 400);
-  if (file.size > MEDIA_MAX_BYTES) return jsonError("File too large", 413);
-  const mime = file.type || "application/octet-stream";
-  if (!mediaKindFor(mime)) return jsonError("Use a photo, MP4/WebM video, or PDF", 400);
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const saved = await saveMediaAsset({ mime, filename: file.name, bytes });
+  if (!(file instanceof File)) return jsonError("File required", 400);
+  const saved = await ingestUploadedFile(file);
   if ("error" in saved) {
-    return jsonError(saved.error === "size" ? "File too large" : "Unsupported file", 400);
+    if (saved.error === "required") return jsonError("File required", 400);
+    if (saved.error === "size") return jsonError("File too large", 413);
+    return jsonError("Use a photo, video, or PDF from any folder", 400);
   }
   return NextResponse.json({ ok: true, url: saved.url, kind: saved.kind, id: saved.id });
 }

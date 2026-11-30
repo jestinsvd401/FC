@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { MediaFileInput } from "@/components/ui/MediaFileInput";
 import type { AnnouncementRecord } from "@/types/support";
 import { LOCALES } from "@/types/i18n";
 
@@ -22,6 +23,7 @@ export default function SuperAnnouncementsPage() {
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaKind, setMediaKind] = useState<"image" | "video" | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -53,16 +55,24 @@ export default function SuperAnnouncementsPage() {
   async function onFile(file: File | undefined) {
     if (!file) return;
     setUploading(true);
+    setUploadError(null);
     try {
       const data = new FormData();
       data.set("file", file);
       const response = await fetch("/api/super/media", { method: "POST", body: data });
-      if (!response.ok) return;
-      const result = (await response.json()) as { url?: string; kind?: "image" | "video" };
-      if (result.url && result.kind) {
+      const result = (await response.json().catch(() => null)) as
+        | { url?: string; kind?: "image" | "video" | "doc"; error?: string }
+        | null;
+      if (!response.ok) {
+        setUploadError(result?.error || dictionary.common.error);
+        return;
+      }
+      if (result?.url && (result.kind === "image" || result.kind === "video")) {
         setMediaUrl(result.url);
         setMediaKind(result.kind);
+        return;
       }
+      setUploadError(result?.error || dictionary.common.error);
     } finally {
       setUploading(false);
     }
@@ -125,14 +135,9 @@ export default function SuperAnnouncementsPage() {
               </option>
             ))}
           </select>
-          <label className="block min-h-12 flex-1 rounded-xl border-4 border-zinc-950 bg-white px-3 py-2 font-black">
+          <label className="block min-w-0 flex-1 rounded-xl border-4 border-zinc-950 bg-white px-3 py-2 font-black">
             <span>{dictionary.super.uploadMedia}</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
-              className="mt-1 block w-full text-sm font-semibold"
-              onChange={(event) => void onFile(event.target.files?.[0])}
-            />
+            <MediaFileInput disabled={uploading} onFile={(file) => void onFile(file)} />
             <span className="mt-1 block text-xs font-semibold">{dictionary.super.mediaHint}</span>
           </label>
           <label className="flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 font-black">
@@ -165,6 +170,7 @@ export default function SuperAnnouncementsPage() {
           </div>
         ) : null}
         {uploading ? <p className="font-black">{dictionary.common.loading}</p> : null}
+        {uploadError ? <ErrorState message={uploadError} /> : null}
         <div className="flex gap-2">
           <button type="submit" className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 bg-zinc-950 font-black text-amber-300">
             {dictionary.admin.save}

@@ -9,6 +9,7 @@ import type { GuideRecord } from "@/types/catalog";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { MediaFileInput } from "@/components/ui/MediaFileInput";
 
 type FormValues = {
   category: "HEALTH" | "SAFETY" | "HOME_COUNTRY";
@@ -89,13 +90,8 @@ export default function AdminGuidesPage() {
         <input {...form.register("language")} placeholder="en" className="min-h-12 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
         <input {...form.register("title")} placeholder={dictionary.admin.title} className="min-h-12 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
         <textarea {...form.register("content")} className="min-h-28 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf"
-          className="min-h-12 w-full font-semibold"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
+        <MediaFileInput
+          onFile={(file) => {
             const data = new FormData();
             data.set("file", file);
             void fetch("/api/admin/media", { method: "POST", body: data })

@@ -285,7 +285,7 @@ const en: Dictionary = {
     announcements: "Announcements",
     announcementsHint: "Create, edit, or remove Home banners. Upload a photo or video to show it in the Home hero.",
     media: "Hero photo or video",
-    mediaHint: "Images or short MP4/WebM videos. Shown on the Home hero.",
+    mediaHint: "Use the computer file picker (Downloads, Desktop, or any folder). Photos, videos, or PDF up to 10 MB. Camera and photo library are optional, not required.",
     uploadMedia: "Upload media",
     removeMedia: "Remove media",
     content: "App content",

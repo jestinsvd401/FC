@@ -284,7 +284,7 @@ const id: Dictionary = {
     announcements: "Pengumuman",
     announcementsHint: "Tambah, ubah, atau hapus spanduk Beranda. Unggah foto atau video untuk hero Beranda.",
     media: "Foto atau video hero",
-    mediaHint: "Gambar atau video MP4/WebM singkat. Tampil di hero Beranda.",
+    mediaHint: "Pakai pemilih file komputer (Downloads, Desktop, atau folder lain). Foto, video, atau PDF hingga 10 MB. Kamera dan galeri opsional.",
     uploadMedia: "Unggah media",
     removeMedia: "Hapus media",
     content: "Konten aplikasi",

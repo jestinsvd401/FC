@@ -284,7 +284,7 @@ const vi: Dictionary = {
     announcements: "Thông báo",
     announcementsHint: "Thêm, sửa hoặc xóa banner Trang chủ. Tải ảnh hoặc video lên hero Trang chủ.",
     media: "Ảnh hoặc video hero",
-    mediaHint: "Ảnh hoặc video MP4/WebM ngắn. Hiện trên hero Trang chủ.",
+    mediaHint: "Dùng hộp thoại tệp trên máy (Downloads, Desktop hoặc thư mục khác). Ảnh, video hoặc PDF tối đa 10 MB. Camera và thư viện ảnh là tùy chọn.",
     uploadMedia: "Tải media",
     removeMedia: "Gỡ media",
     content: "Nội dung ứng dụng",
