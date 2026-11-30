@@ -111,32 +111,20 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative min-h-[16rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[22rem]">
+      <section className="relative min-h-[22rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[28rem]">
         <HeroBackdrop src={hero?.mediaUrl ?? null} kind={hero?.mediaKind ?? null} />
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/35 to-zinc-950/20" />
-        <div className="relative p-5 text-center">
-          <h1 className="text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b] sm:text-4xl">
-            {hero?.title || "At Your Service 24/7"}
-          </h1>
-          <p className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">
-            {hero?.body || "Serving the migrants in Taiwan- Especially for their physical and mental health"}
-          </p>
+        <div className="absolute inset-0 bg-zinc-950/20" />
+        <div className="relative flex min-h-[22rem] items-center justify-center p-4 sm:min-h-[28rem] sm:p-8">
+          <div className="w-full max-w-3xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-4 py-6 text-center shadow-[6px_6px_0_#09090b] sm:px-8 sm:py-10">
+            <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-zinc-950 sm:text-6xl">
+              {hero?.title || "At Your Service 24/7"}
+            </h1>
+            <p className="mt-4 text-xl font-black leading-snug text-white [text-shadow:0_2px_0_#09090b,2px_2px_0_#09090b] sm:text-3xl">
+              {hero?.body || "Serving the migrants in Taiwan- Especially for their physical and mental health"}
+            </p>
+          </div>
         </div>
       </section>
-
-      {cards.length > 0 ? (
-        <section className="space-y-2" aria-label={dictionary.super.announcements}>
-          {cards.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 text-zinc-950 shadow-[4px_4px_0_#09090b]"
-            >
-              <h2 className="text-xl font-black">{item.title}</h2>
-              <p className="mt-1 text-sm font-semibold leading-snug">{item.body}</p>
-            </article>
-          ))}
-        </section>
-      ) : null}
 
       <section className="grid gap-4" aria-label="Quick access">
         {visitorIcons.map((item) => (
@@ -152,6 +140,19 @@ export default function HomePage() {
         ))}
       </section>
 
+      {cards.length > 0 ? (
+        <section className="space-y-2" aria-label={dictionary.super.announcements}>
+          {cards.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 text-zinc-950 shadow-[4px_4px_0_#09090b]"
+            >
+              <h2 className="text-xl font-black">{item.title}</h2>
+              <p className="mt-1 text-sm font-semibold leading-snug">{item.body}</p>
+            </article>
+          ))}
+        </section>
+      ) : null}
     </div>
   );
 }
