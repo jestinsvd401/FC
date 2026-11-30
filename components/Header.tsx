@@ -25,6 +25,7 @@ export function Header() {
   const groups = orgNav(dictionary);
   const [menuOpen, setMenuOpen] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [officeOpen, setOfficeOpen] = useState(false);
 
   useEffect(() => {
     const stored = window.sessionStorage.getItem(MENU_KEY);
@@ -34,6 +35,7 @@ export function Header() {
 
   useEffect(() => {
     setOpenGroup(null);
+    setOfficeOpen(false);
   }, [pathname]);
 
   function toggleMenu() {
@@ -48,7 +50,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b-4 border-zinc-950 bg-amber-300">
       <div className="border-b-4 border-zinc-950 bg-zinc-950 text-amber-300">
-        <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:px-4">
+        <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 text-center sm:px-4">
           <p className="min-w-0 text-sm font-black leading-snug">
             Migrant Helpdesk Created by Jestin George
           </p>
@@ -64,46 +66,91 @@ export function Header() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-5xl min-w-0 items-center justify-between gap-3 px-3 py-3 sm:px-4">
-        <Link href="/" className="group flex min-h-12 min-w-0 items-center gap-3 rounded-xl text-zinc-950">
-          <span className="relative size-14 shrink-0 overflow-hidden rounded-full border-4 border-zinc-950 bg-white shadow-[3px_3px_0_#09090b] sm:size-16">
+      <div className="relative mx-auto flex max-w-5xl min-w-0 items-center gap-2 px-2 py-3 sm:gap-3 sm:px-4">
+        <div className="relative z-10 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setOfficeOpen((open) => !open);
+              setOpenGroup(null);
+            }}
+            className="relative block size-16 overflow-hidden rounded-full border-4 border-zinc-950 bg-white shadow-[3px_3px_0_#09090b] sm:size-20"
+            aria-expanded={officeOpen}
+            aria-haspopup="dialog"
+            title={dictionary.staff.officeTitle}
+          >
             <Image
               src="/logo-mark.png"
               alt="Migrant Help Desk"
               fill
-              sizes="64px"
+              sizes="80px"
               className="object-cover"
               priority
             />
-          </span>
-          <span className="min-w-0">
-            <span
-              className={`${wordmark.className} block text-[1.65rem] leading-none tracking-tight sm:text-[2rem]`}
+          </button>
+          {officeOpen ? (
+            <div
+              role="dialog"
+              aria-label={dictionary.staff.officeTitle}
+              className="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
             >
-              Migrant Helpdesk
-            </span>
-            <span className="mt-1 block text-[0.7rem] font-black uppercase tracking-[0.16em] text-zinc-800">
-              Safety · Health · Support
-            </span>
+              <p className="px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
+                {dictionary.staff.officeTitle}
+              </p>
+              <Link
+                href="/staff/login?role=SUPER_ADMIN"
+                onClick={() => setOfficeOpen(false)}
+                className="mt-1 block min-h-12 rounded-xl bg-amber-300 px-3 py-2 text-sm font-black text-zinc-950 hover:bg-white"
+              >
+                {dictionary.staff.superAdmin}
+              </Link>
+              <Link
+                href="/staff/login?role=ADMIN"
+                onClick={() => setOfficeOpen(false)}
+                className="mt-2 block min-h-12 rounded-xl border-2 border-amber-300 px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+              >
+                {dictionary.staff.administrators}
+              </Link>
+            </div>
+          ) : null}
+        </div>
+
+        <Link
+          href="/"
+          className="min-w-0 flex-1 px-1 text-center text-zinc-950"
+        >
+          <span
+            className={`${wordmark.className} block text-[1.85rem] leading-[0.9] tracking-tight sm:text-5xl`}
+          >
+            Migrant
+          </span>
+          <span
+            className={`${wordmark.className} block text-[1.85rem] leading-[0.9] tracking-tight sm:text-5xl`}
+          >
+            Helpdesk
+          </span>
+          <span className="mt-2 block text-[0.65rem] font-black uppercase tracking-[0.22em] text-zinc-800 sm:text-xs">
+            Support · Guidance · Connection
           </span>
         </Link>
-        <div className="flex shrink-0 items-center gap-2">
+
+        <div className="relative z-10 flex shrink-0 items-center gap-2">
           <ActionArea compact />
-        <button
-          type="button"
-          onClick={toggleMenu}
-          className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 border-zinc-950 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          title={menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}
-        >
-          {menuOpen ? (
-            <PanelTopClose className="size-6" strokeWidth={2.5} aria-hidden />
-          ) : (
-            <Menu className="size-6" strokeWidth={2.5} aria-hidden />
-          )}
-          <span className="sr-only">{menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}</span>
-        </button>
+          <button
+            type="button"
+            onClick={toggleMenu}
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 border-zinc-950 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            title={menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}
+          >
+            {menuOpen ? (
+              <PanelTopClose className="size-6" strokeWidth={2.5} aria-hidden />
+            ) : (
+              <Menu className="size-6" strokeWidth={2.5} aria-hidden />
+            )}
+            <span className="sr-only">{menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}</span>
+          </button>
         </div>
       </div>
 

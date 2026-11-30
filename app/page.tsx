@@ -9,11 +9,9 @@ import {
   MessageCircle,
   PhoneCall,
   ShieldCheck,
-  UserCog,
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { ActionArea } from "@/components/ActionArea";
 import { DashboardCard } from "@/components/DashboardCard";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
@@ -33,7 +31,7 @@ const ICONS: Record<HomeIconKey, LucideIcon> = {
   safety: ShieldCheck,
   community: Users,
   "home-support": Globe,
-  staff: UserCog,
+  staff: PhoneCall,
 };
 
 function defaultRecords(): HomeIconRecord[] {
@@ -104,7 +102,6 @@ export default function HomePage() {
     .filter((item) => item.enabled && HOME_ICON_KEYS.includes(item.iconKey))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
-  const staffIcon = visible.find((item) => item.iconKey === "staff");
 
   return (
     <div className="space-y-6">
@@ -118,17 +115,15 @@ export default function HomePage() {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-zinc-950/75" />
-        <div className="relative p-5">
-          <p className="text-sm font-black uppercase tracking-[0.18em] text-white">
-            {dictionary.appName}
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b] sm:text-4xl">
+        <div className="relative p-5 text-center">
+          <h1 className="text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b] sm:text-4xl">
             At Your Service 24/7
           </h1>
+          <p className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">
+            Serving the migrants in Taiwan- Especially for their physical and mental health
+          </p>
         </div>
       </section>
-
-      <ActionArea />
 
       {announcements.length > 0 ? (
         <section className="space-y-2" aria-label={dictionary.super.announcements}>
@@ -158,21 +153,6 @@ export default function HomePage() {
         ))}
       </section>
 
-      {staffIcon ? (
-        <section className="space-y-3" aria-label={dictionary.staff.entryTitle}>
-          <p className="text-sm font-black uppercase tracking-wide text-zinc-700">
-            {dictionary.staff.officeTitle}
-          </p>
-          <DashboardCard
-            href={staffIcon.href}
-            tone={iconTone("staff")}
-            icon={ICONS.staff}
-            title={staffIcon.labelOverride || labels.staff.title}
-            hint={staffIcon.hintOverride || labels.staff.hint}
-            external={staffIcon.href.startsWith("http")}
-          />
-        </section>
-      ) : null}
     </div>
   );
 }
