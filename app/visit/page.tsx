@@ -11,7 +11,7 @@ import { isVisitIntent, visitChoices } from "@/lib/visit-intents";
 import { isLocale } from "@/lib/staff-roles";
 import { LOCALES, LOCALE_LABELS, type Locale } from "@/types/i18n";
 
-type StaffOption = { kind: DeskKindName; staffCount: number; available: boolean };
+type StaffOption = { kind: DeskKindName; staffCount: number; available: boolean; waitingCount?: number };
 
 function VisitFlow() {
   const { dictionary, setLocale } = useLanguage();
@@ -99,7 +99,8 @@ function VisitFlow() {
                 <span className="mt-1 text-sm font-bold">
                   {available
                     ? `${dictionary.visit.available} · ${staff?.staffCount ?? 0}`
-                    : dictionary.visit.unavailable}
+                    : dictionary.visit.unavailable}{" "}
+                  · {dictionary.staff.queueStatus}: {staff?.waitingCount ?? 0} {dictionary.staff.waiting}
                 </span>
               ) : null}
             </>

@@ -19,10 +19,36 @@ function ChatInner() {
   const [messages, setMessages] = useState<ChatMessageRecord[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [registered, setRegistered] = useState(false);
 
   useEffect(() => {
     setLocale(language);
   }, [language, setLocale]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/auth/me")
+      .then((response) => (response.ok ? response.json() : null))
+      .then(async (data: { item?: { role?: string } } | null) => {
+        if (data?.item?.role !== "WORKER") return;
+        setRegistered(true);
+        setBusy(true);
+        try {
+          const created = await fetch("/api/chat/sessions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ language, kind }),
+          }).then((response) => response.json() as Promise<{ session: ChatSessionRecord }>);
+          if (!cancelled && created.session) setSession(created.session);
+        } finally {
+          if (!cancelled) setBusy(false);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [language, kind]);
 
   useEffect(() => {
     if (!session) return;
@@ -73,11 +99,14 @@ function ChatInner() {
   }
 
   const connected = session?.status === "ACTIVE" && session.linkageOk;
+  const canMessage = Boolean(session);
 
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black">{dictionary.chat.title}</h1>
-      <p className="text-lg font-semibold">{dictionary.chat.anonymousNote}</p>
+      <p className="text-lg font-semibold">
+        {registered ? dictionary.staff.userAccountHint : dictionary.chat.anonymousNote}
+      </p>
       <p className="rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-4 text-base font-bold text-amber-300">
         {kind === "MEDICAL"
           ? dictionary.visit.medical
@@ -117,8 +146,9 @@ function ChatInner() {
               {dictionary.chat.kindMatch}: {session.kindMatch ? "yes" : "no"}
             </li>
           </ul>
-          {connected ? (
+          {canMessage ? (
             <div className="space-y-3">
+              {!connected ? <p className="font-bold">{dictionary.chat.noStaff}</p> : null}
               <ul className="min-h-48 space-y-2 rounded-2xl border-4 border-zinc-950 bg-white p-3">
                 {messages.length === 0 ? (
                   <li className="font-bold text-zinc-700">{session.volunteerAlias}</li>

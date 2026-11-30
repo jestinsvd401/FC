@@ -236,6 +236,10 @@ export type Dictionary = {
     pickLogin: string;
     myChats: string;
     contactStaff: string;
+    servicesTitle: string;
+    queueStatus: string;
+    waiting: string;
+    yourChat: string;
     register: string;
     login: string;
     displayName: string;

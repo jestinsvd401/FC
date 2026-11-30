@@ -134,6 +134,14 @@ export async function listVisitOptions(language: string) {
       string,
       number
     >;
+    const waitingRows = await prisma.chatSession.groupBy({
+      by: ["serviceKind"],
+      where: { language, status: ChatStatus.PENDING },
+      _count: { _all: true },
+    });
+    const waiting = Object.fromEntries(
+      waitingRows.map((row) => [row.serviceKind, row._count._all]),
+    ) as Record<string, number>;
     return {
       language,
       source: "postgres" as const,
@@ -141,6 +149,7 @@ export async function listVisitOptions(language: string) {
         kind,
         staffCount: counts[kind] ?? 0,
         available: (counts[kind] ?? 0) > 0,
+        waitingCount: waiting[kind] ?? 0,
       })),
     };
   } catch (error) {
@@ -153,7 +162,13 @@ export async function listVisitOptions(language: string) {
           user.languagePref === language &&
           mapDeskKind(user.deskKind) === kind,
       ).length;
-      return { kind, staffCount, available: staffCount > 0 };
+      const waitingCount = memoryStore().sessions.filter(
+        (session) =>
+          session.language === language &&
+          session.serviceKind === kind &&
+          session.status === "PENDING",
+      ).length;
+      return { kind, staffCount, available: staffCount > 0, waitingCount };
     });
     return { language, source: "catalog" as const, options };
   }
@@ -241,6 +256,19 @@ export async function createChatSession(
     if (!worker) {
       throw new Error("worker");
     }
+    if (workerId) {
+      const open = await prisma.chatSession.findFirst({
+        where: {
+          workerId: worker.id,
+          language,
+          serviceKind: kind as DeskKind,
+          status: { in: [ChatStatus.PENDING, ChatStatus.ACTIVE] },
+        },
+        orderBy: { createdAt: "desc" },
+        include: sessionInclude,
+      });
+      if (open) return { session: mapSession(open), source: "postgres" };
+    }
     const staff = await findAdmittedStaff(language, kind);
     const flags = verifyLinkage(staff, language, kind);
     const row = await prisma.chatSession.create({
@@ -262,6 +290,16 @@ export async function createChatSession(
     const visitor = workerId
       ? memoryStore().users.find((user) => user.id === workerId)
       : undefined;
+    if (workerId) {
+      const open = memoryStore().sessions.find(
+        (session) =>
+          session.workerId === workerId &&
+          session.language === language &&
+          session.serviceKind === kind &&
+          (session.status === "PENDING" || session.status === "ACTIVE"),
+      );
+      if (open) return { session: open, source: "catalog" };
+    }
     const session: ChatSessionRecord = {
       id: newId(),
       workerId: workerId || visitorKey,
