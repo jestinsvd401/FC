@@ -56,9 +56,11 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin/dashboard", request.url));
     }
     if (
-      (pathname.startsWith("/staff/desk") || pathname.startsWith("/staff/profile")) &&
       status !== "ADMITTED" &&
-      pathname !== "/staff/pending"
+      pathname !== "/staff/pending" &&
+      (pathname.startsWith("/staff/desk") ||
+        pathname.startsWith("/staff/profile") ||
+        pathname === "/staff")
     ) {
       return NextResponse.redirect(new URL("/staff/pending", request.url));
     }
@@ -77,6 +79,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin/dashboard", request.url));
   }
   if (!isDeskAdminRole(role) || status !== "ADMITTED") {
+    if (isStaffRole(role) && status && status !== "ADMITTED") {
+      return NextResponse.redirect(new URL("/staff/pending", request.url));
+    }
     const login = new URL("/staff/login", request.url);
     login.searchParams.set("from", pathname);
     login.searchParams.set("role", role === "SUPER_ADMIN" ? "SUPER_ADMIN" : "ADMIN");

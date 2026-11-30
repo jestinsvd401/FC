@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Images, Inbox, LayoutGrid, MessageSquareText, Shield, Users } from "lucide-react";
+import { Bell, Images, Inbox, LayoutGrid, MessageSquareText, PanelsTopLeft, Users } from "lucide-react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -33,7 +33,7 @@ export default function SuperAdminHubPage() {
       href: "/staff/super/home-icons",
       title: dictionary.super.homeIcons,
       hint: dictionary.super.homeIconsHint,
-      icon: Shield,
+      icon: PanelsTopLeft,
       tone: "bg-zinc-950 text-amber-300",
     },
     {
