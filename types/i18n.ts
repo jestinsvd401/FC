@@ -41,6 +41,9 @@ export type Dictionary = {
     donate: string;
     volunteer: string;
     partner: string;
+    report: string;
+    reportHint: string;
+    contactHint: string;
   };
   home: {
     emergencyHotlines: string;

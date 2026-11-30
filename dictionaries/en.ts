@@ -39,6 +39,9 @@ const en: Dictionary = {
     donate: "Donate",
     volunteer: "Volunteer",
     partner: "Partner with us",
+    report: "Report",
+    reportHint: "Report harm, wage theft, or an unsafe workplace",
+    contactHint: "Reach Garden of Hope and this helpdesk",
   },
   home: {
     emergencyHotlines: "Emergency Hotlines",

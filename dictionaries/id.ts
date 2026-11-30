@@ -39,6 +39,9 @@ const id: Dictionary = {
     donate: "Donasi",
     volunteer: "Relawan",
     partner: "Bermitra dengan kami",
+    report: "Lapor",
+    reportHint: "Laporkan kekerasan, upah dipotong, atau tempat kerja tidak aman",
+    contactHint: "Hubungi Garden of Hope dan meja bantuan ini",
   },
   home: {
     emergencyHotlines: "Hotline Darurat",

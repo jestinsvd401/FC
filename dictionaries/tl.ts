@@ -39,6 +39,9 @@ const tl: Dictionary = {
     donate: "Mag-donate",
     volunteer: "Mag-volunteer",
     partner: "Makipag-partner",
+    report: "Mag-report",
+    reportHint: "I-report ang pinsala, hindi bayad na sahod, o hindi ligtas na workplace",
+    contactHint: "Makipag-ugnayan sa Garden of Hope at sa helpdesk",
   },
   home: {
     emergencyHotlines: "Emergency Hotlines",

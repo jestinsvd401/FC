@@ -39,6 +39,9 @@ const vi: Dictionary = {
     donate: "Quyên góp",
     volunteer: "Tình nguyện",
     partner: "Hợp tác với chúng tôi",
+    report: "Báo cáo",
+    reportHint: "Báo cáo bạo hành, nợ lương hoặc nơi làm việc không an toàn",
+    contactHint: "Liên hệ Garden of Hope và bàn hỗ trợ",
   },
   home: {
     emergencyHotlines: "Đường dây khẩn cấp",

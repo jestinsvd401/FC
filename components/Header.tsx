@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archivo_Black } from "next/font/google";
 import { ChevronDown, ExternalLink, HeartHandshake, Menu, PanelTopClose } from "lucide-react";
+import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { orgNav } from "@/lib/org-nav";
@@ -78,6 +79,8 @@ export function Header() {
             </span>
           </span>
         </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <ActionArea compact />
         <button
           type="button"
           onClick={toggleMenu}
@@ -93,6 +96,7 @@ export function Header() {
           )}
           <span className="sr-only">{menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}</span>
         </button>
+        </div>
       </div>
 
       {menuOpen ? (

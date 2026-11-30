@@ -39,6 +39,9 @@ const zhTW: Dictionary = {
     donate: "捐款",
     volunteer: "擔任志工",
     partner: "成為夥伴",
+    report: "通報",
+    reportHint: "通報傷害、欠薪或不安全的工作場所",
+    contactHint: "聯絡勵馨與本互助台",
   },
   home: {
     emergencyHotlines: "緊急專線",

@@ -13,6 +13,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { ActionArea } from "@/components/ActionArea";
 import { DashboardCard } from "@/components/DashboardCard";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
@@ -118,14 +119,16 @@ export default function HomePage() {
         />
         <div className="absolute inset-0 bg-zinc-950/75" />
         <div className="relative p-5">
-          <h1 className="text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b]">
+          <p className="text-sm font-black uppercase tracking-[0.18em] text-white">
             {dictionary.appName}
-          </h1>
-          <p className="mt-2 text-lg font-semibold leading-snug text-white">
-            {dictionary.tagline}
           </p>
+          <h1 className="mt-2 text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b] sm:text-4xl">
+            At Your Service 24/7
+          </h1>
         </div>
       </section>
+
+      <ActionArea />
 
       {announcements.length > 0 ? (
         <section className="space-y-2" aria-label={dictionary.super.announcements}>
