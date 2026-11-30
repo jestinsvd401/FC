@@ -3,8 +3,6 @@ import { requireSuperAdmin } from "@/lib/admin-auth";
 import { jsonError } from "@/lib/http";
 import { MEDIA_MAX_BYTES, mediaKindFor, saveMediaAsset } from "@/lib/media";
 
-export const runtime = "nodejs";
-
 export async function POST(request: Request) {
   const denied = await requireSuperAdmin();
   if (denied) return denied;

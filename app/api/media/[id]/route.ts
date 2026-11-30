@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { readMediaAsset } from "@/lib/media";
 
-export const runtime = "nodejs";
-
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   if (!id) return NextResponse.json({ error: "Not found" }, { status: 404 });
