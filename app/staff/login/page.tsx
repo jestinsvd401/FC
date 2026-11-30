@@ -19,14 +19,16 @@ function StaffLoginForm() {
   const role = params.get("role");
   const from = params.get("from");
   const [error, setError] = useState<string | null>(null);
-  const defaultEmail = role === "LANGUAGE_STAFF" ? "" : role === "SUPER_ADMIN" ? "" : "";
   const form = useForm<FormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: defaultEmail, password: "" },
+    defaultValues: { email: "", password: "" },
   });
 
   useEffect(() => {
-    if (role !== "SUPER_ADMIN") return;
+    if (role !== "SUPER_ADMIN") {
+      form.setValue("email", "");
+      return;
+    }
     void fetch("/api/staff/login-hints")
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { superAdminEmail?: string } | null) => {

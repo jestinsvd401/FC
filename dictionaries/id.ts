@@ -19,6 +19,8 @@ const id: Dictionary = {
     hideMenu: "Sembunyikan menu",
     showMenu: "Tampilkan menu",
     officialSite: "Situs resmi",
+    loginArea: "Masuk",
+    registerUser: "Daftar",
   },
   org: {
     about: "Tentang",

@@ -19,6 +19,8 @@ const en: Dictionary = {
     hideMenu: "Hide menu",
     showMenu: "Show menu",
     officialSite: "Official site",
+    loginArea: "Login",
+    registerUser: "Register",
   },
   org: {
     about: "About",

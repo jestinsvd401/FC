@@ -19,6 +19,8 @@ const vi: Dictionary = {
     hideMenu: "Ẩn menu",
     showMenu: "Hiện menu",
     officialSite: "Trang chính thức",
+    loginArea: "Đăng nhập",
+    registerUser: "Đăng ký",
   },
   org: {
     about: "Giới thiệu",

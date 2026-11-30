@@ -21,6 +21,8 @@ export type Dictionary = {
     hideMenu: string;
     showMenu: string;
     officialSite: string;
+    loginArea: string;
+    registerUser: string;
   };
   org: {
     about: string;

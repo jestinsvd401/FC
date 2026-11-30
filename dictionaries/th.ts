@@ -19,6 +19,8 @@ const th: Dictionary = {
     hideMenu: "ซ่อนเมนู",
     showMenu: "แสดงเมนู",
     officialSite: "เว็บไซต์ทางการ",
+    loginArea: "เข้าสู่ระบบ",
+    registerUser: "สมัคร",
   },
   org: {
     about: "เกี่ยวกับเรา",

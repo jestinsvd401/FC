@@ -19,6 +19,8 @@ const zhTW: Dictionary = {
     hideMenu: "隱藏選單",
     showMenu: "顯示選單",
     officialSite: "官方網站",
+    loginArea: "登入",
+    registerUser: "註冊",
   },
   org: {
     about: "關於我們",

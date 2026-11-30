@@ -19,6 +19,8 @@ const tl: Dictionary = {
     hideMenu: "Itago ang menu",
     showMenu: "Ipakita ang menu",
     officialSite: "Opisyal na site",
+    loginArea: "Login",
+    registerUser: "Mag-register",
   },
   org: {
     about: "Tungkol",
