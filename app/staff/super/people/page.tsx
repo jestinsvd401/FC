@@ -192,7 +192,12 @@ export default function SuperPeoplePage() {
       {!loading && !error && items.length === 0 ? <EmptyState title={dictionary.staff.queueEmpty} /> : null}
       <ul className="space-y-2">
         {items.map((member) => (
-          <li key={member.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
+          <li
+            key={member.id}
+            className={`rounded-xl border-4 border-zinc-950 p-3 ${
+              member.staffStatus === "PENDING" ? "bg-amber-200" : "bg-white"
+            }`}
+          >
             <p className="font-black break-all">{member.displayName || member.email}</p>
             <p className="text-sm font-bold break-all">{member.email}</p>
             <p className="text-sm font-bold">

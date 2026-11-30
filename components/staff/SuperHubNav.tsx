@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const LINKS = [
@@ -17,11 +18,18 @@ const LINKS = [
 
 export function SuperHubNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { dictionary } = useLanguage();
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/staff/login?role=SUPER_ADMIN");
+    router.refresh();
+  }
 
   return (
     <nav className="mb-4 flex flex-wrap gap-2" aria-label={dictionary.super.hubTitle}>
-      {LINKS.map((link) => {
+      {LINKS.filter((link) => !(link.key === "hub" && pathname === "/staff/super")).map((link) => {
         const active =
           link.href === "/staff/super"
             ? pathname === "/staff/super"
@@ -44,6 +52,14 @@ export function SuperHubNav() {
           </Link>
         );
       })}
+      <button
+        type="button"
+        onClick={() => void logout()}
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500"
+      >
+        <LogOut className="size-4" strokeWidth={2.5} aria-hidden />
+        {dictionary.admin.logout}
+      </button>
     </nav>
   );
 }

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardCheck, IdCard, LayoutDashboard, LogOut, Shield } from "lucide-react";
+import { ClipboardCheck, IdCard, LayoutDashboard, LogOut } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
-export function StaffNav({ role }: { role?: string | null }) {
+export function StaffNav({ role, status }: { role?: string | null; status?: string | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const { dictionary } = useLanguage();
@@ -21,19 +21,20 @@ export function StaffNav({ role }: { role?: string | null }) {
     pathname.startsWith("/staff/login") ||
     pathname.startsWith("/staff/register") ||
     pathname.startsWith("/staff/forgot") ||
-    pathname.startsWith("/staff/reset")
+    pathname.startsWith("/staff/reset") ||
+    pathname.startsWith("/staff/super")
   ) {
     return null;
   }
 
+  const admitted = status === "ADMITTED";
   const links = [
     { href: "/account", label: dictionary.staff.userAccount, show: role === "WORKER" },
     { href: "/staff", label: dictionary.staff.officeTitle, show: role !== "WORKER" },
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
-    { href: "/staff/desk", label: dictionary.staff.deskTitle, show: role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN", icon: ClipboardCheck },
-    { href: "/staff/super", label: dictionary.staff.superAdmin, show: role === "SUPER_ADMIN", icon: Shield },
-    { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: role === "ADMIN" || role === "SUPER_ADMIN", icon: LayoutDashboard },
-    { href: "/admin/media", label: dictionary.admin.media, show: role === "ADMIN" || role === "SUPER_ADMIN" },
+    { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN"), icon: ClipboardCheck },
+    { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: LayoutDashboard },
+    { href: "/admin/media", label: dictionary.admin.media, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
   ];
 
   return (

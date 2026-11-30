@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { postLoginPath } from "@/lib/staff-roles";
 
 export default function StaffPendingPage() {
   const { dictionary } = useLanguage();
+  const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
     void fetch("/api/auth/me")
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { item?: { staffStatus: string } } | null) => {
-        setStatus(data?.item?.staffStatus ?? null);
+      .then((data: { item?: { staffStatus: string; role: string } } | null) => {
+        const next = data?.item?.staffStatus ?? null;
+        setStatus(next);
+        if (data?.item && next === "ADMITTED") {
+          router.replace(postLoginPath(data.item.role, next));
+          router.refresh();
+        }
       })
       .catch(() => setStatus(null));
-  }, []);
+  }, [router]);
 
   const rejected = status === "REJECTED";
 

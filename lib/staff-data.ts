@@ -175,22 +175,29 @@ export async function listStaffMembers(q: string, page: number, pageSize: number
   }
 }
 
+function isPublicAccountEmail(email: string) {
+  return !email.startsWith("anon.") && !email.endsWith("@helpdesk.local");
+}
+
 export async function listPeople(q: string, page: number, pageSize: number) {
   const query = q.trim().toLowerCase();
-  const where = query
-    ? {
-        OR: [
-          { email: { contains: query, mode: "insensitive" as const } },
-          { displayName: { contains: query, mode: "insensitive" as const } },
-        ],
-      }
-    : {};
+  const where = {
+    NOT: { email: { endsWith: "@helpdesk.local" } },
+    ...(query
+      ? {
+          OR: [
+            { email: { contains: query, mode: "insensitive" as const } },
+            { displayName: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
   try {
     const [total, rows] = await Promise.all([
       prisma.user.count({ where }),
       prisma.user.findMany({
         where,
-        orderBy: [{ role: "asc" }, { email: "asc" }],
+        orderBy: [{ staffStatus: "asc" }, { createdAt: "desc" }],
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: publicSelect,
@@ -199,8 +206,11 @@ export async function listPeople(q: string, page: number, pageSize: number) {
     return { items: rows, total, page, pageSize, source: "postgres" as const };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listPeople", error);
+    const rank = (status: string) => (status === "PENDING" ? 0 : status === "REJECTED" ? 1 : 2);
     const filtered = memoryStore()
-      .users.filter((user) => `${user.email} ${user.displayName}`.toLowerCase().includes(query))
+      .users.filter((user) => isPublicAccountEmail(user.email))
+      .filter((user) => `${user.email} ${user.displayName}`.toLowerCase().includes(query))
+      .sort((a, b) => rank(a.staffStatus) - rank(b.staffStatus))
       .map(publicStaffUser);
     const total = filtered.length;
     const start = (page - 1) * pageSize;
