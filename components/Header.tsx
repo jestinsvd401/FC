@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archivo_Black } from "next/font/google";
-import { ChevronDown, ExternalLink, Menu, PanelTopClose } from "lucide-react";
+import { ChevronDown, ExternalLink, Home, Menu, PanelTopClose } from "lucide-react";
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -160,6 +160,20 @@ export function Header() {
         <div id="site-menu" className="border-t-4 border-zinc-950 bg-white">
           <nav aria-label="Primary" className="mx-auto max-w-5xl px-2 py-2 sm:px-3">
             <ul className="flex flex-wrap gap-2">
+              <li>
+                <Link
+                  href="/"
+                  title={dictionary.nav.home}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
+                    pathname === "/"
+                      ? "bg-zinc-950 text-amber-300"
+                      : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+                  }`}
+                >
+                  <Home className="size-5" strokeWidth={2.5} aria-hidden />
+                  <span>{dictionary.nav.home}</span>
+                </Link>
+              </li>
               {groups.map((group) => {
                 const active = pathname === group.href || pathname.startsWith(`${group.href}/`);
                 const expanded = openGroup === group.id;
