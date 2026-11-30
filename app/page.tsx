@@ -145,15 +145,18 @@ export default function HomePage() {
       </section>
 
       {cards.length > 0 ? (
-        <section className="space-y-2" aria-label={dictionary.super.announcements}>
+        <section className="space-y-1.5" aria-label={dictionary.super.announcements}>
           {cards.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 text-zinc-950 shadow-[4px_4px_0_#09090b]"
+              className="rounded-lg border-2 border-zinc-950 bg-amber-300 px-3 py-1.5 text-zinc-950"
             >
-              <h2 className="text-xl font-black">{item.title}</h2>
-              <p className="mt-1 text-sm font-semibold leading-snug">{item.body}</p>
-              <AnnouncementMedia item={item} />
+              <h2 className="text-sm font-black leading-tight">{item.title}</h2>
+              <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug">{item.body}</p>
+              <AnnouncementMedia
+                item={item}
+                className="mt-1 max-h-20 w-full rounded-md border-2 border-zinc-950"
+              />
             </article>
           ))}
         </section>
