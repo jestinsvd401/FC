@@ -160,20 +160,22 @@ export function Header() {
         <div id="site-menu" className="border-t-4 border-zinc-950 bg-white">
           <nav aria-label="Primary" className="mx-auto max-w-5xl px-2 py-2 sm:px-3">
             <ul className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
-              <li className="shrink-0">
-                <Link
-                  href="/"
-                  title={dictionary.nav.home}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
-                    pathname === "/"
-                      ? "bg-zinc-950 text-amber-300"
-                      : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
-                  }`}
-                >
-                  <Home className="size-5" strokeWidth={2.5} aria-hidden />
-                  <span>{dictionary.nav.home}</span>
-                </Link>
-              </li>
+              {pathname.startsWith("/staff/super") ? null : (
+                <li className="shrink-0">
+                  <Link
+                    href="/"
+                    title={dictionary.nav.home}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
+                      pathname === "/"
+                        ? "bg-zinc-950 text-amber-300"
+                        : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+                    }`}
+                  >
+                    <Home className="size-5" strokeWidth={2.5} aria-hidden />
+                    <span>{dictionary.nav.home}</span>
+                  </Link>
+                </li>
+              )}
               {groups.map((group) => {
                 const active = pathname === group.href || pathname.startsWith(`${group.href}/`);
                 const expanded = openGroup === group.id;
