@@ -282,7 +282,7 @@ const zhTW: Dictionary = {
     announcements: "公告",
     announcementsHint: "新增、編輯或刪除首頁公告。可上傳照片或影片顯示在首頁主視覺。",
     media: "主視覺照片或影片",
-    mediaHint: "照片或短 MP4/WebM 影片，會顯示在首頁主視覺。",
+    mediaHint: "用電腦檔案選擇器（下載、桌面或任何資料夾）。照片、影片或 PDF，最大 10 MB。相機與相簿可選，不是唯一來源。",
     uploadMedia: "上傳媒體",
     removeMedia: "移除媒體",
     content: "應用內容",

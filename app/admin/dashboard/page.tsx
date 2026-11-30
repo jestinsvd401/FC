@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { MediaFileInput } from "@/components/ui/MediaFileInput";
 
 type Stats = { activeChats: number; checkIns: number; clinics: number };
 
@@ -13,6 +14,7 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [uploaded, setUploaded] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -63,21 +65,29 @@ export default function AdminDashboardPage() {
           const input = event.currentTarget.elements.namedItem("file");
           const file = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
           if (!file) return;
+          setUploadError(null);
           const data = new FormData();
           data.set("file", file);
           void fetch("/api/admin/media", { method: "POST", body: data })
-            .then((response) => (response.ok ? response.json() : null))
-            .then((result: { url?: string } | null) => {
+            .then(async (response) => {
+              const result = (await response.json().catch(() => null)) as
+                | { url?: string; error?: string }
+                | null;
+              if (!response.ok) {
+                setUploadError(result?.error || dictionary.common.error);
+                return;
+              }
               if (result?.url) setUploaded(result.url);
             });
         }}
       >
         <p className="font-black">{dictionary.super.uploadMedia}</p>
         <p className="text-sm font-semibold">{dictionary.super.mediaHint}</p>
-        <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf" className="min-h-12 w-full font-semibold" />
+        <MediaFileInput name="file" />
         <button type="submit" className="min-h-12 w-full rounded-xl border-4 border-zinc-950 bg-amber-300 font-black">
           {dictionary.super.uploadMedia}
         </button>
+        {uploadError ? <ErrorState message={uploadError} /> : null}
         {uploaded ? (
           <a href={uploaded} className="block break-all text-sm font-black underline">
             {uploaded}

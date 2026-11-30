@@ -285,7 +285,7 @@ const tl: Dictionary = {
     announcements: "Announcements",
     announcementsHint: "Magdagdag, mag-edit, o magtanggal ng Home banners. Mag-upload ng photo o video para sa Home hero.",
     media: "Hero photo o video",
-    mediaHint: "Mga larawan o maikling MP4/WebM. Lumabas sa Home hero.",
+    mediaHint: "Gamitin ang file picker ng computer (Downloads, Desktop, o anumang folder). Larawan, video, o PDF hanggang 10 MB. Optional lang ang camera at photo library.",
     uploadMedia: "Mag-upload ng media",
     removeMedia: "Alisin ang media",
     content: "App content",
