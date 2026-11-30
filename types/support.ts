@@ -1,0 +1,76 @@
+import type { DeskKindName } from "@/lib/desk";
+
+export type CheckInRecord = {
+  id: string;
+  workerId: string;
+  moodScore: number;
+  stressLevel: number;
+  notes: string | null;
+  createdAt: string;
+};
+
+export type ChatStatusValue = "PENDING" | "ACTIVE" | "CLOSED";
+
+export type ChatLinkage = {
+  languageMatch: boolean;
+  admittedMatch: boolean;
+  kindMatch: boolean;
+  linkageOk: boolean;
+};
+
+export type ChatSessionRecord = {
+  id: string;
+  workerId: string;
+  volunteerId: string | null;
+  volunteerAlias: string;
+  language: string;
+  serviceKind: DeskKindName;
+  status: ChatStatusValue;
+  languageMatch: boolean;
+  admittedMatch: boolean;
+  kindMatch: boolean;
+  linkageOk: boolean;
+  staffEmail?: string | null;
+  staffName?: string | null;
+  createdAt: string;
+};
+
+export type ChatMessageRecord = {
+  id: string;
+  sessionId: string;
+  from: "visitor" | "staff";
+  body: string;
+  createdAt: string;
+};
+
+export type CommunityGroup = {
+  id: string;
+  name: string;
+  city: string;
+  interest: string;
+  memberCount: number;
+  vettedBy: string;
+};
+
+export type AnnouncementRecord = {
+  id: string;
+  title: string;
+  body: string;
+  language: string;
+  published: boolean;
+  mediaUrl: string | null;
+  mediaKind: "image" | "video" | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CommunityEvent = {
+  id: string;
+  title: string;
+  when: string;
+  city: string;
+  host: string;
+  spots: number;
+};
+
+export type HomeCountryCode = "id" | "vn" | "ph" | "th";

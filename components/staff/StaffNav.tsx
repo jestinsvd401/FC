@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ClipboardCheck, IdCard, LayoutDashboard, LogOut, Shield } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+
+export function StaffNav({ role }: { role?: string | null }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { dictionary } = useLanguage();
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/staff/login");
+    router.refresh();
+  }
+
+  if (
+    pathname === "/staff" ||
+    pathname.startsWith("/staff/login") ||
+    pathname.startsWith("/staff/register") ||
+    pathname.startsWith("/staff/forgot") ||
+    pathname.startsWith("/staff/reset")
+  ) {
+    return null;
+  }
+
+  const links = [
+    { href: "/account", label: dictionary.staff.userAccount, show: role === "WORKER" },
+    { href: "/staff", label: dictionary.staff.officeTitle, show: role !== "WORKER" },
+    { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
+    { href: "/staff/desk", label: dictionary.staff.deskTitle, show: role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN", icon: ClipboardCheck },
+    { href: "/staff/super", label: dictionary.staff.superAdmin, show: role === "SUPER_ADMIN", icon: Shield },
+    { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: role === "ADMIN" || role === "SUPER_ADMIN", icon: LayoutDashboard },
+  ];
+
+  return (
+    <nav className="mb-4 flex flex-wrap gap-2">
+      {links
+        .filter((link) => link.show)
+        .map((link) => {
+          const active =
+            link.href === "/staff/super"
+              ? pathname.startsWith("/staff/super")
+              : pathname === link.href;
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`inline-flex min-h-12 items-center rounded-xl border-4 border-zinc-950 px-3 py-2 text-sm font-black ${
+                active ? "bg-zinc-950 text-amber-300" : "bg-white hover:bg-amber-200"
+              }`}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      <button
+        type="button"
+        onClick={() => void logout()}
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500"
+      >
+        <LogOut className="size-5" strokeWidth={2.5} aria-hidden />
+        {dictionary.admin.logout}
+      </button>
+    </nav>
+  );
+}

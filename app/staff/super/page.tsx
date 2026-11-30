@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { Bell, Inbox, LayoutGrid, MessageSquareText, Shield, Users } from "lucide-react";
+import { SuperHubNav } from "@/components/staff/SuperHubNav";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+
+export default function SuperAdminHubPage() {
+  const { dictionary } = useLanguage();
+  const cards = [
+    {
+      href: "/staff/super/announcements",
+      title: dictionary.super.announcements,
+      hint: dictionary.super.announcementsHint,
+      icon: Bell,
+      tone: "bg-amber-300 text-zinc-950",
+    },
+    {
+      href: "/staff/super/content",
+      title: dictionary.super.content,
+      hint: dictionary.super.contentHint,
+      icon: LayoutGrid,
+      tone: "bg-sky-800 text-white",
+    },
+    {
+      href: "/staff/super/home-icons",
+      title: dictionary.super.homeIcons,
+      hint: dictionary.super.homeIconsHint,
+      icon: Shield,
+      tone: "bg-zinc-950 text-amber-300",
+    },
+    {
+      href: "/staff/super/people",
+      title: dictionary.super.people,
+      hint: dictionary.super.peopleHint,
+      icon: Users,
+      tone: "bg-emerald-800 text-white",
+    },
+    {
+      href: "/staff/super/mail",
+      title: dictionary.super.mail,
+      hint: dictionary.super.mailHint,
+      icon: Inbox,
+      tone: "bg-orange-700 text-white",
+    },
+    {
+      href: "/staff/super/chats",
+      title: dictionary.staff.traces,
+      hint: dictionary.staff.tracesHint,
+      icon: MessageSquareText,
+      tone: "bg-violet-800 text-white",
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <SuperHubNav />
+      <h1 className="text-3xl font-black">{dictionary.super.hubTitle}</h1>
+      <p className="text-base font-semibold leading-snug">{dictionary.super.hubIntro}</p>
+      <section className="grid gap-3">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <Link
+              key={card.href}
+              href={card.href}
+              className={`flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 border-zinc-950 px-4 py-3 shadow-[4px_4px_0_#09090b] ${card.tone}`}
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-950 bg-white text-zinc-950">
+                <Icon className="size-7" strokeWidth={2.5} aria-hidden />
+              </span>
+              <span>
+                <span className="block text-xl font-black">{card.title}</span>
+                <span className="mt-1 block text-sm font-semibold leading-snug">{card.hint}</span>
+              </span>
+            </Link>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  WORKER
+  VOLUNTEER
+  ADMIN
+  SUPER_ADMIN
+  LANGUAGE_STAFF
+}
+
+enum StaffStatus {
+  PENDING
+  ADMITTED
+  REJECTED
+}
+
+enum DeskKind {
+  COUNSELOR
+  MEDICAL
+  LEGAL
+}
+
+enum GuideCategory {
+  HEALTH
+  SAFETY
+  HOME_COUNTRY
+}
+
+enum ChatStatus {
+  PENDING
+  ACTIVE
+  CLOSED
+}
+
+model User {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  passwordHash  String?     @map("password_hash")
+  displayName   String      @default("") @map("display_name")
+  role          Role
+  languagePref  String      @map("language_pref")
+  staffStatus   StaffStatus @default(ADMITTED) @map("staff_status")
+  deskKind      DeskKind    @default(COUNSELOR) @map("desk_kind")
+  phone         String      @default("")
+  organization  String      @default("")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  workerChatSessions    ChatSession[] @relation("ChatSessionWorker")
+  volunteerChatSessions ChatSession[] @relation("ChatSessionVolunteer")
+  checkIns              CheckIn[]
+
+  @@index([role, staffStatus])
+  @@index([role, languagePref, deskKind, staffStatus])
+  @@map("users")
+}
+
+model Guide {
+  id        String        @id @default(cuid())
+  category  GuideCategory
+  language  String
+  title     String
+  content   String        @db.Text
+  imageUrl  String?       @map("image_url")
+
+  @@index([category, language])
+  @@map("guides")
+}
+
+model Clinic {
+  id                 String   @id @default(cuid())
+  name               String
+  address            String
+  phone              String
+  hasInterpreter     Boolean  @map("has_interpreter")
+  languagesSupported String[] @map("languages_supported")
+
+  @@map("clinics")
+}
+
+model ChatSession {
+  id             String     @id @default(cuid())
+  workerId       String
+  volunteerId    String?
+  language       String     @default("en")
+  serviceKind    DeskKind   @default(COUNSELOR) @map("service_kind")
+  status         ChatStatus
+  languageMatch  Boolean    @default(false) @map("language_match")
+  admittedMatch  Boolean    @default(false) @map("admitted_match")
+  kindMatch      Boolean    @default(false) @map("kind_match")
+  linkageOk      Boolean    @default(false) @map("linkage_ok")
+  createdAt      DateTime   @default(now())
+
+  worker    User          @relation("ChatSessionWorker", fields: [workerId], references: [id])
+  volunteer User?         @relation("ChatSessionVolunteer", fields: [volunteerId], references: [id])
+  messages  ChatMessage[]
+
+  @@index([workerId])
+  @@index([volunteerId])
+  @@index([language, serviceKind, status])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String   @map("session_id")
+  sender    String
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("chat_messages")
+}
+
+model Announcement {
+  id         String   @id @default(cuid())
+  title      String
+  body       String   @db.Text
+  language   String   @default("all")
+  published  Boolean  @default(true)
+  mediaUrl   String?  @map("media_url")
+  mediaKind  String?  @map("media_kind")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("announcements")
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  mime      String
+  kind      String
+  filename  String
+  bytes     Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("media_assets")
+}
+
+model HomeIcon {
+  id            String  @id @default(cuid())
+  iconKey       String  @unique @map("icon_key")
+  enabled       Boolean @default(true)
+  href          String
+  labelOverride String  @default("") @map("label_override")
+  hintOverride  String  @default("") @map("hint_override")
+  sortOrder     Int     @default(0) @map("sort_order")
+
+  @@map("home_icons")
+}
+
+model CommunityGroup {
+  id          String @id @default(cuid())
+  name        String
+  city        String
+  interest    String
+  memberCount Int    @map("member_count")
+  vettedBy    String @map("vetted_by")
+
+  @@map("community_groups")
+}
+
+model CommunityEvent {
+  id    String @id @default(cuid())
+  title String
+  when  String
+  city  String
+  host  String
+  spots Int
+
+  @@map("community_events")
+}
+
+model CheckIn {
+  id          String   @id @default(cuid())
+  workerId    String
+  moodScore   Int
+  stressLevel Int
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  worker User @relation(fields: [workerId], references: [id])
+
+  @@index([workerId])
+  @@map("check_ins")
+}
+
+model MailOutbox {
+  id           String    @id @default(cuid())
+  kind         String
+  toEmail      String    @map("to_email")
+  subject      String
+  body         String    @db.Text
+  relatedEmail String    @map("related_email")
+  actionUrl    String    @default("") @map("action_url")
+  sentAt       DateTime? @map("sent_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("mail_outbox")
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([email])
+  @@map("password_resets")
+}
