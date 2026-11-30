@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Globe,
   HeartPulse,
@@ -18,16 +19,24 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border-4 border-zinc-950 bg-white p-5 shadow-[4px_4px_0_#09090b]">
-        <h1 className="text-3xl font-black tracking-tight text-zinc-950">
-          {dictionary.appName}
-        </h1>
-        <p className="mt-2 text-lg font-semibold leading-snug text-zinc-800">
-          {dictionary.tagline}
-        </p>
-        <p className="mt-3 inline-block rounded-lg bg-zinc-950 px-3 py-1 text-sm font-bold text-amber-300">
-          {dictionary.stackWired}
-        </p>
+      <section className="relative min-h-[11rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b]">
+        <Image
+          src="/hero-helpdesk.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, 768px"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-zinc-950/75" />
+        <div className="relative p-5">
+          <h1 className="text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b]">
+            {dictionary.appName}
+          </h1>
+          <p className="mt-2 text-lg font-semibold leading-snug text-white">
+            {dictionary.tagline}
+          </p>
+        </div>
       </section>
 
       <section className="grid gap-4" aria-label="Quick access">

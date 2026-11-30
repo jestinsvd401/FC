@@ -4,7 +4,6 @@ const tl: Dictionary = {
   appName: "Migrant Helpdesk",
   tagline: "Kaligtasan, kalusugan, at tulong para sa mga migranteng manggagawa sa Taiwan.",
   language: "Wika",
-  stackWired: "Naka-wire na ang Next.js, Prisma, at Tailwind.",
   nav: {
     home: "Home",
     supportChat: "Support Chat",

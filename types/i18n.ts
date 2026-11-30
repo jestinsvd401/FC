@@ -6,7 +6,6 @@ export type Dictionary = {
   appName: string;
   tagline: string;
   language: string;
-  stackWired: string;
   nav: {
     home: string;
     supportChat: string;

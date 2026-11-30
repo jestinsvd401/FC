@@ -4,7 +4,6 @@ const id: Dictionary = {
   appName: "Meja Bantuan Pekerja Migran",
   tagline: "Keselamatan, kesehatan, dan dukungan untuk pekerja migran di Taiwan.",
   language: "Bahasa",
-  stackWired: "Next.js, Prisma, dan Tailwind sudah terhubung.",
   nav: {
     home: "Beranda",
     supportChat: "Obrolan Dukungan",

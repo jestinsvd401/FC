@@ -4,7 +4,6 @@ const th: Dictionary = {
   appName: "ศูนย์ช่วยเหลือแรงงานข้ามชาติ",
   tagline: "ความปลอดภัย สุขภาพ และการสนับสนุนสำหรับแรงงานข้ามชาติในไต้หวัน",
   language: "ภาษา",
-  stackWired: "เชื่อม Next.js, Prisma และ Tailwind แล้ว",
   nav: {
     home: "หน้าแรก",
     supportChat: "แชทขอความช่วยเหลือ",

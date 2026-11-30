@@ -4,7 +4,6 @@ const zhTW: Dictionary = {
   appName: "移工互助台",
   tagline: "在臺移工的安全、健康與即時協助。",
   language: "語言",
-  stackWired: "Next.js、Prisma 與 Tailwind 已接好。",
   nav: {
     home: "首頁",
     supportChat: "支援對話",

@@ -4,7 +4,6 @@ const vi: Dictionary = {
   appName: "Bàn hỗ trợ lao động di trú",
   tagline: "An toàn, sức khỏe và hỗ trợ cho lao động di trú tại Đài Loan.",
   language: "Ngôn ngữ",
-  stackWired: "Next.js, Prisma và Tailwind đã được kết nối.",
   nav: {
     home: "Trang chủ",
     supportChat: "Trò chuyện hỗ trợ",
