@@ -280,7 +280,7 @@ const tl: Dictionary = {
     language: "Desk language",
     email: "Email",
     traces: "Chat traces",
-    tracesHint: "Bawat usapan na may language match, admitted status, at role match.",
+    tracesHint: "Lahat ng chat ng registered admin, staff, at users, kasama ang magkabilang panig at messages.",
     inboxEmpty: "Wala pang usapan.",
     deskKind: "Uri ng tulong",
   },

@@ -47,7 +47,8 @@ function mapSession(
     kindMatch?: boolean;
     linkageOk?: boolean;
     createdAt: Date | string;
-    volunteer?: { email: string; displayName: string } | null;
+    volunteer?: { email: string; displayName: string; role?: string } | null;
+    worker?: { email: string; displayName: string; role?: string } | null;
   },
 ): ChatSessionRecord {
   const createdAt =
@@ -67,9 +68,18 @@ function mapSession(
     linkageOk: row.linkageOk ?? false,
     staffEmail: row.volunteer?.email ?? null,
     staffName: row.volunteer?.displayName ?? null,
+    staffRole: row.volunteer?.role ?? null,
+    workerEmail: row.worker?.email ?? null,
+    workerName: row.worker?.displayName ?? null,
+    workerRole: row.worker?.role ?? null,
     createdAt,
   };
 }
+
+const sessionInclude = {
+  volunteer: { select: { email: true, displayName: true, role: true, staffStatus: true, languagePref: true, deskKind: true } },
+  worker: { select: { email: true, displayName: true, role: true, staffStatus: true } },
+} as const;
 
 function memoryStaffMatch(language: string, kind: DeskKindName) {
   return memoryStore().users.find(
@@ -242,13 +252,16 @@ export async function createChatSession(
         status: flags.linkageOk ? ChatStatus.ACTIVE : ChatStatus.PENDING,
         ...flags,
       },
-      include: { volunteer: { select: { email: true, displayName: true } } },
+      include: sessionInclude,
     });
     return { session: mapSession(row), source: "postgres" };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("createChatSession", error);
     const staff = memoryStaffMatch(language, kind);
     const flags = verifyLinkage(staff, language, kind);
+    const visitor = workerId
+      ? memoryStore().users.find((user) => user.id === workerId)
+      : undefined;
     const session: ChatSessionRecord = {
       id: newId(),
       workerId: workerId || visitorKey,
@@ -260,16 +273,16 @@ export async function createChatSession(
       ...flags,
       staffEmail: staff?.email ?? null,
       staffName: staff?.displayName ?? null,
+      staffRole: staff?.role ?? null,
+      workerEmail: visitor?.email ?? null,
+      workerName: visitor?.displayName ?? null,
+      workerRole: visitor?.role ?? null,
       createdAt: new Date().toISOString(),
     };
     memoryStore().sessions.unshift(session);
     return { session, source: "catalog" };
   }
 }
-
-const sessionInclude = {
-  volunteer: { select: { email: true, displayName: true, role: true, staffStatus: true, languagePref: true, deskKind: true } },
-} as const;
 
 export async function getChatSession(id: string): Promise<{
   session: ChatSessionRecord | null;
@@ -429,7 +442,7 @@ export async function listChatTraces() {
   try {
     const rows = await prisma.chatSession.findMany({
       orderBy: { createdAt: "desc" },
-      take: 50,
+      take: 500,
       include: {
         ...sessionInclude,
         messages: { orderBy: { createdAt: "asc" } },
@@ -444,10 +457,21 @@ export async function listChatTraces() {
     };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listChatTraces", error);
-    const items = memoryStore().sessions.map((session) => ({
-      ...session,
-      messages: memoryStore().messages.filter((item) => item.sessionId === session.id),
-    }));
+    const users = memoryStore().users;
+    const items = memoryStore().sessions.map((session) => {
+      const worker = users.find((user) => user.id === session.workerId);
+      const staff = users.find((user) => user.id === session.volunteerId);
+      return {
+        ...session,
+        workerEmail: worker?.email ?? session.workerEmail ?? null,
+        workerName: worker?.displayName ?? session.workerName ?? null,
+        workerRole: worker?.role ?? session.workerRole ?? null,
+        staffEmail: staff?.email ?? session.staffEmail ?? null,
+        staffName: staff?.displayName ?? session.staffName ?? null,
+        staffRole: staff?.role ?? session.staffRole ?? null,
+        messages: memoryStore().messages.filter((item) => item.sessionId === session.id),
+      };
+    });
     return { source: "catalog" as const, items };
   }
 }
