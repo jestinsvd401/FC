@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { registerSchema } from "@/lib/admin-schemas";
 import { jsonError, readJson } from "@/lib/http";
+import { notifyStaffVerification } from "@/lib/password-reset";
 import { createStaffAccount } from "@/lib/staff-data";
 
 export async function POST(request: Request) {
@@ -10,5 +11,17 @@ export async function POST(request: Request) {
   if ("error" in result) {
     return jsonError("Email already registered", 409);
   }
+  await notifyStaffVerification(
+    {
+      email: result.item.email,
+      displayName: result.item.displayName,
+      role: result.item.role,
+      languagePref: result.item.languagePref,
+      deskKind: result.item.deskKind,
+      phone: result.item.phone,
+      organization: result.item.organization,
+    },
+    request,
+  );
   return NextResponse.json({ ok: true, item: result.item, source: result.source }, { status: 201 });
 }

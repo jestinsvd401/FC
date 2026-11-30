@@ -3,6 +3,7 @@ import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "@/lib/community-catalog";
 import { DEFAULT_HOME_ICONS, type HomeIconRecord } from "@/lib/home-icons";
 import type { DeskKindName } from "@/lib/desk";
 import { hashPassword } from "@/lib/password";
+import { superAdminEmail, superAdminPassword } from "@/lib/super-admin-account";
 import { LOCALES } from "@/types/i18n";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
 import type {
@@ -39,6 +40,26 @@ export type StaffUser = {
 /** @deprecated use StaffUser */
 export type AdminUser = StaffUser;
 
+export type MailOutboxRecord = {
+  id: string;
+  kind: "VERIFY" | "RESET";
+  toEmail: string;
+  subject: string;
+  body: string;
+  relatedEmail: string;
+  actionUrl: string;
+  sentAt: string | null;
+  createdAt: string;
+};
+
+export type PasswordResetRecord = {
+  id: string;
+  email: string;
+  tokenHash: string;
+  expiresAt: string;
+  usedAt: string | null;
+};
+
 type Memory = {
   checkIns: CheckInRecord[];
   sessions: ChatSessionRecord[];
@@ -50,12 +71,18 @@ type Memory = {
   homeIcons: HomeIconRecord[];
   communityGroups: CommunityGroup[];
   communityEvents: CommunityEvent[];
+  mailOutbox: MailOutboxRecord[];
+  passwordResets: PasswordResetRecord[];
 };
 
 const globalForMemory = globalThis as unknown as { __mhStore?: Memory };
 
 function demoPassword() {
   return process.env.ADMIN_DEMO_PASSWORD ?? "helpdesk-admin";
+}
+
+function superHashed() {
+  return hashPassword(superAdminPassword());
 }
 
 function staff(
@@ -95,9 +122,9 @@ export function memoryStore(): Memory {
       clinics: structuredClone(CLINICS),
       guides: structuredClone(GUIDES),
       users: [
-        staff(hashed, {
+        staff(superHashed(), {
           id: "super-1",
-          email: "superadmin@example.com",
+          email: superAdminEmail(),
           displayName: "Super Admin",
           role: "SUPER_ADMIN",
           languagePref: "en",
@@ -189,9 +216,14 @@ export function memoryStore(): Memory {
       homeIcons: DEFAULT_HOME_ICONS.map((item) => ({ ...item, id: `icon-${item.iconKey}` })),
       communityGroups: structuredClone(COMMUNITY_GROUPS),
       communityEvents: structuredClone(COMMUNITY_EVENTS),
+      mailOutbox: [],
+      passwordResets: [],
     };
   }
-  return globalForMemory.__mhStore;
+  const store = globalForMemory.__mhStore;
+  store.mailOutbox ??= [];
+  store.passwordResets ??= [];
+  return store;
 }
 
 export function newId() {

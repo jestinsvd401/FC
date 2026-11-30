@@ -5,6 +5,7 @@ import { findStaffByEmail } from "@/lib/staff-data";
 import { jsonError, readJson } from "@/lib/http";
 import { verifyPassword } from "@/lib/password";
 import { isStaffRole, postLoginPath } from "@/lib/staff-roles";
+import { superAdminEmail, superAdminPassword } from "@/lib/super-admin-account";
 
 export async function POST(request: Request) {
   const parsed = await readJson(request, loginSchema);
@@ -16,9 +17,12 @@ export async function POST(request: Request) {
   }
   const hashedOk = verifyPassword(password, user.passwordHash);
   const demoOk =
-    !user.passwordHash &&
-    password === demoAdminPassword() &&
-    (user.email === "superadmin@example.com" || user.email === "admin@example.com");
+    (!user.passwordHash &&
+      password === demoAdminPassword() &&
+      (user.email === "superadmin@example.com" || user.email === "admin@example.com")) ||
+    (user.role === "SUPER_ADMIN" &&
+      user.email === superAdminEmail() &&
+      password === superAdminPassword());
   if (!hashedOk && !demoOk) {
     return jsonError("Invalid credentials", 401);
   }

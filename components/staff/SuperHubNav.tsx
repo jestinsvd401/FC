@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/staff/super/content", key: "content" as const },
   { href: "/staff/super/home-icons", key: "homeIcons" as const },
   { href: "/staff/super/people", key: "people" as const },
+  { href: "/staff/super/mail", key: "mail" as const },
   { href: "/staff/super/chats", key: "traces" as const },
 ];
 

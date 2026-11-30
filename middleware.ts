@@ -8,6 +8,8 @@ const PUBLIC_STAFF = new Set([
   "/staff",
   "/staff/login",
   "/staff/register",
+  "/staff/forgot",
+  "/staff/reset",
 ]);
 
 export function middleware(request: NextRequest) {

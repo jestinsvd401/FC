@@ -225,6 +225,16 @@ export type Dictionary = {
     displayName: string;
     organization: string;
     password: string;
+    forgotPassword: string;
+    forgotHint: string;
+    forgotSubmit: string;
+    forgotSent: string;
+    resetTitle: string;
+    resetHint: string;
+    resetSubmit: string;
+    resetFailed: string;
+    newPassword: string;
+    backToLogin: string;
     updateProfile: string;
     profileSaved: string;
     pendingTitle: string;
@@ -268,6 +278,9 @@ export type Dictionary = {
     homeIconsHint: string;
     people: string;
     peopleHint: string;
+    mail: string;
+    mailHint: string;
+    mailEmpty: string;
     published: string;
     unpublished: string;
     body: string;

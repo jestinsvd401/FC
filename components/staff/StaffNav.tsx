@@ -16,7 +16,13 @@ export function StaffNav({ role }: { role?: string | null }) {
     router.refresh();
   }
 
-  if (pathname === "/staff" || pathname.startsWith("/staff/login") || pathname.startsWith("/staff/register")) {
+  if (
+    pathname === "/staff" ||
+    pathname.startsWith("/staff/login") ||
+    pathname.startsWith("/staff/register") ||
+    pathname.startsWith("/staff/forgot") ||
+    pathname.startsWith("/staff/reset")
+  ) {
     return null;
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, LayoutGrid, MessageSquareText, Shield, Users } from "lucide-react";
+import { Bell, Inbox, LayoutGrid, MessageSquareText, Shield, Users } from "lucide-react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -35,6 +35,13 @@ export default function SuperAdminHubPage() {
       hint: dictionary.super.peopleHint,
       icon: Users,
       tone: "bg-emerald-800 text-white",
+    },
+    {
+      href: "/staff/super/mail",
+      title: dictionary.super.mail,
+      hint: dictionary.super.mailHint,
+      icon: Inbox,
+      tone: "bg-orange-700 text-white",
     },
     {
       href: "/staff/super/chats",

@@ -5,6 +5,15 @@ export const loginSchema = z.object({
   password: z.string().min(4).max(72),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(16).max(128),
+  password: z.string().min(4).max(72),
+});
+
 export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(4).max(72),

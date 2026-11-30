@@ -8,6 +8,7 @@ import { CLINICS, GUIDES } from "../lib/catalog";
 import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "../lib/community-catalog";
 import { DEFAULT_HOME_ICONS } from "../lib/home-icons";
 import { hashPassword } from "../lib/password";
+import { superAdminEmail, superAdminPassword } from "../lib/super-admin-account";
 import { LOCALES } from "../types/i18n";
 
 const prisma = new PrismaClient();
@@ -25,6 +26,7 @@ async function main() {
   await prisma.user.deleteMany();
 
   const passwordHash = hashPassword(process.env.ADMIN_DEMO_PASSWORD ?? "helpdesk-admin");
+  const superHash = hashPassword(superAdminPassword());
 
   const worker = await prisma.user.create({
     data: {
@@ -48,8 +50,8 @@ async function main() {
 
   await prisma.user.create({
     data: {
-      email: "superadmin@example.com",
-      passwordHash,
+      email: superAdminEmail(),
+      passwordHash: superHash,
       displayName: "Super Admin",
       role: Role.SUPER_ADMIN,
       languagePref: "en",

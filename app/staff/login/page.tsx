@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { loginSchema } from "@/lib/admin-schemas";
@@ -18,12 +19,21 @@ function StaffLoginForm() {
   const role = params.get("role");
   const from = params.get("from");
   const [error, setError] = useState<string | null>(null);
-  const defaultEmail =
-    role === "SUPER_ADMIN" ? "superadmin@example.com" : role === "LANGUAGE_STAFF" ? "" : "admin@example.com";
+  const defaultEmail = role === "LANGUAGE_STAFF" ? "" : role === "SUPER_ADMIN" ? "" : "";
   const form = useForm<FormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: defaultEmail, password: "" },
   });
+
+  useEffect(() => {
+    if (role !== "SUPER_ADMIN") return;
+    void fetch("/api/staff/login-hints")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { superAdminEmail?: string } | null) => {
+        if (data?.superAdminEmail) form.setValue("email", data.superAdminEmail);
+      })
+      .catch(() => undefined);
+  }, [form, role]);
 
   async function onSubmit(values: FormValues) {
     setError(null);
@@ -66,13 +76,16 @@ function StaffLoginForm() {
             className="mt-1 min-h-14 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
           />
         </label>
-        <button
+          <button
           type="submit"
           className="min-h-14 w-full rounded-xl border-4 border-zinc-950 bg-zinc-950 text-lg font-black text-amber-300"
         >
           {dictionary.staff.login}
         </button>
       </form>
+      <Link href="/staff/forgot" className="block text-center text-lg font-black underline">
+        {dictionary.staff.forgotPassword}
+      </Link>
     </div>
   );
 }
