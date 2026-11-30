@@ -46,46 +46,87 @@ function FlowChromeInner() {
   }
 
   return (
-    <nav
-      aria-label={dictionary.nav.back}
-      className="border-b-4 border-zinc-950 bg-white"
+    <FlowBar
+      backHref={backHref}
+      onBack={goBack}
+      backLabel={dictionary.nav.back}
+      closeLabel={dictionary.nav.close}
+      homeLabel={dictionary.nav.home}
+    />
+  );
+}
+
+export function FlowChrome() {
+  const pathname = usePathname();
+  const { dictionary } = useLanguage();
+  if (pathname === "/") return null;
+  if (pathname.startsWith("/staff") || pathname.startsWith("/admin")) return null;
+
+  return (
+    <Suspense
+      fallback={
+        <FlowBar
+          backHref="/"
+          backLabel={dictionary.nav.back}
+          closeLabel={dictionary.nav.close}
+          homeLabel={dictionary.nav.home}
+        />
+      }
     >
+      <FlowChromeInner />
+    </Suspense>
+  );
+}
+
+function FlowBar({
+  backHref,
+  onBack,
+  backLabel,
+  closeLabel,
+  homeLabel,
+}: {
+  backHref: string;
+  onBack?: () => void;
+  backLabel: string;
+  closeLabel: string;
+  homeLabel: string;
+}) {
+  return (
+    <nav aria-label={backLabel} className="border-b-4 border-zinc-950 bg-white">
       <div className="mx-auto grid max-w-5xl grid-cols-3 gap-2 px-2 py-2 sm:px-4">
-        <button
-          type="button"
-          onClick={goBack}
-          className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
-        >
-          <ArrowLeft className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
-          {dictionary.nav.back}
-        </button>
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+          >
+            <ArrowLeft className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
+            {backLabel}
+          </button>
+        ) : (
+          <Link
+            href={backHref}
+            className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+          >
+            <ArrowLeft className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
+            {backLabel}
+          </Link>
+        )}
         <Link
           href="/"
           className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-zinc-200 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
         >
           <X className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
-          {dictionary.nav.close}
+          {closeLabel}
         </Link>
         <Link
           href="/"
           className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-zinc-950 px-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
         >
           <Home className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
-          {dictionary.nav.home}
+          {homeLabel}
         </Link>
       </div>
     </nav>
-  );
-}
-
-export function FlowChrome() {
-  const pathname = usePathname();
-  if (pathname === "/") return null;
-  if (pathname.startsWith("/staff") || pathname.startsWith("/admin")) return null;
-
-  return (
-    <Suspense fallback={null}>
-      <FlowChromeInner />
-    </Suspense>
   );
 }
