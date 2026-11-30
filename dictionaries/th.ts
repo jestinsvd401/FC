@@ -41,7 +41,7 @@ const th: Dictionary = {
     partner: "ร่วมเป็นพันธมิตร",
     report: "แจ้งเหตุ",
     reportHint: "แจ้งการทำร้าย ค้างค่าแรง หรือที่ทำงานที่ไม่ปลอดภัย",
-    contactHint: "ติดต่อ Garden of Hope และศูนย์ช่วยเหลือนี้",
+    contactHint: "ติดต่อ Migrant Helpdesk ทางโทรศัพท์ อีเมล หรือที่อยู่เคาน์เตอร์",
   },
   home: {
     emergencyHotlines: "สายด่วนฉุกเฉิน",

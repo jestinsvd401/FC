@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
+import { SiteFooter } from "@/components/SiteFooter";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -13,9 +14,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <LanguageProvider>
       <Header />
-      <main className="mx-auto w-full min-w-0 max-w-3xl flex-1 overflow-x-hidden px-3 pb-28 pt-4 sm:px-4 sm:pt-6">
+      <main className="mx-auto w-full min-w-0 max-w-3xl flex-1 overflow-x-hidden px-3 pb-4 pt-4 sm:px-4 sm:pt-6">
         {children}
       </main>
+      {isAdmin ? null : (
+        <div className="pb-24">
+          <SiteFooter />
+        </div>
+      )}
       {isAdmin ? null : <BottomNav />}
     </LanguageProvider>
   );

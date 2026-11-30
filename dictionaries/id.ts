@@ -41,7 +41,7 @@ const id: Dictionary = {
     partner: "Bermitra dengan kami",
     report: "Lapor",
     reportHint: "Laporkan kekerasan, upah dipotong, atau tempat kerja tidak aman",
-    contactHint: "Hubungi Garden of Hope dan meja bantuan ini",
+    contactHint: "Hubungi Migrant Helpdesk lewat telepon, email, atau alamat meja",
   },
   home: {
     emergencyHotlines: "Hotline Darurat",

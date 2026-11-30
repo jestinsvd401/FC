@@ -41,7 +41,7 @@ const vi: Dictionary = {
     partner: "Hợp tác với chúng tôi",
     report: "Báo cáo",
     reportHint: "Báo cáo bạo hành, nợ lương hoặc nơi làm việc không an toàn",
-    contactHint: "Liên hệ Garden of Hope và bàn hỗ trợ",
+    contactHint: "Liên hệ Migrant Helpdesk qua điện thoại, email hoặc địa chỉ bàn",
   },
   home: {
     emergencyHotlines: "Đường dây khẩn cấp",

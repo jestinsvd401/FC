@@ -41,7 +41,7 @@ const zhTW: Dictionary = {
     partner: "成為夥伴",
     report: "通報",
     reportHint: "通報傷害、欠薪或不安全的工作場所",
-    contactHint: "聯絡勵馨與本互助台",
+    contactHint: "以電話、電子郵件或櫃檯地址聯絡移工互助台",
   },
   home: {
     emergencyHotlines: "緊急專線",

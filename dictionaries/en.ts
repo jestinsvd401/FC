@@ -41,7 +41,7 @@ const en: Dictionary = {
     partner: "Partner with us",
     report: "Report",
     reportHint: "Report harm, wage theft, or an unsafe workplace",
-    contactHint: "Reach Garden of Hope and this helpdesk",
+    contactHint: "Reach Migrant Helpdesk by phone, email, or desk address",
   },
   home: {
     emergencyHotlines: "Emergency Hotlines",

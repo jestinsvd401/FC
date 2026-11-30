@@ -41,7 +41,7 @@ const tl: Dictionary = {
     partner: "Makipag-partner",
     report: "Mag-report",
     reportHint: "I-report ang pinsala, hindi bayad na sahod, o hindi ligtas na workplace",
-    contactHint: "Makipag-ugnayan sa Garden of Hope at sa helpdesk",
+    contactHint: "Makipag-ugnayan sa Migrant Helpdesk sa telepono, email, o address ng desk",
   },
   home: {
     emergencyHotlines: "Emergency Hotlines",
