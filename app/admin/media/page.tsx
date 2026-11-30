@@ -59,13 +59,8 @@ export default function AdminMediaPage() {
         setUploadError(result?.error || dictionary.common.error);
         return;
       }
-      if (result?.url && result.id && (result.kind === "video" || result.kind === "image")) {
-        const postedHome = await fetch("/api/admin/hero", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mediaUrl: result.url, mediaKind: result.kind }),
-        });
-        if (postedHome.ok) setPosted(result.id);
+      if (result?.id && (result.kind === "video" || result.kind === "image")) {
+        setPosted(result.id);
       }
       load();
     } finally {
@@ -78,22 +73,6 @@ export default function AdminMediaPage() {
     try {
       await fetch(`/api/admin/media?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       load();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function postHome(item: MediaListItem) {
-    if (item.kind === "doc") return;
-    setBusy(true);
-    setPosted(null);
-    try {
-      const response = await fetch("/api/admin/hero", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mediaUrl: item.url, mediaKind: item.kind }),
-      });
-      if (response.ok) setPosted(item.id);
     } finally {
       setBusy(false);
     }
@@ -133,16 +112,6 @@ export default function AdminMediaPage() {
             </p>
             {posted === item.id ? <p className="text-sm font-black text-emerald-800">{dictionary.admin.postedHome}</p> : null}
             <div className="mt-2 flex flex-wrap gap-2">
-              {item.kind !== "doc" ? (
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="min-h-11 rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 text-sm font-black"
-                  onClick={() => void postHome(item)}
-                >
-                  {dictionary.admin.postHome}
-                </button>
-              ) : null}
               <button
                 type="button"
                 disabled={busy}
