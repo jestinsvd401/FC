@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
+import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   DEFAULT_HOME_ICONS,
@@ -149,6 +150,7 @@ export default function HomePage() {
             >
               <h2 className="text-xl font-black">{item.title}</h2>
               <p className="mt-1 text-sm font-semibold leading-snug">{item.body}</p>
+              <AnnouncementMedia item={item} />
             </article>
           ))}
         </section>

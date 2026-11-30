@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import { publishMediaToSite } from "@/lib/cms";
 import { jsonError } from "@/lib/http";
 import { deleteMediaAsset, ingestUploadedFile, listMediaAssets } from "@/lib/media";
 
@@ -30,6 +31,13 @@ export async function POST(request: Request) {
     if (saved.error === "required") return jsonError("File required", 400);
     if (saved.error === "size") return jsonError("File too large", 413);
     return jsonError("Use a photo, video, or PDF from any folder", 400);
+  }
+  if (saved.kind === "image" || saved.kind === "video") {
+    await publishMediaToSite({
+      mediaUrl: saved.url,
+      mediaKind: saved.kind,
+      filename: file.name,
+    });
   }
   return NextResponse.json({ ok: true, url: saved.url, kind: saved.kind, id: saved.id });
 }
