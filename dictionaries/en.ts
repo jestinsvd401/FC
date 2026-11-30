@@ -90,13 +90,12 @@ const en: Dictionary = {
   },
   visit: {
     pickLanguage: "Choose your language",
-    pickHint: "Pick a language first. Then you will see who is available — doctor, counselor, and more.",
+    pickHint: "Pick a language first. Then you will see Medical, Legal, and Counselor help for that language.",
     optionsTitle: "Available help",
     optionsIntro: "These options are open for admitted language staff in",
     counselor: "Counselor",
-    doctor: "Doctor",
-    nurse: "Nurse",
-    legal: "Legal helper",
+    medical: "Medical",
+    legal: "Legal",
     available: "Available",
     unavailable: "Not available yet",
     openSection: "Open this section’s guides",
@@ -203,6 +202,7 @@ const en: Dictionary = {
     traces: "Chat traces",
     tracesHint: "Every conversation with language match, admitted status, and role match.",
     inboxEmpty: "No conversations yet.",
+    deskKind: "Help type",
   },
 };
 

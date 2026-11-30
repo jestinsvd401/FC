@@ -94,8 +94,7 @@ export type Dictionary = {
     optionsTitle: string;
     optionsIntro: string;
     counselor: string;
-    doctor: string;
-    nurse: string;
+    medical: string;
     legal: string;
     available: string;
     unavailable: string;
@@ -202,6 +201,7 @@ export type Dictionary = {
     traces: string;
     tracesHint: string;
     inboxEmpty: string;
+    deskKind: string;
   };
 };
 

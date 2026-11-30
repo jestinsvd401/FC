@@ -79,7 +79,12 @@ function ChatInner() {
       <h1 className="text-3xl font-black">{dictionary.chat.title}</h1>
       <p className="text-lg font-semibold">{dictionary.chat.anonymousNote}</p>
       <p className="rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-4 text-base font-bold text-amber-300">
-        {kind} · {language}
+        {kind === "MEDICAL"
+          ? dictionary.visit.medical
+          : kind === "LEGAL"
+            ? dictionary.visit.legal
+            : dictionary.visit.counselor}{" "}
+        · {language}
       </p>
 
       {!session ? (

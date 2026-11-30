@@ -90,13 +90,12 @@ const tl: Dictionary = {
   },
   visit: {
     pickLanguage: "Pumili ng wika",
-    pickHint: "Pumili muna ng wika. Tapos makikita ang doctor, counselor, at iba pa.",
+    pickHint: "Pumili muna ng wika. Tapos Medical, Legal, at Counselor para sa wikang iyon.",
     optionsTitle: "Available na tulong",
     optionsIntro: "Mga option mula sa admitted language staff para sa",
     counselor: "Counselor",
-    doctor: "Doctor",
-    nurse: "Nurse",
-    legal: "Legal helper",
+    medical: "Medical",
+    legal: "Legal",
     available: "Available",
     unavailable: "Wala pa",
     openSection: "Buksan ang section na ito",
@@ -203,6 +202,7 @@ const tl: Dictionary = {
     traces: "Chat traces",
     tracesHint: "Bawat usapan na may language match, admitted status, at role match.",
     inboxEmpty: "Wala pang usapan.",
+    deskKind: "Uri ng tulong",
   },
 };
 

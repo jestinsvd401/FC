@@ -94,26 +94,26 @@ async function main() {
 
   await prisma.user.create({
     data: {
-      email: "doctor.en@example.com",
+      email: "medical.en@example.com",
       passwordHash,
-      displayName: "Doctor (en)",
+      displayName: "Medical (en)",
       role: Role.LANGUAGE_STAFF,
       languagePref: "en",
       staffStatus: StaffStatus.ADMITTED,
-      deskKind: DeskKind.DOCTOR,
+      deskKind: DeskKind.MEDICAL,
       organization: "Language desk",
     },
   });
 
   await prisma.user.create({
     data: {
-      email: "nurse.id@example.com",
+      email: "medical.id@example.com",
       passwordHash,
-      displayName: "Nurse (id)",
+      displayName: "Medical (id)",
       role: Role.LANGUAGE_STAFF,
       languagePref: "id",
       staffStatus: StaffStatus.ADMITTED,
-      deskKind: DeskKind.NURSE,
+      deskKind: DeskKind.MEDICAL,
       organization: "Language desk",
     },
   });

@@ -89,13 +89,12 @@ const id: Dictionary = {
   },
   visit: {
     pickLanguage: "Pilih bahasa",
-    pickHint: "Pilih bahasa dulu. Lalu tampil dokter, konselor, dan opsi lain yang tersedia.",
+    pickHint: "Pilih bahasa dulu. Lalu tampil bantuan Medis, Hukum, dan Konselor.",
     optionsTitle: "Bantuan yang tersedia",
     optionsIntro: "Opsi dari staf bahasa yang diterima untuk",
     counselor: "Konselor",
-    doctor: "Dokter",
-    nurse: "Perawat",
-    legal: "Bantuan hukum",
+    medical: "Medis",
+    legal: "Hukum",
     available: "Tersedia",
     unavailable: "Belum tersedia",
     openSection: "Buka panduan bagian ini",
@@ -202,6 +201,7 @@ const id: Dictionary = {
     traces: "Jejak chat",
     tracesHint: "Setiap percakapan dengan kecocokan bahasa, status diterima, dan peran.",
     inboxEmpty: "Belum ada percakapan.",
+    deskKind: "Jenis bantuan",
   },
 };
 

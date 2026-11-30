@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { mapDeskKind } from "@/lib/desk";
 import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -49,7 +50,16 @@ export default function SuperChatTracesPage() {
               className="w-full text-left"
             >
               <p className="font-black">
-                {item.serviceKind} · {item.language} · {item.status}
+                {(() => {
+                  const kind = mapDeskKind(item.serviceKind);
+                  const label =
+                    kind === "MEDICAL"
+                      ? dictionary.visit.medical
+                      : kind === "LEGAL"
+                        ? dictionary.visit.legal
+                        : dictionary.visit.counselor;
+                  return `${label} · ${item.language} · ${item.status}`;
+                })()}
               </p>
               <p className="text-sm font-bold break-all">{item.staffEmail || "unassigned"}</p>
               <p className="text-sm font-bold">

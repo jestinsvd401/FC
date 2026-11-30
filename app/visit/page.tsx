@@ -44,8 +44,7 @@ function VisitFlow() {
   const extra = INTENT_HREF[intent];
   const labels: Record<DeskKindName, string> = {
     COUNSELOR: dictionary.visit.counselor,
-    DOCTOR: dictionary.visit.doctor,
-    NURSE: dictionary.visit.nurse,
+    MEDICAL: dictionary.visit.medical,
     LEGAL: dictionary.visit.legal,
   };
 

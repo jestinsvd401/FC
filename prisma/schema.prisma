@@ -23,8 +23,7 @@ enum StaffStatus {
 
 enum DeskKind {
   COUNSELOR
-  DOCTOR
-  NURSE
+  MEDICAL
   LEGAL
 }
 

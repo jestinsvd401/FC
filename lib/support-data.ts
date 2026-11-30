@@ -1,6 +1,6 @@
 import { ChatStatus, DeskKind, Role, StaffStatus } from "@prisma/client";
 import { isMissingDatabase } from "@/lib/db-errors";
-import type { DeskKindName } from "@/lib/desk";
+import { mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { memoryStore, newId, type StaffUser } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
 import type {
@@ -25,7 +25,7 @@ function verifyLinkage(staff: {
 } | null | undefined, language: string, kind: DeskKindName) {
   const languageMatch = staff?.languagePref === language;
   const admittedMatch = staff?.role === "LANGUAGE_STAFF" && staff.staffStatus === "ADMITTED";
-  const kindMatch = staff?.deskKind === kind;
+  const kindMatch = staff ? mapDeskKind(staff.deskKind) === kind : false;
   return {
     languageMatch: Boolean(languageMatch),
     admittedMatch: Boolean(admittedMatch),
@@ -59,7 +59,7 @@ function mapSession(
     volunteerId: row.volunteerId,
     volunteerAlias: alias,
     language: row.language ?? "en",
-    serviceKind: (row.serviceKind as DeskKindName) ?? "COUNSELOR",
+    serviceKind: mapDeskKind(String(row.serviceKind ?? "COUNSELOR")),
     status: row.status,
     languageMatch: row.languageMatch ?? false,
     admittedMatch: row.admittedMatch ?? false,
@@ -77,7 +77,7 @@ function memoryStaffMatch(language: string, kind: DeskKindName) {
       user.role === "LANGUAGE_STAFF" &&
       user.staffStatus === "ADMITTED" &&
       user.languagePref === language &&
-      user.deskKind === kind,
+      mapDeskKind(user.deskKind) === kind,
   );
 }
 
@@ -109,7 +109,7 @@ async function findAdmittedStaff(language: string, kind: DeskKindName) {
 }
 
 export async function listVisitOptions(language: string) {
-  const kinds: DeskKindName[] = ["COUNSELOR", "DOCTOR", "NURSE", "LEGAL"];
+  const kinds: DeskKindName[] = ["COUNSELOR", "MEDICAL", "LEGAL"];
   try {
     const rows = await prisma.user.groupBy({
       by: ["deskKind"],
@@ -141,7 +141,7 @@ export async function listVisitOptions(language: string) {
           user.role === "LANGUAGE_STAFF" &&
           user.staffStatus === "ADMITTED" &&
           user.languagePref === language &&
-          user.deskKind === kind,
+          mapDeskKind(user.deskKind) === kind,
       ).length;
       return { kind, staffCount, available: staffCount > 0 };
     });

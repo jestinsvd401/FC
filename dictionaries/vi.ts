@@ -89,13 +89,12 @@ const vi: Dictionary = {
   },
   visit: {
     pickLanguage: "Chọn ngôn ngữ",
-    pickHint: "Chọn ngôn ngữ trước. Sau đó xem bác sĩ, tư vấn, và lựa chọn khác.",
+    pickHint: "Chọn ngôn ngữ trước. Sau đó xem Y tế, Pháp lý và Tư vấn.",
     optionsTitle: "Hỗ trợ sẵn có",
     optionsIntro: "Các lựa chọn từ nhân sự ngôn ngữ đã duyệt cho",
     counselor: "Tư vấn",
-    doctor: "Bác sĩ",
-    nurse: "Điều dưỡng",
-    legal: "Hỗ trợ pháp lý",
+    medical: "Y tế",
+    legal: "Pháp lý",
     available: "Có",
     unavailable: "Chưa có",
     openSection: "Mở nội dung mục này",
@@ -202,6 +201,7 @@ const vi: Dictionary = {
     traces: "Truy vết chat",
     tracesHint: "Mọi cuộc trò chuyện với khớp ngôn ngữ, trạng thái duyệt và vai.",
     inboxEmpty: "Chưa có cuộc trò chuyện.",
+    deskKind: "Loại hỗ trợ",
   },
 };
 

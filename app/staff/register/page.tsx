@@ -9,6 +9,7 @@ import { registerSchema } from "@/lib/admin-schemas";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { LOCALES, LOCALE_LABELS } from "@/types/i18n";
+import { DESK_KINDS } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
 type FormValues = {
   email: string;
@@ -18,6 +19,7 @@ type FormValues = {
   organization: string;
   role: "ADMIN" | "LANGUAGE_STAFF";
   languagePref: "en" | "zh-TW" | "id" | "vi" | "tl" | "th";
+  deskKind: "COUNSELOR" | "MEDICAL" | "LEGAL";
 };
 
 function StaffRegisterForm() {
@@ -39,6 +41,7 @@ function StaffRegisterForm() {
       organization: "",
       role: requestedRole,
       languagePref: requestedLang,
+      deskKind: "COUNSELOR",
     }),
     [requestedLang, requestedRole],
   );
@@ -129,6 +132,27 @@ function StaffRegisterForm() {
           </label>
         ) : (
           <input type="hidden" {...form.register("languagePref")} />
+        )}
+        {requestedRole === "LANGUAGE_STAFF" ? (
+          <label className="block text-sm font-black">
+            {dictionary.staff.deskKind}
+            <select
+              {...form.register("deskKind")}
+              className="mt-1 min-h-14 w-full rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
+            >
+              {DESK_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {kind === "COUNSELOR"
+                    ? dictionary.visit.counselor
+                    : kind === "MEDICAL"
+                      ? dictionary.visit.medical
+                      : dictionary.visit.legal}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <input type="hidden" {...form.register("deskKind")} />
         )}
         <button
           type="submit"

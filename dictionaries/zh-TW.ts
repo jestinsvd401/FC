@@ -88,13 +88,12 @@ const zhTW: Dictionary = {
   },
   visit: {
     pickLanguage: "選擇語言",
-    pickHint: "先選語言，再顯示可選的醫師、輔導員等協助。",
+    pickHint: "先選語言，再顯示該語言的醫療、法律與輔導協助。",
     optionsTitle: "可用協助",
     optionsIntro: "此語言已核准人員可提供",
     counselor: "輔導員",
-    doctor: "醫師",
-    nurse: "護理",
-    legal: "法律協助",
+    medical: "醫療",
+    legal: "法律",
     available: "可連線",
     unavailable: "尚無人員",
     openSection: "打開此單元內容",
@@ -200,6 +199,7 @@ const zhTW: Dictionary = {
     traces: "對話追蹤",
     tracesHint: "每則對話都可核對語言、核准狀態與角色。",
     inboxEmpty: "尚無對話。",
+    deskKind: "協助類型",
   },
 };
 
