@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archivo_Black } from "next/font/google";
-import { ChevronDown, ExternalLink, Home, Menu, PanelTopClose } from "lucide-react";
+import { ChevronDown, ExternalLink, Home, LogIn, Menu, PanelTopClose } from "lucide-react";
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -159,8 +159,8 @@ export function Header() {
       {menuOpen ? (
         <div id="site-menu" className="border-t-4 border-zinc-950 bg-white">
           <nav aria-label="Primary" className="mx-auto max-w-5xl px-2 py-2 sm:px-3">
-            <ul className="flex flex-wrap gap-2">
-              <li>
+            <ul className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
+              <li className="shrink-0">
                 <Link
                   href="/"
                   title={dictionary.nav.home}
@@ -178,7 +178,7 @@ export function Header() {
                 const active = pathname === group.href || pathname.startsWith(`${group.href}/`);
                 const expanded = openGroup === group.id;
                 return (
-                  <li key={group.id} className="relative">
+                  <li key={group.id} className="relative shrink-0">
                     <div className="flex">
                       <Link
                         href={group.href}
@@ -235,10 +235,60 @@ export function Header() {
                 );
               })}
             </ul>
+            <div className="relative mt-2 flex items-center justify-between gap-2">
+              <div className="relative">
+                <Link
+                  href="/staff/login"
+                  title={dictionary.nav.loginArea}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
+                    pathname.startsWith("/staff") || pathname.startsWith("/admin") || pathname.startsWith("/account")
+                      ? "bg-zinc-950 text-amber-300"
+                      : "bg-zinc-950 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+                  }`}
+                >
+                  <LogIn className="size-5" strokeWidth={2.5} aria-hidden />
+                  <span>{dictionary.nav.loginArea}</span>
+                </Link>
+                <button
+                  type="button"
+                  aria-expanded={openGroup === "login"}
+                  aria-haspopup="menu"
+                  aria-label={`${dictionary.nav.loginArea} menu`}
+                  onClick={() => {
+                    setOpenGroup(openGroup === "login" ? null : "login");
+                    setOfficeOpen(false);
+                  }}
+                  className="ml-1 inline-flex min-h-11 items-center rounded-xl border-4 border-zinc-950 bg-zinc-950 px-2 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+                >
+                  <ChevronDown
+                    className={`size-5 transition ${openGroup === "login" ? "rotate-180" : ""}`}
+                    strokeWidth={2.5}
+                    aria-hidden
+                  />
+                </button>
+                {openGroup === "login" ? (
+                  <ul
+                    role="menu"
+                    className="absolute left-0 z-50 mt-1 min-w-[16rem] rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
+                  >
+                    {loginItems.map((item) => (
+                      <li key={`nav-${item.href}`} role="none">
+                        <Link
+                          role="menuitem"
+                          href={item.href}
+                          onClick={() => setOpenGroup(null)}
+                          className="block min-h-11 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <LanguageSwitcher />
+            </div>
           </nav>
-          <div className="mx-auto flex max-w-5xl justify-end px-3 pb-2">
-            <LanguageSwitcher />
-          </div>
         </div>
       ) : null}
     </header>
