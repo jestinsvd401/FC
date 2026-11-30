@@ -52,6 +52,16 @@ export type CommunityGroup = {
   vettedBy: string;
 };
 
+export type AnnouncementRecord = {
+  id: string;
+  title: string;
+  body: string;
+  language: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type CommunityEvent = {
   id: string;
   title: string;

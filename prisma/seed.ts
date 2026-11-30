@@ -5,6 +5,8 @@ import {
   StaffStatus,
 } from "@prisma/client";
 import { CLINICS, GUIDES } from "../lib/catalog";
+import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "../lib/community-catalog";
+import { DEFAULT_HOME_ICONS } from "../lib/home-icons";
 import { hashPassword } from "../lib/password";
 import { LOCALES } from "../types/i18n";
 
@@ -16,6 +18,10 @@ async function main() {
   await prisma.chatSession.deleteMany();
   await prisma.guide.deleteMany();
   await prisma.clinic.deleteMany();
+  await prisma.announcement.deleteMany();
+  await prisma.homeIcon.deleteMany();
+  await prisma.communityGroup.deleteMany();
+  await prisma.communityEvent.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = hashPassword(process.env.ADMIN_DEMO_PASSWORD ?? "helpdesk-admin");
@@ -133,6 +139,23 @@ async function main() {
 
   await prisma.clinic.createMany({ data: CLINICS });
   await prisma.guide.createMany({ data: GUIDES });
+  await prisma.announcement.create({
+    data: {
+      id: "ann-welcome",
+      title: "Welcome to Migrant Helpdesk",
+      body: "Use the Home icons for emergency numbers, anonymous chat (Medical, Legal, Counselor), health, safety, community groups, and home-country support.",
+      language: "all",
+      published: true,
+    },
+  });
+  await prisma.homeIcon.createMany({
+    data: DEFAULT_HOME_ICONS.map((item) => ({
+      id: `icon-${item.iconKey}`,
+      ...item,
+    })),
+  });
+  await prisma.communityGroup.createMany({ data: COMMUNITY_GROUPS });
+  await prisma.communityEvent.createMany({ data: COMMUNITY_EVENTS });
 
   await prisma.checkIn.create({
     data: {

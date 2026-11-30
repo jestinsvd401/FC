@@ -1,0 +1,163 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { SuperHubNav } from "@/components/staff/SuperHubNav";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import { CardSkeleton } from "@/components/ui/Skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
+import type { AnnouncementRecord } from "@/types/support";
+import { LOCALES } from "@/types/i18n";
+
+export default function SuperAnnouncementsPage() {
+  const { dictionary } = useLanguage();
+  const [items, setItems] = useState<AnnouncementRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [language, setLanguage] = useState("all");
+  const [published, setPublished] = useState(true);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(false);
+    void fetch("/api/super/announcements")
+      .then((response) => {
+        if (!response.ok) throw new Error("list");
+        return response.json() as Promise<{ items: AnnouncementRecord[] }>;
+      })
+      .then((data) => setItems(data.items ?? []))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function resetForm() {
+    setEditing(null);
+    setTitle("");
+    setBody("");
+    setLanguage("all");
+    setPublished(true);
+  }
+
+  async function save() {
+    const payload = { title, body, language, published };
+    const response = await fetch("/api/super/announcements", {
+      method: editing ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editing ? { ...payload, id: editing } : payload),
+    });
+    if (response.ok) {
+      resetForm();
+      load();
+    }
+  }
+
+  async function remove(id: string) {
+    await fetch(`/api/super/announcements?id=${id}`, { method: "DELETE" });
+    load();
+  }
+
+  return (
+    <div className="space-y-4">
+      <SuperHubNav />
+      <h1 className="text-3xl font-black">{dictionary.super.announcements}</h1>
+      <form
+        className="space-y-2 rounded-2xl border-4 border-zinc-950 bg-white p-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder={dictionary.admin.title}
+          required
+          className="min-h-12 w-full rounded-xl border-4 border-zinc-950 px-3 font-semibold"
+        />
+        <textarea
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          placeholder={dictionary.super.body}
+          required
+          rows={4}
+          className="w-full rounded-xl border-4 border-zinc-950 px-3 py-2 font-semibold"
+        />
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+            className="min-h-12 rounded-xl border-4 border-zinc-950 px-3 font-black"
+          >
+            <option value="all">{dictionary.super.languageAll}</option>
+            {LOCALES.map((locale) => (
+              <option key={locale} value={locale}>
+                {locale}
+              </option>
+            ))}
+          </select>
+          <label className="flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 font-black">
+            <input
+              type="checkbox"
+              checked={published}
+              onChange={(event) => setPublished(event.target.checked)}
+            />
+            {published ? dictionary.super.published : dictionary.super.unpublished}
+          </label>
+        </div>
+        <div className="flex gap-2">
+          <button type="submit" className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 bg-zinc-950 font-black text-amber-300">
+            {dictionary.admin.save}
+          </button>
+          {editing ? (
+            <button type="button" onClick={resetForm} className="min-h-12 rounded-xl border-4 border-zinc-950 px-4 font-black">
+              {dictionary.admin.edit}
+            </button>
+          ) : null}
+        </div>
+      </form>
+      {loading ? <CardSkeleton /> : null}
+      {error ? <ErrorState message={dictionary.common.error} onRetry={load} /> : null}
+      {!loading && !error && items.length === 0 ? <EmptyState title={dictionary.common.noResults} /> : null}
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
+            <p className="font-black">{item.title}</p>
+            <p className="text-sm font-semibold">{item.body}</p>
+            <p className="mt-1 text-sm font-bold">
+              {item.language} · {item.published ? dictionary.super.published : dictionary.super.unpublished}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 text-sm font-black"
+                onClick={() => {
+                  setEditing(item.id);
+                  setTitle(item.title);
+                  setBody(item.body);
+                  setLanguage(item.language);
+                  setPublished(item.published);
+                }}
+              >
+                {dictionary.admin.edit}
+              </button>
+              <button
+                type="button"
+                className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
+                onClick={() => void remove(item.id)}
+              >
+                {dictionary.admin.delete}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

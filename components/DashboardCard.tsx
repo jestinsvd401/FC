@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 
-type DashboardCardProps = {
+export type DashboardCardProps = {
   href: string;
   title: string;
   hint: string;

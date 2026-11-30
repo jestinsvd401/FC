@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { mapDeskKind } from "@/lib/desk";
 import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
@@ -36,6 +37,7 @@ export default function SuperChatTracesPage() {
 
   return (
     <div className="space-y-4">
+      <SuperHubNav />
       <h1 className="text-3xl font-black">{dictionary.staff.traces}</h1>
       <p className="font-semibold">{dictionary.staff.tracesHint}</p>
       {loading ? <CardSkeleton /> : null}

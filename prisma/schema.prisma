@@ -121,6 +121,52 @@ model ChatMessage {
   @@map("chat_messages")
 }
 
+model Announcement {
+  id         String   @id @default(cuid())
+  title      String
+  body       String   @db.Text
+  language   String   @default("all")
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("announcements")
+}
+
+model HomeIcon {
+  id            String  @id @default(cuid())
+  iconKey       String  @unique @map("icon_key")
+  enabled       Boolean @default(true)
+  href          String
+  labelOverride String  @default("") @map("label_override")
+  hintOverride  String  @default("") @map("hint_override")
+  sortOrder     Int     @default(0) @map("sort_order")
+
+  @@map("home_icons")
+}
+
+model CommunityGroup {
+  id          String @id @default(cuid())
+  name        String
+  city        String
+  interest    String
+  memberCount Int    @map("member_count")
+  vettedBy    String @map("vetted_by")
+
+  @@map("community_groups")
+}
+
+model CommunityEvent {
+  id    String @id @default(cuid())
+  title String
+  when  String
+  city  String
+  host  String
+  spots Int
+
+  @@map("community_events")
+}
+
 model CheckIn {
   id          String   @id @default(cuid())
   workerId    String

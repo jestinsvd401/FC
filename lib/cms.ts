@@ -1,0 +1,391 @@
+import { isMissingDatabase } from "@/lib/db-errors";
+import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "@/lib/community-catalog";
+import {
+  DEFAULT_HOME_ICONS,
+  isHomeIconKey,
+  type HomeIconKey,
+  type HomeIconRecord,
+} from "@/lib/home-icons";
+import { memoryStore, newId } from "@/lib/memory-store";
+import { prisma } from "@/lib/prisma";
+import type { AnnouncementRecord, CommunityEvent, CommunityGroup } from "@/types/support";
+
+export type { AnnouncementRecord };
+
+const DEFAULT_ANNOUNCEMENTS: AnnouncementRecord[] = [
+  {
+    id: "ann-welcome",
+    title: "Welcome to Migrant Helpdesk",
+    body: "Use the Home icons for emergency numbers, anonymous chat (Medical, Legal, Counselor), health, safety, community groups, and home-country support.",
+    language: "all",
+    published: true,
+    createdAt: "2026-11-30T00:00:00.000Z",
+    updatedAt: "2026-11-30T00:00:00.000Z",
+  },
+];
+
+function stamp() {
+  return new Date().toISOString();
+}
+
+function mapAnnouncement(row: {
+  id: string;
+  title: string;
+  body: string;
+  language: string;
+  published: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}): AnnouncementRecord {
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    language: row.language,
+    published: row.published,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function mapIcon(row: {
+  id: string;
+  iconKey: string;
+  enabled: boolean;
+  href: string;
+  labelOverride: string;
+  hintOverride: string;
+  sortOrder: number;
+}): HomeIconRecord | null {
+  if (!isHomeIconKey(row.iconKey)) return null;
+  return {
+    id: row.id,
+    iconKey: row.iconKey,
+    enabled: row.enabled,
+    href: row.href,
+    labelOverride: row.labelOverride,
+    hintOverride: row.hintOverride,
+    sortOrder: row.sortOrder,
+  };
+}
+
+function defaultIcons(): HomeIconRecord[] {
+  return DEFAULT_HOME_ICONS.map((item) => ({ ...item, id: `icon-${item.iconKey}` }));
+}
+
+export async function listAnnouncements(opts?: { publishedOnly?: boolean; language?: string }) {
+  try {
+    const rows = await prisma.announcement.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    if (rows.length === 0) {
+      await prisma.announcement.createMany({
+        data: DEFAULT_ANNOUNCEMENTS.map(({ id, createdAt, updatedAt, ...rest }) => ({
+          id,
+          ...rest,
+        })),
+      });
+      const seeded = await prisma.announcement.findMany({ orderBy: { createdAt: "desc" } });
+      return filterAnnouncements(seeded.map(mapAnnouncement), opts);
+    }
+    return filterAnnouncements(rows.map(mapAnnouncement), opts);
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listAnnouncements", error);
+    const store = memoryStore();
+    if (store.announcements.length === 0) {
+      store.announcements = structuredClone(DEFAULT_ANNOUNCEMENTS);
+    }
+    return filterAnnouncements(store.announcements, opts);
+  }
+}
+
+function filterAnnouncements(
+  items: AnnouncementRecord[],
+  opts?: { publishedOnly?: boolean; language?: string },
+) {
+  return items.filter((item) => {
+    if (opts?.publishedOnly && !item.published) return false;
+    if (opts?.language && item.language !== "all" && item.language !== opts.language) return false;
+    return true;
+  });
+}
+
+export async function saveAnnouncement(
+  input: {
+    id?: string;
+    title: string;
+    body: string;
+    language: string;
+    published: boolean;
+  },
+) {
+  const now = stamp();
+  try {
+    if (input.id) {
+      const row = await prisma.announcement.update({
+        where: { id: input.id },
+        data: {
+          title: input.title,
+          body: input.body,
+          language: input.language,
+          published: input.published,
+        },
+      });
+      return { item: mapAnnouncement(row), source: "postgres" as const };
+    }
+    const row = await prisma.announcement.create({
+      data: {
+        title: input.title,
+        body: input.body,
+        language: input.language,
+        published: input.published,
+      },
+    });
+    return { item: mapAnnouncement(row), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("saveAnnouncement", error);
+    const store = memoryStore();
+    if (store.announcements.length === 0) {
+      store.announcements = structuredClone(DEFAULT_ANNOUNCEMENTS);
+    }
+    if (input.id) {
+      const existing = store.announcements.find((item) => item.id === input.id);
+      if (!existing) return { item: null, source: "catalog" as const };
+      existing.title = input.title;
+      existing.body = input.body;
+      existing.language = input.language;
+      existing.published = input.published;
+      existing.updatedAt = now;
+      return { item: existing, source: "catalog" as const };
+    }
+    const item: AnnouncementRecord = {
+      id: newId(),
+      title: input.title,
+      body: input.body,
+      language: input.language,
+      published: input.published,
+      createdAt: now,
+      updatedAt: now,
+    };
+    store.announcements.unshift(item);
+    return { item, source: "catalog" as const };
+  }
+}
+
+export async function deleteAnnouncement(id: string) {
+  try {
+    await prisma.announcement.delete({ where: { id } });
+    return { ok: true, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("deleteAnnouncement", error);
+    const store = memoryStore();
+    const before = store.announcements.length;
+    store.announcements = store.announcements.filter((item) => item.id !== id);
+    return { ok: store.announcements.length < before, source: "catalog" as const };
+  }
+}
+
+export async function listHomeIcons() {
+  try {
+    let rows = await prisma.homeIcon.findMany({ orderBy: { sortOrder: "asc" } });
+    if (rows.length === 0) {
+      await prisma.homeIcon.createMany({
+        data: DEFAULT_HOME_ICONS.map((item) => ({
+          id: `icon-${item.iconKey}`,
+          ...item,
+        })),
+      });
+      rows = await prisma.homeIcon.findMany({ orderBy: { sortOrder: "asc" } });
+    }
+    return rows.map(mapIcon).filter((item): item is HomeIconRecord => item !== null);
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listHomeIcons", error);
+    const store = memoryStore();
+    if (store.homeIcons.length === 0) {
+      store.homeIcons = defaultIcons();
+    }
+    return [...store.homeIcons].sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+}
+
+export async function saveHomeIcon(input: Omit<HomeIconRecord, "id"> & { id?: string }) {
+  if (!isHomeIconKey(input.iconKey)) return { item: null, source: "catalog" as const };
+  try {
+    const data = {
+      iconKey: input.iconKey,
+      enabled: input.enabled,
+      href: input.href,
+      labelOverride: input.labelOverride,
+      hintOverride: input.hintOverride,
+      sortOrder: input.sortOrder,
+    };
+    const row = input.id
+      ? await prisma.homeIcon.update({ where: { id: input.id }, data })
+      : await prisma.homeIcon.upsert({
+          where: { iconKey: input.iconKey },
+          create: { id: `icon-${input.iconKey}`, ...data },
+          update: data,
+        });
+    return { item: mapIcon(row), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("saveHomeIcon", error);
+    const store = memoryStore();
+    if (store.homeIcons.length === 0) store.homeIcons = defaultIcons();
+    const existing =
+      store.homeIcons.find((item) => item.id === input.id) ??
+      store.homeIcons.find((item) => item.iconKey === input.iconKey);
+    if (!existing) {
+      const item: HomeIconRecord = { ...input, iconKey: input.iconKey as HomeIconKey, id: newId() };
+      store.homeIcons.push(item);
+      return { item, source: "catalog" as const };
+    }
+    existing.enabled = input.enabled;
+    existing.href = input.href;
+    existing.labelOverride = input.labelOverride;
+    existing.hintOverride = input.hintOverride;
+    existing.sortOrder = input.sortOrder;
+    return { item: existing, source: "catalog" as const };
+  }
+}
+
+export async function listCommunity() {
+  try {
+    let groups = await prisma.communityGroup.findMany({ orderBy: { name: "asc" } });
+    let events = await prisma.communityEvent.findMany({ orderBy: { title: "asc" } });
+    if (groups.length === 0) {
+      await prisma.communityGroup.createMany({ data: COMMUNITY_GROUPS });
+      groups = await prisma.communityGroup.findMany({ orderBy: { name: "asc" } });
+    }
+    if (events.length === 0) {
+      await prisma.communityEvent.createMany({ data: COMMUNITY_EVENTS });
+      events = await prisma.communityEvent.findMany({ orderBy: { title: "asc" } });
+    }
+    return { groups, events, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listCommunity", error);
+    const store = memoryStore();
+    if (store.communityGroups.length === 0) store.communityGroups = structuredClone(COMMUNITY_GROUPS);
+    if (store.communityEvents.length === 0) store.communityEvents = structuredClone(COMMUNITY_EVENTS);
+    return {
+      groups: store.communityGroups,
+      events: store.communityEvents,
+      source: "catalog" as const,
+    };
+  }
+}
+
+export async function saveCommunityGroup(input: Omit<CommunityGroup, "id"> & { id?: string }) {
+  try {
+    const row = input.id
+      ? await prisma.communityGroup.update({
+          where: { id: input.id },
+          data: {
+            name: input.name,
+            city: input.city,
+            interest: input.interest,
+            memberCount: input.memberCount,
+            vettedBy: input.vettedBy,
+          },
+        })
+      : await prisma.communityGroup.create({
+          data: {
+            name: input.name,
+            city: input.city,
+            interest: input.interest,
+            memberCount: input.memberCount,
+            vettedBy: input.vettedBy,
+          },
+        });
+    return { item: row, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("saveCommunityGroup", error);
+    const store = memoryStore();
+    if (store.communityGroups.length === 0) store.communityGroups = structuredClone(COMMUNITY_GROUPS);
+    if (input.id) {
+      const existing = store.communityGroups.find((item) => item.id === input.id);
+      if (!existing) return { item: null, source: "catalog" as const };
+      Object.assign(existing, {
+        name: input.name,
+        city: input.city,
+        interest: input.interest,
+        memberCount: input.memberCount,
+        vettedBy: input.vettedBy,
+      });
+      return { item: existing, source: "catalog" as const };
+    }
+    const item: CommunityGroup = { ...input, id: newId() };
+    store.communityGroups.unshift(item);
+    return { item, source: "catalog" as const };
+  }
+}
+
+export async function deleteCommunityGroup(id: string) {
+  try {
+    await prisma.communityGroup.delete({ where: { id } });
+    return { ok: true, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("deleteCommunityGroup", error);
+    const store = memoryStore();
+    const before = store.communityGroups.length;
+    store.communityGroups = store.communityGroups.filter((item) => item.id !== id);
+    return { ok: store.communityGroups.length < before, source: "catalog" as const };
+  }
+}
+
+export async function saveCommunityEvent(input: Omit<CommunityEvent, "id"> & { id?: string }) {
+  try {
+    const row = input.id
+      ? await prisma.communityEvent.update({
+          where: { id: input.id },
+          data: {
+            title: input.title,
+            when: input.when,
+            city: input.city,
+            host: input.host,
+            spots: input.spots,
+          },
+        })
+      : await prisma.communityEvent.create({
+          data: {
+            title: input.title,
+            when: input.when,
+            city: input.city,
+            host: input.host,
+            spots: input.spots,
+          },
+        });
+    return { item: row, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("saveCommunityEvent", error);
+    const store = memoryStore();
+    if (store.communityEvents.length === 0) store.communityEvents = structuredClone(COMMUNITY_EVENTS);
+    if (input.id) {
+      const existing = store.communityEvents.find((item) => item.id === input.id);
+      if (!existing) return { item: null, source: "catalog" as const };
+      Object.assign(existing, {
+        title: input.title,
+        when: input.when,
+        city: input.city,
+        host: input.host,
+        spots: input.spots,
+      });
+      return { item: existing, source: "catalog" as const };
+    }
+    const item: CommunityEvent = { ...input, id: newId() };
+    store.communityEvents.unshift(item);
+    return { item, source: "catalog" as const };
+  }
+}
+
+export async function deleteCommunityEvent(id: string) {
+  try {
+    await prisma.communityEvent.delete({ where: { id } });
+    return { ok: true, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("deleteCommunityEvent", error);
+    const store = memoryStore();
+    const before = store.communityEvents.length;
+    store.communityEvents = store.communityEvents.filter((item) => item.id !== id);
+    return { ok: store.communityEvents.length < before, source: "catalog" as const };
+  }
+}

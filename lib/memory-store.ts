@@ -1,12 +1,17 @@
 import { CLINICS, GUIDES } from "@/lib/catalog";
+import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "@/lib/community-catalog";
+import { DEFAULT_HOME_ICONS, type HomeIconRecord } from "@/lib/home-icons";
 import type { DeskKindName } from "@/lib/desk";
 import { hashPassword } from "@/lib/password";
 import { LOCALES } from "@/types/i18n";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
 import type {
+  AnnouncementRecord,
   ChatMessageRecord,
   ChatSessionRecord,
   CheckInRecord,
+  CommunityEvent,
+  CommunityGroup,
 } from "@/types/support";
 
 export type StaffRoleName =
@@ -41,6 +46,10 @@ type Memory = {
   clinics: ClinicRecord[];
   guides: GuideRecord[];
   users: StaffUser[];
+  announcements: AnnouncementRecord[];
+  homeIcons: HomeIconRecord[];
+  communityGroups: CommunityGroup[];
+  communityEvents: CommunityEvent[];
 };
 
 const globalForMemory = globalThis as unknown as { __mhStore?: Memory };
@@ -166,6 +175,20 @@ export function memoryStore(): Memory {
           organization: "",
         }),
       ],
+      announcements: [
+        {
+          id: "ann-welcome",
+          title: "Welcome to Migrant Helpdesk",
+          body: "Use the Home icons for emergency numbers, anonymous chat (Medical, Legal, Counselor), health, safety, community groups, and home-country support.",
+          language: "all",
+          published: true,
+          createdAt: "2026-11-30T00:00:00.000Z",
+          updatedAt: "2026-11-30T00:00:00.000Z",
+        },
+      ],
+      homeIcons: DEFAULT_HOME_ICONS.map((item) => ({ ...item, id: `icon-${item.iconKey}` })),
+      communityGroups: structuredClone(COMMUNITY_GROUPS),
+      communityEvents: structuredClone(COMMUNITY_EVENTS),
     };
   }
   return globalForMemory.__mhStore;

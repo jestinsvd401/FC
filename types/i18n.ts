@@ -225,6 +225,44 @@ export type Dictionary = {
     inboxEmpty: string;
     deskKind: string;
   };
+  super: {
+    hubTitle: string;
+    hubIntro: string;
+    announcements: string;
+    announcementsHint: string;
+    content: string;
+    contentHint: string;
+    homeIcons: string;
+    homeIconsHint: string;
+    people: string;
+    peopleHint: string;
+    published: string;
+    unpublished: string;
+    body: string;
+    languageAll: string;
+    addPerson: string;
+    removePerson: string;
+    confirmRemove: string;
+    cannotRemoveSelf: string;
+    cannotRemoveLastSuper: string;
+    enabled: string;
+    disabled: string;
+    destination: string;
+    labelOverride: string;
+    hintOverride: string;
+    clinics: string;
+    guides: string;
+    community: string;
+    groups: string;
+    events: string;
+    city: string;
+    interest: string;
+    memberCount: string;
+    vettedBy: string;
+    when: string;
+    host: string;
+    spots: string;
+  };
 };
 
 export const LOCALE_LABELS: Record<Locale, string> = {

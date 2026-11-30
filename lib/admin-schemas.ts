@@ -80,6 +80,64 @@ export const chatMessageSchema = z.object({
   body: z.string().min(1).max(2000),
 });
 
+export const announcementSchema = z.object({
+  title: z.string().min(2).max(160),
+  body: z.string().min(2).max(8000),
+  language: z.string().min(2).max(12).default("all"),
+  published: z.boolean().default(true),
+});
+
+export const announcementPatchSchema = announcementSchema.partial().extend({
+  id: z.string().min(1),
+});
+
+export const homeIconPatchSchema = z.object({
+  id: z.string().min(1).optional(),
+  iconKey: z.enum([
+    "emergency",
+    "chat",
+    "check-in",
+    "health",
+    "safety",
+    "community",
+    "home-support",
+    "staff",
+  ]),
+  enabled: z.boolean(),
+  href: z.string().min(1).max(240),
+  labelOverride: z.string().max(80).default(""),
+  hintOverride: z.string().max(160).default(""),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+export const communityGroupSchema = z.object({
+  name: z.string().min(2).max(160),
+  city: z.string().min(2).max(80),
+  interest: z.string().min(2).max(120),
+  memberCount: z.coerce.number().int().min(0).max(9999),
+  vettedBy: z.string().min(2).max(120),
+});
+
+export const communityEventSchema = z.object({
+  title: z.string().min(2).max(160),
+  when: z.string().min(2).max(80),
+  city: z.string().min(2).max(120),
+  host: z.string().min(2).max(120),
+  spots: z.coerce.number().int().min(0).max(999),
+});
+
+export const personCreateSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(4).max(72),
+  displayName: z.string().min(2).max(80),
+  phone: z.string().max(40).optional().default(""),
+  organization: z.string().max(120).optional().default(""),
+  role: z.enum(["WORKER", "VOLUNTEER", "ADMIN", "SUPER_ADMIN", "LANGUAGE_STAFF"]),
+  languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
+  deskKind: z.enum(["COUNSELOR", "MEDICAL", "LEGAL"]).optional().default("COUNSELOR"),
+  staffStatus: z.enum(["PENDING", "ADMITTED", "REJECTED"]).optional().default("ADMITTED"),
+});
+
 export const listQuerySchema = z.object({
   q: z.string().max(80).optional(),
   page: z.coerce.number().int().min(1).default(1),

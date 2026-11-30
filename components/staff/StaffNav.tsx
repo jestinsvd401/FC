@@ -25,7 +25,6 @@ export function StaffNav({ role }: { role?: string | null }) {
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
     { href: "/staff/desk", label: dictionary.staff.deskTitle, show: role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN", icon: ClipboardCheck },
     { href: "/staff/super", label: dictionary.staff.superAdmin, show: role === "SUPER_ADMIN", icon: Shield },
-    { href: "/staff/super/chats", label: dictionary.staff.traces, show: role === "SUPER_ADMIN", icon: Shield },
     { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: role === "ADMIN" || role === "SUPER_ADMIN", icon: LayoutDashboard },
   ];
 
@@ -34,7 +33,10 @@ export function StaffNav({ role }: { role?: string | null }) {
       {links
         .filter((link) => link.show)
         .map((link) => {
-          const active = pathname === link.href;
+          const active =
+            link.href === "/staff/super"
+              ? pathname.startsWith("/staff/super")
+              : pathname === link.href;
           return (
             <Link
               key={link.href}
