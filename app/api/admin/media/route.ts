@@ -1,7 +1,23 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { jsonError } from "@/lib/http";
-import { ingestUploadedFile } from "@/lib/media";
+import { deleteMediaAsset, ingestUploadedFile, listMediaAssets } from "@/lib/media";
+
+export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  return NextResponse.json(await listMediaAssets());
+}
+
+export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return jsonError("id required", 400);
+  const result = await deleteMediaAsset(id);
+  if (!result.ok) return jsonError("Not found", 404);
+  return NextResponse.json(result);
+}
 
 export async function POST(request: Request) {
   const denied = await requireAdmin();

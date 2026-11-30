@@ -1,5 +1,5 @@
 import { isMissingDatabase } from "@/lib/db-errors";
-import { newId } from "@/lib/memory-store";
+import { memoryStore, newId } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
 
 export const MEDIA_MAX_BYTES = 10 * 1024 * 1024;
@@ -109,6 +109,75 @@ export async function ingestUploadedFile(file: File) {
   if (!mediaKindFor(mime)) return { error: "type" as const };
   const bytes = Buffer.from(await file.arrayBuffer());
   return saveMediaAsset({ mime, filename: file.name, bytes });
+}
+
+export type MediaListItem = {
+  id: string;
+  kind: "image" | "video" | "doc";
+  mime: string;
+  filename: string;
+  url: string;
+  createdAt: string;
+};
+
+function publicItem(row: { id: string; kind: string; mime: string; filename: string; createdAt: Date | string }): MediaListItem {
+  const createdAt = typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString();
+  return {
+    id: row.id,
+    kind: row.kind as "image" | "video" | "doc",
+    mime: row.mime,
+    filename: row.filename,
+    url: `/api/media/${row.id}`,
+    createdAt,
+  };
+}
+
+export async function listMediaAssets(): Promise<{ items: MediaListItem[]; source: "postgres" | "catalog" }> {
+  try {
+    const rows = await prisma.mediaAsset.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, kind: true, mime: true, filename: true, createdAt: true },
+    });
+    return { items: rows.map(publicItem), source: "postgres" };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listMediaAssets");
+    return {
+      items: [...mediaMap().values()]
+        .map((item) =>
+          publicItem({
+            id: item.id,
+            kind: item.kind,
+            mime: item.mime,
+            filename: item.filename,
+            createdAt: new Date(),
+          }),
+        )
+        .reverse(),
+      source: "catalog",
+    };
+  }
+}
+
+export async function deleteMediaAsset(id: string) {
+  const url = `/api/media/${id}`;
+  const memExisted = mediaMap().delete(id);
+  for (const item of memoryStore().announcements) {
+    if (item.mediaUrl === url) {
+      item.mediaUrl = null;
+      item.mediaKind = null;
+    }
+  }
+  try {
+    await prisma.announcement.updateMany({
+      where: { mediaUrl: url },
+      data: { mediaUrl: null, mediaKind: null },
+    });
+    const removed = await prisma.mediaAsset.deleteMany({ where: { id } });
+    return { ok: removed.count > 0 || memExisted, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("deleteMediaAsset");
+    return { ok: memExisted, source: "catalog" as const };
+  }
 }
 
 export async function readMediaAsset(id: string) {

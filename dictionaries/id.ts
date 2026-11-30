@@ -212,6 +212,11 @@ const id: Dictionary = {
     phone: "Telepon",
     title: "Judul",
     staff: "Staf",
+    media: "Media",
+    mediaHint: "Lihat, tambah, atau hapus video, gambar, dan file. Publikasikan video atau foto sebagai latar hero Beranda.",
+    mediaEmpty: "Belum ada file unggahan.",
+    postHome: "Pasang di hero Beranda",
+    postedHome: "Dipasang. Video atau foto ini diputar di Beranda.",
   },
   staff: {
     entryTitle: "Staf",

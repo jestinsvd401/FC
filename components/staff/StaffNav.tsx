@@ -33,6 +33,7 @@ export function StaffNav({ role }: { role?: string | null }) {
     { href: "/staff/desk", label: dictionary.staff.deskTitle, show: role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN", icon: ClipboardCheck },
     { href: "/staff/super", label: dictionary.staff.superAdmin, show: role === "SUPER_ADMIN", icon: Shield },
     { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: role === "ADMIN" || role === "SUPER_ADMIN", icon: LayoutDashboard },
+    { href: "/admin/media", label: dictionary.admin.media, show: role === "ADMIN" || role === "SUPER_ADMIN" },
   ];
 
   return (

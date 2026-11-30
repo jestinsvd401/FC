@@ -210,6 +210,11 @@ const zhTW: Dictionary = {
     phone: "電話",
     title: "標題",
     staff: "後台",
+    media: "媒體",
+    mediaHint: "查看、新增或刪除影片、圖片與檔案。將影片或照片發布為首頁主視覺背景。",
+    mediaEmpty: "尚未上傳檔案。",
+    postHome: "發布到首頁主視覺",
+    postedHome: "已發布。此影片或照片現在會在首頁播放。",
   },
   staff: {
     entryTitle: "工作人員",

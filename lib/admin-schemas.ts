@@ -102,6 +102,11 @@ export const announcementPatchSchema = announcementSchema.partial().extend({
   id: z.string().min(1),
 });
 
+export const heroMediaSchema = z.object({
+  mediaUrl: z.string().min(4).max(240),
+  mediaKind: z.enum(["image", "video"]),
+});
+
 export const homeIconPatchSchema = z.object({
   id: z.string().min(1).optional(),
   iconKey: z.enum([

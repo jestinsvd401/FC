@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
   Globe,
@@ -13,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   DEFAULT_HOME_ICONS,
@@ -102,35 +102,18 @@ export default function HomePage() {
     .filter((item) => item.enabled && HOME_ICON_KEYS.includes(item.iconKey))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
-  const hero = announcements.find((item) => item.mediaUrl && item.published) ?? null;
+  const withMedia = announcements.filter((item) => item.published && item.mediaUrl);
+  const videos = withMedia.filter((item) => item.mediaKind === "video");
+  const pool = videos.length > 0 ? videos : withMedia;
+  const hero =
+    [...pool].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))[0] ?? null;
   const cards = announcements.filter((item) => !hero || item.id !== hero.id);
 
   return (
     <div className="space-y-6">
-      <section className="relative min-h-[14rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[16rem]">
-        {hero?.mediaKind === "video" && hero.mediaUrl ? (
-          <video
-            className="absolute inset-0 h-full w-full object-cover"
-            src={hero.mediaUrl}
-            autoPlay
-            muted
-            loop
-            playsInline
-          />
-        ) : hero?.mediaUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={hero.mediaUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <Image
-            src="/hero-helpdesk.jpg"
-            alt=""
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-zinc-950/75" />
+      <section className="relative min-h-[16rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[22rem]">
+        <HeroBackdrop src={hero?.mediaUrl ?? null} kind={hero?.mediaKind ?? null} />
+        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-zinc-950/35 to-zinc-950/20" />
         <div className="relative p-5 text-center">
           <h1 className="text-3xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_0_#09090b] sm:text-4xl">
             {hero?.title || "At Your Service 24/7"}
