@@ -293,7 +293,7 @@ const en: Dictionary = {
     mediaHint: "Use the computer file picker (Downloads, Desktop, or any folder). Photos, videos, or PDF up to 10 MB. Camera and photo library are optional, not required.",
     uploadMedia: "Upload media",
     removeMedia: "Remove media",
-    content: "App content",
+    content: "Service Providers",
     contentHint: "Add, edit, or remove clinics, guides, home-country pages, and community listings.",
     homeIcons: "Home icons",
     homeIconsHint: "Enable or disable each Home icon, and set its label and destination.",

@@ -290,7 +290,7 @@ const zhTW: Dictionary = {
     mediaHint: "用電腦檔案選擇器（下載、桌面或任何資料夾）。照片、影片或 PDF，最大 10 MB。相機與相簿可選，不是唯一來源。",
     uploadMedia: "上傳媒體",
     removeMedia: "移除媒體",
-    content: "應用內容",
+    content: "服務提供者",
     contentHint: "管理診所、指南、母國資源與社群資料。",
     homeIcons: "首頁圖示",
     homeIconsHint: "開關每個首頁圖示，並設定標籤與連結。",
