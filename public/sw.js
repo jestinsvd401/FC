@@ -1,9 +1,10 @@
-const CACHE = "mh-pwa-v1";
+const CACHE = "mh-pwa-v2";
 const PRECACHE = [
   "/",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
+  "/logo-mark.png",
 ];
 
 self.addEventListener("install", (event) => {

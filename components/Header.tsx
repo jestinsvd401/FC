@@ -1,10 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archivo_Black } from "next/font/google";
-import { ChevronDown, ExternalLink, HeartHandshake, Menu, PanelTopClose } from "lucide-react";
+import { ChevronDown, ExternalLink, Menu, PanelTopClose } from "lucide-react";
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -65,8 +66,15 @@ export function Header() {
 
       <div className="mx-auto flex max-w-5xl min-w-0 items-center justify-between gap-3 px-3 py-3 sm:px-4">
         <Link href="/" className="group flex min-h-12 min-w-0 items-center gap-3 rounded-xl text-zinc-950">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border-4 border-zinc-950 bg-zinc-950 text-amber-300 shadow-[3px_3px_0_#09090b] group-hover:bg-white group-hover:text-zinc-950">
-            <HeartHandshake className="size-7" strokeWidth={2.4} aria-hidden />
+          <span className="relative size-14 shrink-0 overflow-hidden rounded-full border-4 border-zinc-950 bg-white shadow-[3px_3px_0_#09090b] sm:size-16">
+            <Image
+              src="/logo-mark.png"
+              alt="Migrant Help Desk"
+              fill
+              sizes="64px"
+              className="object-cover"
+              priority
+            />
           </span>
           <span className="min-w-0">
             <span
