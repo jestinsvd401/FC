@@ -292,7 +292,7 @@ const id: Dictionary = {
     mediaHint: "Pakai pemilih file komputer (Downloads, Desktop, atau folder lain). Foto, video, atau PDF hingga 10 MB. Kamera dan galeri opsional.",
     uploadMedia: "Unggah media",
     removeMedia: "Hapus media",
-    content: "Konten aplikasi",
+    content: "Penyedia layanan",
     contentHint: "Kelola klinik, panduan, negara asal, dan komunitas.",
     homeIcons: "Ikon Beranda",
     homeIconsHint: "Aktifkan atau nonaktifkan setiap ikon, plus label dan tujuan.",

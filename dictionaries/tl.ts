@@ -293,7 +293,7 @@ const tl: Dictionary = {
     mediaHint: "Gamitin ang file picker ng computer (Downloads, Desktop, o anumang folder). Larawan, video, o PDF hanggang 10 MB. Optional lang ang camera at photo library.",
     uploadMedia: "Mag-upload ng media",
     removeMedia: "Alisin ang media",
-    content: "App content",
+    content: "Service Providers",
     contentHint: "I-manage ang clinics, guides, home-country, at community.",
     homeIcons: "Home icons",
     homeIconsHint: "I-enable o i-disable ang bawat icon, label, at destination.",

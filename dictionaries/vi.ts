@@ -292,7 +292,7 @@ const vi: Dictionary = {
     mediaHint: "Dùng hộp thoại tệp trên máy (Downloads, Desktop hoặc thư mục khác). Ảnh, video hoặc PDF tối đa 10 MB. Camera và thư viện ảnh là tùy chọn.",
     uploadMedia: "Tải media",
     removeMedia: "Gỡ media",
-    content: "Nội dung ứng dụng",
+    content: "Nhà cung cấp dịch vụ",
     contentHint: "Quản lý phòng khám, hướng dẫn, quê hương và cộng đồng.",
     homeIcons: "Biểu tượng Trang chủ",
     homeIconsHint: "Bật/tắt từng biểu tượng, nhãn và đích đến.",
