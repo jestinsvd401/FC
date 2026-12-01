@@ -210,8 +210,11 @@ export function ScrollExpandMedia({
               className="h-full w-full object-cover object-center"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-300/40 via-orange-400/15 to-rose-400/20" />
           </motion.div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[max(0px,calc(50%-min(18rem,45vw)))] bg-gradient-to-r from-amber-300 via-orange-400/85 to-transparent"
+          />
 
           <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-start">
             <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center py-6 sm:min-h-[32rem]">
@@ -222,7 +225,7 @@ export function ScrollExpandMedia({
                   height: `${mediaHeight}px`,
                   maxWidth: "min(36rem, 90vw)",
                   maxHeight: "52vh",
-                  boxShadow: "0px 0px 28px rgba(251, 191, 36, 0.35)",
+                  boxShadow: "0px 0px 32px rgba(0, 0, 0, 0.28)",
                 }}
               >
                 {mediaType === "video" ? (
@@ -237,7 +240,6 @@ export function ScrollExpandMedia({
                         allowFullScreen
                         title={title || "Hero video"}
                       />
-                      <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-amber-200/75 via-orange-400/30 to-rose-300/15" />
                     </div>
                   ) : (
                     <div className="pointer-events-none relative h-full w-full">
@@ -249,12 +251,11 @@ export function ScrollExpandMedia({
                         loop
                         playsInline
                         preload="auto"
-                        className="h-full w-full rounded-xl object-cover brightness-125 saturate-150"
+                        className="h-full w-full rounded-xl object-cover"
                         controls={false}
                         disablePictureInPicture
                         disableRemotePlayback
                       />
-                      <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-amber-200/75 via-orange-400/30 to-rose-300/15" />
                     </div>
                   )
                 ) : (
@@ -264,9 +265,8 @@ export function ScrollExpandMedia({
                       alt={title || ""}
                       width={1280}
                       height={720}
-                      className="h-full w-full rounded-xl object-cover brightness-125 saturate-150"
+                      className="h-full w-full rounded-xl object-cover"
                     />
-                    <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-amber-200/75 via-orange-400/30 to-rose-300/15" />
                   </div>
                 )}
 
@@ -288,13 +288,13 @@ export function ScrollExpandMedia({
                 }`}
               >
                 <motion.p
-                  className="text-lg font-black text-amber-300 drop-shadow-[0_1px_2px_rgba(9,9,11,0.85)] sm:text-xl"
+                  className="text-lg font-black text-amber-300 sm:text-xl"
                   style={{ transform: `translateX(-${textTranslateX}vw)` }}
                 >
                   {firstWord}
                 </motion.p>
                 <motion.p
-                  className="text-lg font-black text-amber-300 drop-shadow-[0_1px_2px_rgba(9,9,11,0.85)] sm:text-xl"
+                  className="text-lg font-black text-amber-300 sm:text-xl"
                   style={{ transform: `translateX(${textTranslateX}vw)` }}
                 >
                   {restOfTitle}
