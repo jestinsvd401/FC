@@ -23,6 +23,11 @@ const en: Dictionary = {
     registerUser: "Register",
     back: "Back",
     close: "Close",
+    signedInAs: "Signed in as",
+    interfaceUser: "User dashboard",
+    interfaceStaff: "Staff desk",
+    interfaceAdmin: "Admin",
+    interfaceSuper: "Super Admin",
   },
   org: {
     about: "About",

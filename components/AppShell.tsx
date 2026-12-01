@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Header />
         <FlowChrome />
       </div>
-      <main className="mx-auto w-full min-w-0 max-w-3xl flex-1 overflow-x-hidden px-3 pb-4 pt-4 sm:px-4 sm:pt-6">
+      <main className="mx-auto w-full min-w-0 max-w-3xl flex-1 overflow-x-clip px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4">
         {children}
       </main>
       {isAdmin ? null : (

@@ -6,10 +6,12 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Helpdesk",
     description:
       "Safety, health, and support for migrant workers in Taiwan. Call 1955 in an emergency.",
+    id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
+    display_override: ["standalone", "minimal-ui"],
+    orientation: "portrait-primary",
     background_color: "#facc15",
     theme_color: "#09090b",
     lang: "en",

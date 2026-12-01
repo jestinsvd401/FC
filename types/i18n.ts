@@ -25,6 +25,11 @@ export type Dictionary = {
     registerUser: string;
     back: string;
     close: string;
+    signedInAs: string;
+    interfaceUser: string;
+    interfaceStaff: string;
+    interfaceAdmin: string;
+    interfaceSuper: string;
   };
   org: {
     about: string;

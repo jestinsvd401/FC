@@ -23,6 +23,11 @@ const id: Dictionary = {
     registerUser: "Daftar",
     back: "Kembali",
     close: "Tutup",
+    signedInAs: "Masuk sebagai",
+    interfaceUser: "Dasbor pengguna",
+    interfaceStaff: "Meja staf",
+    interfaceAdmin: "Admin",
+    interfaceSuper: "Super Admin",
   },
   org: {
     about: "Tentang",
