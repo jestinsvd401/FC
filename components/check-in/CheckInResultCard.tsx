@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { CheckInPointsTable } from "@/components/check-in/CheckInPointsTable";
 import { CHECK_IN_MAX_SCORE, levelTone } from "@/lib/check-in-score";
 import { iconHoverClass } from "@/lib/icon-hover";
 import type { CheckInLevel, CheckInRecord } from "@/types/support";
@@ -37,21 +38,7 @@ export function CheckInResultCard({
         {item.totalScore}/{CHECK_IN_MAX_SCORE} · {levelLabel(level, dictionary)}
       </p>
       <p className="text-base font-bold leading-snug">{levelHint(level, dictionary)}</p>
-      <p className="text-sm font-bold">{dictionary.checkIn.howScoreShort}</p>
-      <ul className="space-y-1 text-lg font-black">
-        <li>
-          {dictionary.checkIn.moodLabel}: {item.moodScore}/5
-        </li>
-        <li>
-          {dictionary.checkIn.stressLabel}: {item.stressLevel}/5
-        </li>
-        <li>
-          {dictionary.checkIn.energyLabel}: {item.energyScore}/5
-        </li>
-        <li>
-          {dictionary.checkIn.sleepLabel}: {item.sleepScore}/5
-        </li>
-      </ul>
+      <CheckInPointsTable item={item} />
       {item.notes ? <p className="text-base font-semibold leading-snug">{item.notes}</p> : null}
       <p className="text-sm font-bold">{new Date(item.createdAt).toLocaleString(locale)}</p>
       {level === "support" ? (
