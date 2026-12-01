@@ -160,7 +160,7 @@ function poseAt(q0: number): Pose {
     const xl = -half + (G.XLA + half) * Math.pow(t, G.a1);
     const zl = G.zA * t ** 4;
     const psi = G.psiA * Math.pow(t, G.a2);
-    return [s * (xl + half * Math.cos(psi)), zl + half * Math.sin(psi), s * psi];
+    return [s * (xl + half * Math.cos(psi)), (zl + half * Math.sin(psi)) * 0.72, s * psi];
   }
   const dXL = ((G.XLA + half) * G.a1) / G.qA;
   const dZL = (G.zA * 4) / G.qA;
@@ -192,7 +192,7 @@ function poseAt(q0: number): Pose {
   const LP = qP - G.qA;
   const tp = Math.min(1, (a - G.qA) / LP);
   const psi = (2 * tp ** 3 - 3 * tp ** 2 + 1) * G.psiA + (tp ** 3 - 2 * tp ** 2 + tp) * LP * dps * bP + (-2 * tp ** 3 + 3 * tp ** 2) * Math.PI;
-  return [s * (Hx - half * Math.cos(psi)), Hz - half * Math.sin(psi), s * psi];
+  return [s * (Hx - half * Math.cos(psi)), (Hz - half * Math.sin(psi)) * 0.72, s * psi];
 }
 
 /* Spin curve: ring progress over one autoplay step, in reference frames (30 fps). */
@@ -236,12 +236,9 @@ function spin(frames: number): number {
   return (h00 * TB[i] + h10 * h * SLOPES[i] + h01 * TB[i + 1] + h11 * h * SLOPES[i + 1]) / 2;
 }
 
-/** The spin curve fitted into `n` frames: the fast part keeps its timing, only the slow tail stretches. */
+/** The spin curve fitted into `n` frames. Longer intervals stretch the whole spin, not only the tail. */
 function spinN(frames: number, n: number): number {
-  if (n <= STEP_FRAMES + 0.5) return spin((frames * STEP_FRAMES) / Math.max(1, n));
-  const knee = 80;
-  if (frames <= knee) return spin(frames);
-  return spin(knee + ((frames - knee) * (STEP_FRAMES - knee)) / (n - knee));
+  return spin((frames * STEP_FRAMES) / Math.max(1, n));
 }
 
 const LEAD = (STEP_FRAMES - REST_PHASE) / 30;
@@ -401,15 +398,18 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
   const accent = parseColor(card.accent || "#ffffff");
 
   // title and footer
-  const small = sizeForCap(ctx, 300, family, 7.9, "H");
-  ctx.font = fontStr(300, small, family);
-  ctx.fillStyle = rgba(white, 0.9);
+  const small = sizeForCap(ctx, 300, family, 11.4, "H");
+  ctx.font = fontStr(700, small, family);
+  ctx.shadowColor = "rgba(0,0,0,0.9)";
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = rgba(white, 1);
   const lines = (card.title || "").split("\n");
-  lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 17, 37 + i * 14));
+  lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 17, 40 + i * 18));
   if (card.footer) {
-    ctx.fillStyle = rgba(white, 0.88);
-    ctx.fillText(card.footer, 17, 295);
+    ctx.fillStyle = rgba(white, 1);
+    ctx.fillText(card.footer, 17, 298);
   }
+  ctx.shadowBlur = 0;
 
   // numeral
   const big = sizeForCap(ctx, 300, family, 50);
@@ -1124,7 +1124,7 @@ export function WarpCarousel({
       if (canvas.width !== W) canvas.width = W;
       if (canvas.height !== H) canvas.height = H;
       // the 720 unit stage fills the width; short, wide boxes shrink it so the cards always fit the height
-      unit = Math.min(W / 720, H / 440);
+      unit = Math.min(W / 560, H / 400);
       const want = Math.min(1024, Math.max(256, Math.round(CW * unit * 1.25)));
       if (want !== texW) paintAll(want);
     };
@@ -1356,7 +1356,7 @@ export function WarpCarousel({
     const L = live.current;
     if (L.mode !== "drag") return;
     const r = wrapRef.current!.getBoundingClientRect();
-    const unitCss = Math.min(r.width / 720, r.height / 440);
+    const unitCss = Math.min(r.width / 560, r.height / 400);
     const now = performance.now() / 1000;
     const P = L.dragP - (e.clientX - L.dragX) / (unitCss * 300);
     const dt = Math.max(1 / 240, now - L.lastT);
