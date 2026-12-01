@@ -112,7 +112,7 @@ export function Header() {
               setOfficeOpen((open) => !open);
               setOpenGroup(null);
             }}
-            className={`relative block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[3px_3px_0_#09090b] sm:size-20 ${iconHoverClass}`}
+            className={`relative block size-20 overflow-hidden rounded-full border-4 bg-white shadow-[3px_3px_0_#09090b] sm:size-28 ${iconHoverClass}`}
             aria-expanded={officeOpen}
             aria-haspopup="dialog"
             title={dictionary.staff.officeTitle}
@@ -121,7 +121,7 @@ export function Header() {
               src="/logo-mark.png"
               alt="Migrant Help Desk"
               fill
-              sizes="80px"
+              sizes="112px"
               className="object-cover"
               priority
             />
@@ -170,12 +170,12 @@ export function Header() {
           </span>
         </Link>
 
-        <div className="relative z-10 flex shrink-0 items-center gap-2">
+        <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ActionArea compact />
           <button
             type="button"
             onClick={toggleMenu}
-            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 ${iconHoverClass}`}
+            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 sm:size-12 ${iconHoverClass}`}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
             title={menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}
@@ -187,6 +187,40 @@ export function Header() {
             )}
             <span className="sr-only">{menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}</span>
           </button>
+          <button
+            type="button"
+            data-nav-item="login"
+            ref={(node) => {
+              itemRefs.current.login = node;
+            }}
+            title={dictionary.nav.loginArea}
+            aria-expanded={openGroup === "login"}
+            aria-haspopup="menu"
+            onClick={() => {
+              setOpenGroup(openGroup === "login" ? null : "login");
+              setOfficeOpen(false);
+            }}
+            className={`inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border-4 bg-zinc-950 text-amber-300 sm:size-12 ${iconHoverClass}`}
+          >
+            <LogIn className="size-5" strokeWidth={2.5} aria-hidden />
+            <span className="sr-only">{dictionary.nav.loginArea}</span>
+          </button>
+          {openGroup === "login" ? (
+            <NavSubmenu anchor={itemRefs.current.login ?? null} label={dictionary.nav.loginArea}>
+              {loginItems.map((item) => (
+                <li key={`nav-${item.href}`} role="none">
+                  <Link
+                    role="menuitem"
+                    href={item.href}
+                    onClick={() => setOpenGroup(null)}
+                    className="block min-h-11 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </NavSubmenu>
+          ) : null}
         </div>
       </div>
 
@@ -275,51 +309,6 @@ export function Header() {
                   </li>
                 );
               })}
-              <li className="min-w-0 flex-1">
-                <button
-                  type="button"
-                  data-nav-item="login"
-                  ref={(node) => {
-                    itemRefs.current.login = node;
-                  }}
-                  title={dictionary.nav.loginArea}
-                  aria-expanded={openGroup === "login"}
-                  aria-haspopup="menu"
-                  onClick={() => {
-                    setOpenGroup(openGroup === "login" ? null : "login");
-                    setOfficeOpen(false);
-                  }}
-                  className={`flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 bg-zinc-950 px-0.5 py-1 text-amber-300 ${iconHoverClass}`}
-                >
-                  <span className="flex items-center gap-0.5">
-                    <LogIn className="size-4" strokeWidth={2.5} aria-hidden />
-                    <ChevronDown
-                      className={`mh-icon-chevron size-3 transition ${openGroup === "login" ? "rotate-180" : ""}`}
-                      strokeWidth={2.5}
-                      aria-hidden
-                    />
-                  </span>
-                  <span className="w-full truncate text-center text-[9px] font-black leading-tight sm:text-[10px]">
-                    {dictionary.nav.loginArea}
-                  </span>
-                </button>
-                {openGroup === "login" ? (
-                  <NavSubmenu anchor={itemRefs.current.login ?? null} label={dictionary.nav.loginArea}>
-                    {loginItems.map((item) => (
-                      <li key={`nav-${item.href}`} role="none">
-                        <Link
-                          role="menuitem"
-                          href={item.href}
-                          onClick={() => setOpenGroup(null)}
-                          className="block min-h-11 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </NavSubmenu>
-                ) : null}
-              </li>
               <li className="flex min-w-0 shrink-0 items-center">
                 <LanguageSwitcher compact />
               </li>
