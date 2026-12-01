@@ -331,6 +331,7 @@ function mapCheckIn(row: {
   sleepScore?: number | null;
   totalScore?: number | null;
   resultLevel?: string | null;
+  breathCycles?: number | null;
   notes: string | null;
   createdAt: Date | string;
 }): CheckInRecord {
@@ -355,6 +356,7 @@ function mapCheckIn(row: {
     sleepScore: scored.sleepScore,
     totalScore: stored ? row.totalScore! : scored.totalScore,
     resultLevel: level,
+    breathCycles: row.breathCycles ?? 0,
     notes: row.notes,
     createdAt: typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString(),
   };
@@ -365,6 +367,7 @@ export async function saveCheckIn(input: {
   stressLevel: number;
   energyScore?: number;
   sleepScore?: number;
+  breathCycles?: number;
   notes: string;
   language: string;
   workerId?: string;
@@ -377,6 +380,7 @@ export async function saveCheckIn(input: {
     sleepScore: input.sleepScore ?? 3,
   });
   const notes = input.notes.trim() || null;
+  const breathCycles = Math.min(8, Math.max(0, Math.round(input.breathCycles ?? 0)));
   try {
     const worker = input.workerId
       ? await prisma.user.findUnique({ where: { id: input.workerId } })
@@ -391,6 +395,7 @@ export async function saveCheckIn(input: {
         sleepScore: scored.sleepScore,
         totalScore: scored.totalScore,
         resultLevel: scored.resultLevel,
+        breathCycles,
         notes,
       },
     });
@@ -406,6 +411,7 @@ export async function saveCheckIn(input: {
       sleepScore: scored.sleepScore,
       totalScore: scored.totalScore,
       resultLevel: scored.resultLevel,
+      breathCycles,
       notes,
       createdAt: new Date().toISOString(),
     };

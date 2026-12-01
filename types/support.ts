@@ -11,6 +11,7 @@ export type CheckInRecord = {
   sleepScore: number;
   totalScore: number;
   resultLevel: CheckInLevel;
+  breathCycles: number;
   notes: string | null;
   createdAt: string;
 };

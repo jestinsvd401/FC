@@ -9,6 +9,14 @@ export type CheckInAnswers = {
 
 export const CHECK_IN_MAX_SCORE = 20;
 export const CHECK_IN_MIN_SCORE = 4;
+/** Full inhale + exhale pairs the user is asked to finish. */
+export const BREATH_TARGET = 4;
+
+/** Completed inhale/exhale pairs → stress 1–5. More finished breaths = calmer. */
+export function stressFromBreaths(completedBreaths: number, target = BREATH_TARGET) {
+  const done = Math.min(target, Math.max(0, Math.round(completedBreaths)));
+  return Math.min(5, Math.max(1, target - done + 1));
+}
 
 function clampItem(value: number) {
   return Math.min(5, Math.max(1, Math.round(Number(value) || 3)));
