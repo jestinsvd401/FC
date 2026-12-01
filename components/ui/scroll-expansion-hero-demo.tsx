@@ -18,7 +18,8 @@ export function ScrollExpansionHeroDemo() {
       bgImageSrc={DEFAULT_HERO_POSTER}
       title={HERO_BRAND}
       date={HERO_TITLE}
-      scrollToExpand={HERO_BODY}
+      centerCopy={HERO_BODY}
+      scrollToExpand="Scroll to expand"
     >
       <p className="text-center text-sm font-black text-zinc-950">
         Staff preview of the home scroll-expand hero. Public home uses the same helpdesk video and

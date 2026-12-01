@@ -17,6 +17,7 @@ export interface ScrollExpandMediaProps {
   bgImageSrc: string;
   title?: string;
   date?: string;
+  centerCopy?: string;
   scrollToExpand?: string;
   textBlend?: boolean;
   children?: ReactNode;
@@ -75,6 +76,7 @@ export function ScrollExpandMedia({
   bgImageSrc,
   title,
   date,
+  centerCopy,
   scrollToExpand,
   textBlend,
   children,
@@ -184,20 +186,20 @@ export function ScrollExpandMedia({
     return () => window.removeEventListener("resize", checkIfMobile);
   }, []);
 
-  const mediaWidth = 300 + scrollProgress * (isMobileState ? 650 : 1250);
-  const mediaHeight = 400 + scrollProgress * (isMobileState ? 200 : 400);
-  const textTranslateX = scrollProgress * (isMobileState ? 180 : 150);
+  const mediaWidth = 200 + scrollProgress * (isMobileState ? 140 : 220);
+  const mediaHeight = 240 + scrollProgress * (isMobileState ? 40 : 72);
+  const textTranslateX = scrollProgress * (isMobileState ? 80 : 70);
   const firstWord = title ? title.split(" ")[0] : "";
   const restOfTitle = title ? title.split(" ").slice(1).join(" ") : "";
 
   return (
     <div ref={sectionRef} className="overflow-x-hidden transition-colors duration-700 ease-in-out">
-      <section className="relative flex min-h-[calc(100svh-11rem)] flex-col items-center justify-start">
-        <div className="relative flex min-h-[calc(100svh-11rem)] w-full flex-col items-center">
+      <section className="relative flex min-h-[22rem] flex-col items-center justify-start sm:min-h-[28rem]">
+        <div className="relative flex min-h-[22rem] w-full flex-col items-center sm:min-h-[28rem]">
           <motion.div
-            className="absolute inset-0 z-0 h-full"
+            className="absolute inset-0 z-0 h-full overflow-hidden"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 - scrollProgress }}
+            animate={{ opacity: 0.45 - scrollProgress * 0.2 }}
             transition={{ duration: 0.1 }}
           >
             <CoverImage
@@ -205,22 +207,22 @@ export function ScrollExpandMedia({
               alt=""
               width={1920}
               height={1080}
-              className="h-screen w-screen object-cover object-center"
+              className="h-full w-full object-cover object-center"
               priority
             />
-            <div className="absolute inset-0 bg-zinc-950/20" />
+            <div className="absolute inset-0 bg-zinc-950/25" />
           </motion.div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center justify-start">
-            <div className="relative flex h-[calc(100svh-11rem)] min-h-[22rem] w-full flex-col items-center justify-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center justify-start">
+            <div className="relative flex min-h-[22rem] w-full flex-col items-center justify-center py-6 sm:min-h-[28rem]">
               <div
                 className="absolute top-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 rounded-2xl"
                 style={{
                   width: `${mediaWidth}px`,
                   height: `${mediaHeight}px`,
-                  maxWidth: "95vw",
-                  maxHeight: "72dvh",
-                  boxShadow: "0px 0px 50px rgba(0, 0, 0, 0.3)",
+                  maxWidth: "18rem",
+                  maxHeight: "36vh",
+                  boxShadow: "0px 0px 24px rgba(0, 0, 0, 0.25)",
                 }}
               >
                 {mediaType === "video" ? (
@@ -283,18 +285,10 @@ export function ScrollExpandMedia({
                   </div>
                 )}
 
-                <div className="relative z-10 mt-4 flex flex-col items-center text-center">
-                  {date ? (
-                    <p
-                      className="text-xl font-black text-amber-300 sm:text-2xl"
-                      style={{ transform: `translateX(-${textTranslateX}vw)` }}
-                    >
-                      {date}
-                    </p>
-                  ) : null}
+                <div className="relative z-10 mt-3 flex flex-col items-center text-center">
                   {scrollToExpand ? (
                     <p
-                      className="max-w-sm px-4 text-center text-sm font-bold text-amber-200"
+                      className="px-2 text-center text-xs font-bold text-amber-200"
                       style={{ transform: `translateX(${textTranslateX}vw)` }}
                     >
                       {scrollToExpand}
@@ -304,29 +298,42 @@ export function ScrollExpandMedia({
               </div>
 
               <div
-                className={`relative z-10 flex w-full flex-col items-center justify-center gap-2 text-center ${
+                className={`pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-between px-4 text-center ${
                   textBlend ? "mix-blend-difference" : "mix-blend-normal"
                 }`}
               >
-                <motion.h1
-                  className="text-4xl font-black text-amber-300 md:text-5xl lg:text-6xl"
+                <motion.p
+                  className="text-lg font-black text-amber-300 sm:text-xl"
                   style={{ transform: `translateX(-${textTranslateX}vw)` }}
                 >
                   {firstWord}
-                </motion.h1>
+                </motion.p>
                 <motion.p
-                  className="text-4xl font-black text-amber-300 md:text-5xl lg:text-6xl"
+                  className="text-lg font-black text-amber-300 sm:text-xl"
                   style={{ transform: `translateX(${textTranslateX}vw)` }}
                 >
                   {restOfTitle}
                 </motion.p>
               </div>
 
-                  {mediaFullyExpanded ? null : (
+              <div className="relative z-20 mx-3 w-full max-w-xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-3 py-3 text-center shadow-[4px_4px_0_#09090b] sm:px-5 sm:py-4">
+                {date ? (
+                  <h1 className="text-2xl font-black leading-tight tracking-tight text-zinc-950 sm:text-3xl">
+                    {date}
+                  </h1>
+                ) : null}
+                {centerCopy ? (
+                  <p className="mt-2 text-sm font-black leading-snug text-white [text-shadow:0_1px_0_#09090b,1px_1px_0_#09090b] sm:text-base">
+                    {centerCopy}
+                  </p>
+                ) : null}
+              </div>
+
+              {mediaFullyExpanded ? null : (
                 <button
                   type="button"
                   onClick={skipToExpanded}
-                  className="fixed bottom-20 left-1/2 z-50 min-h-11 -translate-x-1/2 rounded-xl border-4 border-zinc-950 bg-amber-300 px-4 text-sm font-black text-zinc-950"
+                  className="relative z-30 mt-4 min-h-11 rounded-xl border-4 border-zinc-950 bg-amber-300 px-4 text-sm font-black text-zinc-950"
                 >
                   Continue
                 </button>

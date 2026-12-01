@@ -134,12 +134,10 @@ export default function HomePage() {
       bgImageSrc={DEFAULT_HERO_POSTER}
       title={HERO_BRAND}
       date={HERO_TITLE}
+      centerCopy={HERO_BODY}
       scrollToExpand="Scroll to expand"
     >
       <div className="mx-auto max-w-3xl space-y-6">
-        <p className="text-center text-sm font-black leading-snug text-zinc-950 sm:text-base">
-          {HERO_BODY}
-        </p>
         <section className="grid gap-4" aria-label="Quick access">
           {visitorIcons.map((item) => (
             <DashboardCard
