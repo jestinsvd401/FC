@@ -9,8 +9,10 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { DESK_KINDS, mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
 import type { Dictionary } from "@/types/i18n";
-import type { ChatSessionRecord } from "@/types/support";
+import type { ChatHistoryItem } from "@/types/support";
+import { UserActivityHistory } from "@/components/account/UserActivityHistory";
 import { CardSkeleton } from "@/components/ui/Skeleton";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 type DeskOption = {
   kind: DeskKindName;
@@ -35,7 +37,7 @@ export default function UserAccountPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [language, setLanguage] = useState(locale);
-  const [items, setItems] = useState<ChatSessionRecord[] | null>(null);
+  const [items, setItems] = useState<ChatHistoryItem[] | null>(null);
   const [options, setOptions] = useState<DeskOption[] | null>(null);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function UserAccountPage() {
       .catch(() => undefined);
     void fetch("/api/account/chats")
       .then((response) => (response.ok ? response.json() : { items: [] }))
-      .then((data: { items?: ChatSessionRecord[] }) => setItems(data.items ?? []))
+      .then((data: { items?: ChatHistoryItem[] }) => setItems(data.items ?? []))
       .catch(() => setItems([]));
   }, []);
 
@@ -65,7 +67,7 @@ export default function UserAccountPage() {
   }, [language, locale]);
 
   const chatsByKind = useMemo(() => {
-    const map = new Map<DeskKindName, ChatSessionRecord>();
+    const map = new Map<DeskKindName, ChatHistoryItem>();
     for (const item of items ?? []) {
       const kind = mapDeskKind(item.serviceKind);
       if (!map.has(kind)) map.set(kind, item);
@@ -126,6 +128,12 @@ export default function UserAccountPage() {
       </section>
       <div className="grid gap-2 sm:grid-cols-2">
         <Link
+          href="/account/history"
+          className={`inline-flex min-h-14 items-center justify-center rounded-xl border-4 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
+        >
+          {dictionary.staff.activityHistory}
+        </Link>
+        <Link
           href="/"
           className="inline-flex min-h-14 items-center justify-center rounded-xl border-4 border-zinc-950 bg-amber-300 text-lg font-black"
         >
@@ -145,33 +153,12 @@ export default function UserAccountPage() {
           {dictionary.admin.logout}
         </button>
       </div>
-      <h2 className="text-2xl font-black">{dictionary.staff.myChats}</h2>
-      {items === null ? <CardSkeleton /> : null}
-      {items && items.length === 0 ? (
-        <p className="rounded-xl border-4 border-zinc-950 bg-white px-4 py-3 font-black">{dictionary.staff.inboxEmpty}</p>
-      ) : null}
-      <ul className="space-y-2">
-        {(items ?? []).map((item) => {
-          const kind = mapDeskKind(item.serviceKind);
-          const label =
-            kind === "MEDICAL"
-              ? dictionary.visit.medical
-              : kind === "LEGAL"
-                ? dictionary.visit.legal
-                : dictionary.visit.counselor;
-          return (
-            <li key={item.id}>
-              <Link
-                href={`/chat?lang=${encodeURIComponent(item.language)}&kind=${encodeURIComponent(kind)}`}
-                className="block rounded-xl border-4 border-zinc-950 bg-white px-4 py-3 font-black"
-              >
-                {label} · {item.language} · {item.status}
-                {item.staffName || item.staffEmail ? ` · ${item.staffName || item.staffEmail}` : ""}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <section id="history" className="space-y-3 scroll-mt-28">
+        <h2 className="text-2xl font-black">{dictionary.staff.activityHistory}</h2>
+        <p className="text-base font-semibold leading-snug">{dictionary.staff.activityHistoryHint}</p>
+        {items === null ? <CardSkeleton /> : null}
+        <UserActivityHistory items={items} />
+      </section>
     </div>
   );
 }

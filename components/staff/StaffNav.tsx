@@ -31,6 +31,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
   const admitted = status === "ADMITTED";
   const links = [
     { href: "/account", label: dictionary.staff.userAccount, show: role === "WORKER" },
+    { href: "/account/history", label: dictionary.staff.activityHistory, show: role === "WORKER" },
     { href: "/staff", label: dictionary.staff.officeTitle, show: role !== "WORKER" },
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
     { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN" || role === "ADMIN"), icon: ClipboardCheck },
