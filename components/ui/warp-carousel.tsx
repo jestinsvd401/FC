@@ -41,6 +41,8 @@ export interface WarpCarouselProps {
   defaultIndex?: number;
   /** Called when the front card should change: autoplay, drag, click, or arrow keys. */
   onIndexChange?: (index: number) => void;
+  /** Called when a card is chosen (tap/click without a drag, or Enter/Space). */
+  onSelect?: (index: number) => void;
   /** Spin to the next card on a timer. */
   autoplay?: boolean;
   /** Seconds between autoplay spins. Longer intervals only stretch the slow tail of the spin; shorter ones compress the whole curve. */
@@ -996,6 +998,7 @@ export function WarpCarousel({
   index,
   defaultIndex = 0,
   onIndexChange,
+  onSelect,
   autoplay = true,
   interval = 3.6667,
   step = 2,
@@ -1047,8 +1050,8 @@ export function WarpCarousel({
     visible: true,
     hiddenAt: 0,
   });
-  const props = React.useRef({ onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
-  props.current = { onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
+  const props = React.useRef({ onIndexChange, onSelect, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
+  props.current = { onIndexChange, onSelect, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
   const lastIndex = React.useRef(current);
@@ -1374,9 +1377,13 @@ export function WarpCarousel({
     if (!L.moved) {
       L.mode = "rest";
       const r = wrapRef.current!.getBoundingClientRect();
-      const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
-      if (u > 168) request(lastIndex.current + 1);
-      else if (u < -168) request(lastIndex.current - 1);
+      const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 560, r.height / 400);
+      let pick = lastIndex.current;
+      if (u > 120) pick = lastIndex.current + 1;
+      else if (u < -120) pick = lastIndex.current - 1;
+      if (pick !== lastIndex.current) request(pick);
+      props.current.onSelect?.(mod(pick, props.current.realCount));
+      handles.current.kick();
       return;
     }
     if (now - L.lastT > 0.08) L.v = 0;
@@ -1395,6 +1402,11 @@ export function WarpCarousel({
     handles.current.kick();
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      props.current.onSelect?.(mod(lastIndex.current, props.current.realCount));
+      return;
+    }
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     request(lastIndex.current + (e.key === "ArrowRight" ? 1 : -1));
@@ -1408,6 +1420,7 @@ export function WarpCarousel({
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
+      aria-haspopup={onSelect ? "dialog" : undefined}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -1424,7 +1437,7 @@ export function WarpCarousel({
         background,
         touchAction: "pan-y",
         userSelect: "none",
-        cursor: "grab",
+        cursor: onSelect ? "pointer" : "grab",
         outline: "none",
         ...style,
       }}
