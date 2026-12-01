@@ -29,7 +29,7 @@ function toCard(item: AnnouncementRecord, index: number): WarpCard {
     unit,
     footer: item.body.replace(/\s+/g, " ").slice(0, 48),
     detail: "none",
-    numeral: ["#fde68a", "#ffffff"],
+    numeral: ["#ffffff", "#fde68a"],
     accent: "#fbbf24",
     glow: "#fbbf24",
     mesh: MESHES[index % MESHES.length],
@@ -43,10 +43,10 @@ export function HomeNewsWarp({
   items: AnnouncementRecord[];
   label: string;
 }) {
-  const [warp, setWarp] = useState(0.7);
+  const [warp, setWarp] = useState(0.4);
 
   useEffect(() => {
-    const apply = () => setWarp(window.innerWidth < 768 ? 0.6 : 0.85);
+    const apply = () => setWarp(window.innerWidth < 768 ? 0.32 : 0.42);
     apply();
     window.addEventListener("resize", apply);
     return () => window.removeEventListener("resize", apply);
@@ -56,15 +56,16 @@ export function HomeNewsWarp({
   if (!cards.length) return null;
 
   return (
-    <section className="min-h-[420px] overflow-hidden rounded-2xl border-4 border-zinc-950" aria-label={label}>
+    <section className="min-h-[28rem] overflow-hidden rounded-2xl border-4 border-zinc-950" aria-label={label}>
       <WarpCarousel
         cards={cards}
         autoplay
+        interval={7.5}
         step={1}
         warp={warp}
         background="#09090b"
         ariaLabel={label}
-        className="min-h-[420px] w-full"
+        className="min-h-[28rem] w-full"
       />
     </section>
   );
