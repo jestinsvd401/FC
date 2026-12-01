@@ -321,36 +321,49 @@ export async function listVisitOptions(language: string) {
   }
 }
 
+function mapCheckIn(row: {
+  id: string;
+  workerId: string;
+  moodScore: number;
+  stressLevel: number;
+  notes: string | null;
+  createdAt: Date | string;
+}): CheckInRecord {
+  return {
+    id: row.id,
+    workerId: row.workerId,
+    moodScore: row.moodScore,
+    stressLevel: row.stressLevel,
+    notes: row.notes,
+    createdAt: typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString(),
+  };
+}
+
 export async function saveCheckIn(input: {
   moodScore: number;
   stressLevel: number;
   notes: string;
   language: string;
+  workerId?: string;
+  visitorKey?: string | null;
 }): Promise<{ checkIn: CheckInRecord; source: "postgres" | "catalog" }> {
   const moodScore = Math.min(5, Math.max(1, Math.round(input.moodScore)));
   const stressLevel = Math.min(5, Math.max(1, Math.round(input.stressLevel)));
   const notes = input.notes.trim() || null;
   try {
-    const worker = await ensureVisitor("checkin", input.language);
+    const worker = input.workerId
+      ? await prisma.user.findUnique({ where: { id: input.workerId } })
+      : await ensureVisitor(input.visitorKey || "checkin", input.language);
+    if (!worker) throw new Error("worker");
     const row = await prisma.checkIn.create({
       data: { workerId: worker.id, moodScore, stressLevel, notes },
     });
-    return {
-      source: "postgres",
-      checkIn: {
-        id: row.id,
-        workerId: row.workerId,
-        moodScore: row.moodScore,
-        stressLevel: row.stressLevel,
-        notes: row.notes,
-        createdAt: row.createdAt.toISOString(),
-      },
-    };
+    return { source: "postgres", checkIn: mapCheckIn(row) };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("saveCheckIn", error);
     const checkIn: CheckInRecord = {
       id: newId(),
-      workerId: "anonymous",
+      workerId: input.workerId || input.visitorKey || "anonymous",
       moodScore,
       stressLevel,
       notes,
@@ -361,30 +374,51 @@ export async function saveCheckIn(input: {
   }
 }
 
-export async function listCheckIns(): Promise<{
+export async function listCheckIns(
+  workerIds: string[],
+  visitorKey?: string | null,
+): Promise<{
   checkIns: CheckInRecord[];
   source: "postgres" | "catalog";
 }> {
+  const memoryIds = [...workerIds, visitorKey].filter((id): id is string => Boolean(id));
   try {
-    const rows = await prisma.checkIn.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 8,
-    });
-    return {
-      source: "postgres",
-      checkIns: rows.map((row) => ({
-        id: row.id,
-        workerId: "anonymous",
-        moodScore: row.moodScore,
-        stressLevel: row.stressLevel,
-        notes: row.notes,
-        createdAt: row.createdAt.toISOString(),
-      })),
-    };
+    if (workerIds.length > 0) {
+      const rows = await prisma.checkIn.findMany({
+        where: { workerId: { in: workerIds } },
+        orderBy: { createdAt: "desc" },
+        take: 40,
+      });
+      return { source: "postgres", checkIns: rows.map(mapCheckIn) };
+    }
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listCheckIns", error);
-    return { checkIns: memoryStore().checkIns.slice(0, 8), source: "catalog" };
   }
+  return {
+    checkIns: memoryStore()
+      .checkIns.filter((item) => memoryIds.includes(item.workerId))
+      .slice(0, 40),
+    source: "catalog",
+  };
+}
+
+export async function resolveHistoryWorkerIds(workerId?: string, visitorKey?: string | null) {
+  const ids = new Set<string>();
+  if (workerId) ids.add(workerId);
+  if (visitorKey) {
+    try {
+      const anon = await prisma.user.findUnique({
+        where: { email: visitorEmail(visitorKey) },
+        select: { id: true },
+      });
+      if (anon?.id) ids.add(anon.id);
+    } catch (error) {
+      if (!isMissingDatabase(error)) console.error("resolveHistoryWorkerIds", error);
+      const anon = memoryStore().users.find((user) => user.email === visitorEmail(visitorKey));
+      if (anon) ids.add(anon.id);
+    }
+  }
+  return [...ids];
 }
 
 export async function createChatSession(
@@ -689,21 +723,7 @@ export async function listUserHistory(
   workerId: string,
   visitorKey?: string | null,
 ): Promise<{ items: ChatHistoryItem[]; source: "postgres" | "catalog" }> {
-  const ids = new Set<string>([workerId]);
-  if (visitorKey) {
-    try {
-      const anon = await prisma.user.findUnique({
-        where: { email: visitorEmail(visitorKey) },
-        select: { id: true },
-      });
-      if (anon?.id) ids.add(anon.id);
-    } catch (error) {
-      if (!isMissingDatabase(error)) console.error("listUserHistory visitor", error);
-      const anon = memoryStore().users.find((user) => user.email === visitorEmail(visitorKey));
-      if (anon) ids.add(anon.id);
-    }
-  }
-  const workerIds = [...ids];
+  const workerIds = await resolveHistoryWorkerIds(workerId, visitorKey);
   try {
     const rows = await prisma.chatSession.findMany({
       where: { workerId: { in: workerIds } },

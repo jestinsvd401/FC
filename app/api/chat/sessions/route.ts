@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { chatActivateSchema, chatCreateSchema } from "@/lib/admin-schemas";
 import { getSession, requireRegisteredStaff } from "@/lib/admin-auth";
@@ -7,21 +6,7 @@ import { isDeskKind } from "@/lib/desk";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { loadAccessibleChat } from "@/lib/chat-access";
 import { activateChatSession, createChatSession } from "@/lib/support-data";
-import { randomBytes } from "node:crypto";
-
-async function visitorKeyFromCookie() {
-  const jar = await cookies();
-  const existing = jar.get("mh_visitor")?.value;
-  if (existing && existing.length >= 8) return existing;
-  const next = randomBytes(12).toString("hex");
-  jar.set("mh_visitor", next, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-  return next;
-}
+import { visitorKeyFromCookie } from "@/lib/visitor";
 
 export async function GET(request: Request) {
   try {

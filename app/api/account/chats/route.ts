@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getSession, requireAccount } from "@/lib/admin-auth";
 import { jsonError } from "@/lib/http";
 import { findStaffByEmail } from "@/lib/staff-data";
-import { listUserHistory } from "@/lib/support-data";
+import { listCheckIns, listUserHistory, resolveHistoryWorkerIds } from "@/lib/support-data";
 
 export async function GET() {
   const denied = await requireAccount();
@@ -13,5 +13,9 @@ export async function GET() {
   const user = await findStaffByEmail(session.email);
   if (!user) return jsonError("Not found", 404);
   const visitorKey = (await cookies()).get("mh_visitor")?.value ?? null;
-  return NextResponse.json(await listUserHistory(user.id, visitorKey));
+  const [history, checkIns] = await Promise.all([
+    listUserHistory(user.id, visitorKey),
+    listCheckIns(await resolveHistoryWorkerIds(user.id, visitorKey), visitorKey),
+  ]);
+  return NextResponse.json({ ...history, checkIns: checkIns.checkIns });
 }

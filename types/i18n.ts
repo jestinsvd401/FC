@@ -115,6 +115,14 @@ export type Dictionary = {
     hold: string;
     exhale: string;
     recent: string;
+    startBreathing: string;
+    stopBreathing: string;
+    startCheck: string;
+    stopCheck: string;
+    ready: string;
+    result: string;
+    resultHint: string;
+    openHistory: string;
   };
   chat: {
     title: string;
@@ -249,6 +257,7 @@ export type Dictionary = {
     myChats: string;
     activityHistory: string;
     activityHistoryHint: string;
+    checkInResults: string;
     youSent: string;
     staffReplied: string;
     continueChat: string;
