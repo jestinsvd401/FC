@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { AnnouncementRecord } from "@/types/support";
 
 const MESHES: string[][] = [
@@ -43,7 +45,11 @@ export function HomeNewsWarp({
   items: AnnouncementRecord[];
   label: string;
 }) {
+  const { dictionary } = useLanguage();
   const [warp, setWarp] = useState(0.4);
+  const [front, setFront] = useState(0);
+  const [open, setOpen] = useState<AnnouncementRecord | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const apply = () => setWarp(window.innerWidth < 768 ? 0.32 : 0.42);
@@ -52,21 +58,85 @@ export function HomeNewsWarp({
     return () => window.removeEventListener("resize", apply);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   const cards = useMemo(() => items.map(toCard), [items]);
   if (!cards.length) return null;
 
+  function select(index: number) {
+    const n = items.length;
+    const item = items[((index % n) + n) % n];
+    setFront(((index % n) + n) % n);
+    setOpen(item);
+  }
+
+  const posted = open
+    ? new Date(open.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    : "";
+
   return (
-    <section className="min-h-[28rem] overflow-hidden rounded-2xl border-4 border-zinc-950" aria-label={label}>
-      <WarpCarousel
-        cards={cards}
-        autoplay
-        interval={7.5}
-        step={1}
-        warp={warp}
-        background="#09090b"
-        ariaLabel={label}
-        className="min-h-[28rem] w-full"
-      />
+    <section className="space-y-2" aria-label={label}>
+      <div className="min-h-[28rem] overflow-hidden rounded-2xl border-4 border-zinc-950">
+        <WarpCarousel
+          cards={cards}
+          index={front}
+          onIndexChange={(index) => setFront(((index % items.length) + items.length) % items.length)}
+          onSelect={select}
+          autoplay={!open}
+          interval={7.5}
+          step={1}
+          warp={warp}
+          background="#09090b"
+          ariaLabel={label}
+          className="min-h-[28rem] w-full"
+        />
+      </div>
+      <p className="text-center text-xs font-black text-zinc-950">
+        {dictionary.org.news} · Enter / tap
+      </p>
+      {open ? (
+        <div
+          className="fixed inset-0 z-[90] flex items-end justify-center bg-zinc-950/75 p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center"
+          role="presentation"
+          onClick={() => setOpen(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="news-overlay-title"
+            className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 text-zinc-950 shadow-[6px_6px_0_#09090b]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="news-overlay-title" className="text-2xl font-black leading-tight">
+              {open.title}
+            </h2>
+            {posted ? <p className="mt-1 text-sm font-bold">{posted}</p> : null}
+            <p className="mt-3 text-base font-semibold leading-snug whitespace-pre-wrap">{open.body}</p>
+            <AnnouncementMedia item={open} />
+            <button
+              ref={closeRef}
+              type="button"
+              className="mt-4 min-h-12 w-full rounded-xl border-4 border-zinc-950 bg-zinc-950 text-sm font-black text-amber-300"
+              onClick={() => setOpen(null)}
+            >
+              {dictionary.nav.close}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
