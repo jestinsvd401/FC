@@ -73,6 +73,7 @@ export const checkInSchema = z.object({
   energyScore: z.coerce.number().int().min(1).max(5).optional().default(3),
   sleepScore: z.coerce.number().int().min(1).max(5).optional().default(3),
   breathCycles: z.coerce.number().int().min(0).max(8).optional().default(0),
+  breathOutcome: z.enum(["finished", "difficulty", ""]).optional().default(""),
   notes: z.string().max(2000).optional().default(""),
   language: z.string().min(2).max(12).optional().default("en"),
 });

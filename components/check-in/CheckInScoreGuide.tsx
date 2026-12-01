@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { BREATH_TARGET, CHECK_IN_MAX_SCORE, CHECK_IN_MIN_SCORE } from "@/lib/check-in-score";
+import { CHECK_IN_MAX_SCORE, CHECK_IN_MIN_SCORE, EXHALE_MS, INHALE_MS } from "@/lib/check-in-score";
 
 export function CheckInScoreGuide() {
   const { dictionary } = useLanguage();
@@ -42,27 +42,44 @@ export function CheckInScoreGuide() {
         </table>
       </div>
       <p className="text-lg font-black">{c.stressInvertFormula}</p>
+      <p className="text-lg font-black">
+        {INHALE_MS / 1000}s {c.inhale} · {EXHALE_MS / 1000}s {c.exhale} · 4 {c.breathsWord}
+      </p>
       <div className="overflow-x-auto">
         <table className="w-full border-4 border-zinc-950 text-left text-base font-black">
           <caption className="mb-2 text-left text-lg font-black">{c.breathMapTitle}</caption>
           <thead className="bg-zinc-950 text-amber-300">
             <tr>
-              <th className="border-2 border-zinc-950 px-2 py-2">{c.breathsWord}</th>
-              <th className="border-2 border-zinc-950 px-2 py-2">4/{BREATH_TARGET}</th>
-              <th className="border-2 border-zinc-950 px-2 py-2">3/{BREATH_TARGET}</th>
-              <th className="border-2 border-zinc-950 px-2 py-2">2/{BREATH_TARGET}</th>
-              <th className="border-2 border-zinc-950 px-2 py-2">1/{BREATH_TARGET}</th>
-              <th className="border-2 border-zinc-950 px-2 py-2">0/{BREATH_TARGET}</th>
+              <th className="border-2 border-zinc-950 px-2 py-2">{c.breathOutcome}</th>
+              <th className="border-2 border-zinc-950 px-2 py-2">{c.stressLabel}</th>
+              <th className="border-2 border-zinc-950 px-2 py-2">{c.pointsWord}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td className="border-2 border-zinc-950 px-2 py-2">{c.stressLabel}</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">{c.breathFinished}</td>
               <td className="border-2 border-zinc-950 px-2 py-2">1</td>
-              <td className="border-2 border-zinc-950 px-2 py-2">2</td>
-              <td className="border-2 border-zinc-950 px-2 py-2">3</td>
-              <td className="border-2 border-zinc-950 px-2 py-2">4</td>
               <td className="border-2 border-zinc-950 px-2 py-2">5</td>
+            </tr>
+            <tr>
+              <td className="border-2 border-zinc-950 px-2 py-2">{c.breathMapRow3}</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">2</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">4</td>
+            </tr>
+            <tr>
+              <td className="border-2 border-zinc-950 px-2 py-2">{c.breathMapRow2}</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">3</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">3</td>
+            </tr>
+            <tr>
+              <td className="border-2 border-zinc-950 px-2 py-2">{c.breathMapRow1}</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">4</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">2</td>
+            </tr>
+            <tr>
+              <td className="border-2 border-zinc-950 px-2 py-2">{c.breathMapRow0}</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">5</td>
+              <td className="border-2 border-zinc-950 px-2 py-2">1</td>
             </tr>
           </tbody>
         </table>

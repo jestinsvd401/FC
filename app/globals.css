@@ -33,8 +33,34 @@ body {
   }
 }
 
+@keyframes mh-breathe-in {
+  from {
+    transform: scale(0.72);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes mh-breathe-out {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.72);
+  }
+}
+
 .mh-breathe {
   animation: mh-breathe 8s ease-in-out infinite;
+}
+
+.mh-breathe-in {
+  animation: mh-breathe-in 4s linear forwards;
+}
+
+.mh-breathe-out {
+  animation: mh-breathe-out 6s linear forwards;
 }
 
 .lucide {

@@ -207,6 +207,7 @@ model CheckIn {
   totalScore   Int      @default(0)
   resultLevel  String   @default("ok")
   breathCycles Int      @default(0)
+  breathOutcome String  @default("")
   notes        String?  @db.Text
   createdAt    DateTime @default(now())
 

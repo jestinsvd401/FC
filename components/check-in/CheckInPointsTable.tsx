@@ -9,7 +9,13 @@ export function CheckInPointsTable({
 }: {
   item: Pick<
     CheckInRecord,
-    "moodScore" | "stressLevel" | "energyScore" | "sleepScore" | "totalScore" | "breathCycles"
+    | "moodScore"
+    | "stressLevel"
+    | "energyScore"
+    | "sleepScore"
+    | "totalScore"
+    | "breathCycles"
+    | "breathOutcome"
   >;
 }) {
   const { dictionary } = useLanguage();
@@ -34,7 +40,13 @@ export function CheckInPointsTable({
       answered: scored.stressLevel,
       extra:
         item.breathCycles != null
-          ? `${item.breathCycles}/${BREATH_TARGET} ${c.breathsWord}`
+          ? `${item.breathCycles}/${BREATH_TARGET} ${c.breathsWord}${
+              item.breathOutcome === "finished"
+                ? ` · ${c.breathFinished}`
+                : item.breathOutcome === "difficulty"
+                  ? ` · ${c.breathDifficulty}`
+                  : ""
+            }`
           : undefined,
       points: scored.stressPoints,
       math: `6 − ${scored.stressLevel} = ${scored.stressPoints}`,
