@@ -196,12 +196,12 @@ export function ScrollExpandMedia({
     <div ref={sectionRef} className="overflow-x-hidden transition-colors duration-700 ease-in-out">
       <section className="relative flex min-h-[26rem] flex-col items-center justify-start sm:min-h-[32rem]">
         <div className="relative flex min-h-[26rem] w-full flex-col items-center sm:min-h-[32rem]">
-          <div className="absolute inset-0 z-0 h-full overflow-hidden">
+          <div className="absolute inset-0 z-0 h-full overflow-hidden bg-zinc-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={bgImageSrc}
               alt=""
-              className="absolute top-0 right-0 h-full w-[170%] max-w-none object-cover object-right"
+              className="absolute top-0 right-0 h-full w-[170%] max-w-none object-cover object-right opacity-50"
             />
           </div>
 
@@ -214,7 +214,7 @@ export function ScrollExpandMedia({
                   height: `${mediaHeight}px`,
                   maxWidth: "min(36rem, 90vw)",
                   maxHeight: "52vh",
-                  boxShadow: "0px 0px 32px rgba(0, 0, 0, 0.28)",
+                  boxShadow: "0px 8px 40px rgba(9, 9, 11, 0.45)",
                 }}
               >
                 {mediaType === "video" ? (
