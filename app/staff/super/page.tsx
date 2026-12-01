@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Images, Inbox, LayoutGrid, MessageSquareText, PanelsTopLeft, Users } from "lucide-react";
+import { Bell, Images, Inbox, LayoutGrid, Menu, MessageSquareText, PanelsTopLeft, Users } from "lucide-react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 export default function SuperAdminHubPage() {
   const { dictionary } = useLanguage();
@@ -35,6 +36,13 @@ export default function SuperAdminHubPage() {
       hint: dictionary.super.homeIconsHint,
       icon: PanelsTopLeft,
       tone: "bg-zinc-950 text-amber-300",
+    },
+    {
+      href: "/staff/super/nav",
+      title: dictionary.super.navMenu,
+      hint: dictionary.super.navMenuHint,
+      icon: Menu,
+      tone: "bg-rose-700 text-white",
     },
     {
       href: "/staff/super/people",
@@ -71,9 +79,9 @@ export default function SuperAdminHubPage() {
             <Link
               key={card.href}
               href={card.href}
-              className={`flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 border-zinc-950 px-4 py-3 shadow-[4px_4px_0_#09090b] ${card.tone}`}
+              className={`flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 px-4 py-3 shadow-[4px_4px_0_#09090b] ${iconHoverClass} ${card.tone}`}
             >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-950 bg-white text-zinc-950">
+              <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl border-2 bg-white text-zinc-950 ${iconHoverClass}`}>
                 <Icon className="size-7" strokeWidth={2.5} aria-hidden />
               </span>
               <span>

@@ -51,6 +51,12 @@ export default function NewsPage() {
           Workers use the desk to check overtime questions, find clinics with interpreters, and join vetted rest-day circles. Names stay off the chat record unless a person chooses to share them with admitted staff.
         </p>
       </section>
+      <section id="publications" className="scroll-mt-36 rounded-2xl border-4 border-zinc-950 bg-white p-5">
+        <h2 className="text-2xl font-black">{dictionary.org.publications}</h2>
+        <p className="mt-2 text-base font-semibold leading-relaxed">
+          Briefings and leaflets Super Admin can attach as Document links in the navigation menu. Public visitors open PDFs in a new tab or download them.
+        </p>
+      </section>
       <section id="events" className="scroll-mt-36 rounded-2xl border-4 border-zinc-950 bg-white p-5">
         <h2 className="text-2xl font-black">{dictionary.org.events}</h2>
         <p className="mt-2 text-base font-semibold leading-relaxed">

@@ -162,6 +162,19 @@ model HomeIcon {
   @@map("home_icons")
 }
 
+model NavMenuItem {
+  id        String  @id @default(cuid())
+  groupId   String  @map("group_id")
+  label     String
+  kind      String
+  target    String
+  sortOrder Int     @default(0) @map("sort_order")
+  enabled   Boolean @default(true)
+
+  @@index([groupId, sortOrder])
+  @@map("nav_menu_items")
+}
+
 model CommunityGroup {
   id          String @id @default(cuid())
   name        String

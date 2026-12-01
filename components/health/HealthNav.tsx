@@ -114,10 +114,10 @@ export function HealthNav() {
             return (
               <article
                 key={card.guide.id}
-                className="group rounded-2xl border-4 border-zinc-950 bg-sky-700 p-4 text-white shadow-[4px_4px_0_#09090b]"
+                className="group icon-hover cursor-pointer rounded-2xl border-4 border-zinc-950 bg-sky-700 p-4 text-white shadow-[4px_4px_0_#09090b]"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-950 bg-white text-sky-800">
+                  <span className="icon-hover flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-zinc-950 bg-white text-sky-800">
                     <Icon className="size-7" strokeWidth={2.5} aria-hidden />
                   </span>
                   <div>

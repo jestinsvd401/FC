@@ -1,6 +1,7 @@
 import { CLINICS, GUIDES } from "@/lib/catalog";
 import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "@/lib/community-catalog";
 import { DEFAULT_HOME_ICONS, type HomeIconRecord } from "@/lib/home-icons";
+import { DEFAULT_NAV_ITEMS_EN, type NavMenuItemRecord } from "@/lib/org-nav";
 import type { DeskKindName } from "@/lib/desk";
 import { hashPassword } from "@/lib/password";
 import { superAdminEmail, superAdminPassword } from "@/lib/super-admin-account";
@@ -69,6 +70,7 @@ type Memory = {
   users: StaffUser[];
   announcements: AnnouncementRecord[];
   homeIcons: HomeIconRecord[];
+  navItems: NavMenuItemRecord[];
   communityGroups: CommunityGroup[];
   communityEvents: CommunityEvent[];
   mailOutbox: MailOutboxRecord[];
@@ -216,6 +218,7 @@ export function memoryStore(): Memory {
         },
       ],
       homeIcons: DEFAULT_HOME_ICONS.map((item) => ({ ...item, id: `icon-${item.iconKey}` })),
+      navItems: structuredClone(DEFAULT_NAV_ITEMS_EN),
       communityGroups: structuredClone(COMMUNITY_GROUPS),
       communityEvents: structuredClone(COMMUNITY_EVENTS),
       mailOutbox: [],
@@ -225,6 +228,7 @@ export function memoryStore(): Memory {
   const store = globalForMemory.__mhStore;
   store.mailOutbox ??= [];
   store.passwordResets ??= [];
+  store.navItems ??= structuredClone(DEFAULT_NAV_ITEMS_EN);
   return store;
 }
 

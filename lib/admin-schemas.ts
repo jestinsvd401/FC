@@ -107,6 +107,20 @@ export const heroMediaSchema = z.object({
   mediaKind: z.enum(["image", "video"]),
 });
 
+export const navMenuItemSchema = z.object({
+  id: z.string().min(1).max(80).optional(),
+  groupId: z.enum(["about", "news", "services", "international", "support"]),
+  label: z.string().min(1).max(80),
+  kind: z.enum(["INTERNAL", "EXTERNAL", "ACTION", "DOCUMENT"]),
+  target: z.string().min(1).max(400),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  enabled: z.boolean().default(true),
+});
+
+export const navMenuDeleteSchema = z.object({
+  id: z.string().min(1),
+});
+
 export const homeIconPatchSchema = z.object({
   id: z.string().min(1).optional(),
   iconKey: z.enum([

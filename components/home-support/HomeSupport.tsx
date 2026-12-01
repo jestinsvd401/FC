@@ -64,7 +64,7 @@ export function HomeSupport() {
               <button
                 type="button"
                 onClick={() => setOpenId(openId === guide.id ? null : guide.id)}
-                className="group flex min-h-20 w-full items-center justify-between gap-3 px-4 py-4 text-left text-2xl font-black"
+                className="icon-hover group flex min-h-20 w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left text-2xl font-black"
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <Globe className="size-8 shrink-0" strokeWidth={2.5} aria-hidden />

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ArrowLeft, Home, X } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { isVisitIntent, intentFromPath } from "@/lib/visit-intents";
+import { iconHoverClass } from "@/lib/icon-hover";
 import { isLocale } from "@/lib/staff-roles";
 
 function FlowChromeInner() {
@@ -98,7 +99,7 @@ function FlowBar({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+            className={`inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 ${iconHoverClass}`}
           >
             <ArrowLeft className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
             {backLabel}
@@ -106,7 +107,7 @@ function FlowBar({
         ) : (
           <Link
             href={backHref}
-            className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+            className={`inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 bg-amber-300 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 ${iconHoverClass}`}
           >
             <ArrowLeft className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
             {backLabel}
@@ -114,14 +115,14 @@ function FlowBar({
         )}
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-zinc-200 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+            className={`inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 bg-zinc-200 px-2 text-sm font-black text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 ${iconHoverClass}`}
         >
           <X className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
           {closeLabel}
         </Link>
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 border-zinc-950 bg-zinc-950 px-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+          className={`inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border-4 bg-zinc-950 px-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950 ${iconHoverClass}`}
         >
           <Home className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
           {homeLabel}

@@ -106,7 +106,7 @@ export function SafetyGuides() {
                   className="group flex min-h-24 w-full items-center gap-4 px-4 py-4 text-left"
                 >
                   <span
-                    className={`flex size-16 shrink-0 items-center justify-center rounded-2xl border-4 border-zinc-950 ${meta.iconWrap}`}
+                    className={`icon-hover flex size-16 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-4 ${meta.iconWrap}`}
                     aria-hidden
                   >
                     <Icon className="size-9" strokeWidth={2.4} />
