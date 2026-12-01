@@ -4,6 +4,7 @@ import { mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { memoryStore, newId, type StaffUser } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
 import type {
+  ChatHistoryItem,
   ChatMessageRecord,
   ChatSessionRecord,
   CheckInRecord,
@@ -627,6 +628,56 @@ export async function listStaffInbox(staff: {
         : session.assigneeId === staff.id || session.volunteerId === staff.id,
     );
     return { items, source: "catalog" as const };
+  }
+}
+
+export async function listUserHistory(
+  workerId: string,
+  visitorKey?: string | null,
+): Promise<{ items: ChatHistoryItem[]; source: "postgres" | "catalog" }> {
+  const ids = new Set<string>([workerId]);
+  if (visitorKey) {
+    try {
+      const anon = await prisma.user.findUnique({
+        where: { email: visitorEmail(visitorKey) },
+        select: { id: true },
+      });
+      if (anon?.id) ids.add(anon.id);
+    } catch (error) {
+      if (!isMissingDatabase(error)) console.error("listUserHistory visitor", error);
+      const anon = memoryStore().users.find((user) => user.email === visitorEmail(visitorKey));
+      if (anon) ids.add(anon.id);
+    }
+  }
+  const workerIds = [...ids];
+  try {
+    const rows = await prisma.chatSession.findMany({
+      where: { workerId: { in: workerIds } },
+      orderBy: { createdAt: "desc" },
+      take: 80,
+      include: {
+        ...sessionInclude,
+        messages: { orderBy: { createdAt: "asc" } },
+      },
+    });
+    return {
+      source: "postgres",
+      items: rows.map((row) => ({
+        ...mapSession(row),
+        fromVisitor: row.workerId !== workerId,
+        messages: row.messages.map(mapMessage),
+      })),
+    };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listUserHistory", error);
+    const items = memoryStore()
+      .sessions.filter((session) => workerIds.includes(session.workerId))
+      .map((session) => ({
+        ...session,
+        fromVisitor: session.workerId !== workerId,
+        messages: memoryStore().messages.filter((item) => item.sessionId === session.id),
+      }));
+    return { items, source: "catalog" };
   }
 }
 

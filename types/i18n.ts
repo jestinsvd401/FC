@@ -247,6 +247,13 @@ export type Dictionary = {
     userAccountHint: string;
     pickLogin: string;
     myChats: string;
+    activityHistory: string;
+    activityHistoryHint: string;
+    youSent: string;
+    staffReplied: string;
+    continueChat: string;
+    noHistory: string;
+    anonymousSession: string;
     contactStaff: string;
     servicesTitle: string;
     queueStatus: string;

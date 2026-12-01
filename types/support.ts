@@ -42,6 +42,11 @@ export type ChatSessionRecord = {
   createdAt: string;
 };
 
+export type ChatHistoryItem = ChatSessionRecord & {
+  messages: ChatMessageRecord[];
+  fromVisitor?: boolean;
+};
+
 export type ChatMessageRecord = {
   id: string;
   sessionId: string;
