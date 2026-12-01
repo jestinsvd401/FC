@@ -74,9 +74,9 @@ function mapSession(
     admittedMatch: row.admittedMatch ?? false,
     kindMatch: row.kindMatch ?? false,
     linkageOk: row.linkageOk ?? false,
-    staffEmail: row.volunteer?.email ?? null,
-    staffName: row.volunteer?.displayName ?? null,
-    staffRole: row.volunteer?.role ?? null,
+    staffEmail: row.assignee?.email ?? row.volunteer?.email ?? null,
+    staffName: row.assignee?.displayName ?? row.volunteer?.displayName ?? null,
+    staffRole: row.assignee?.role ?? row.volunteer?.role ?? null,
     workerEmail: row.worker?.email ?? null,
     workerName: row.worker?.displayName ?? null,
     workerRole: row.worker?.role ?? null,
@@ -96,14 +96,48 @@ function isAnonymousEmail(email: string | null | undefined) {
   return Boolean(email && email.startsWith(ANON_PREFIX) && email.endsWith(ANON_DOMAIN));
 }
 
-async function pickAdmittedAdmin() {
+const adminSelect = {
+  id: true,
+  email: true,
+  displayName: true,
+  role: true,
+  staffStatus: true,
+  languagePref: true,
+  deskKind: true,
+} as const;
+
+function memoryAdmins() {
+  const admitted = memoryStore().users.filter(
+    (user) => user.role === "ADMIN" && user.staffStatus === "ADMITTED",
+  );
+  if (admitted.length > 0) return admitted;
+  return memoryStore().users.filter((user) => user.role === "ADMIN" && user.staffStatus !== "REJECTED");
+}
+
+async function listAdmittedAdmins() {
   try {
-    const admins = await prisma.user.findMany({
+    const admitted = await prisma.user.findMany({
       where: { role: Role.ADMIN, staffStatus: StaffStatus.ADMITTED },
       orderBy: { createdAt: "asc" },
-      select: { id: true, email: true, displayName: true, role: true, staffStatus: true, languagePref: true, deskKind: true },
+      select: adminSelect,
     });
-    if (admins.length === 0) return null;
+    if (admitted.length > 0) return admitted;
+    return prisma.user.findMany({
+      where: { role: Role.ADMIN, staffStatus: { not: StaffStatus.REJECTED } },
+      orderBy: { createdAt: "asc" },
+      select: adminSelect,
+    });
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listAdmittedAdmins", error);
+    return memoryAdmins();
+  }
+}
+
+async function pickAdmittedAdmin() {
+  const admins = await listAdmittedAdmins();
+  if (admins.length === 0) return null;
+  if (admins.length === 1) return admins[0];
+  try {
     const last = await prisma.chatSession.findFirst({
       where: { assignee: { role: Role.ADMIN } },
       orderBy: { createdAt: "desc" },
@@ -113,10 +147,6 @@ async function pickAdmittedAdmin() {
     return admins[(idx + 1) % admins.length] ?? admins[0];
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("pickAdmittedAdmin", error);
-    const admins = memoryStore().users.filter(
-      (user) => user.role === "ADMIN" && user.staffStatus === "ADMITTED",
-    );
-    if (admins.length === 0) return null;
     const last = memoryStore().sessions.find(
       (session) =>
         session.assigneeId &&
@@ -124,6 +154,44 @@ async function pickAdmittedAdmin() {
     );
     const idx = last?.assigneeId ? admins.findIndex((admin) => admin.id === last.assigneeId) : -1;
     return admins[(idx + 1) % admins.length] ?? admins[0];
+  }
+}
+
+async function attachAdmin(session: {
+  id: string;
+  assigneeId?: string | null;
+  volunteerId?: string | null;
+}): Promise<ChatSessionRecord | null> {
+  if (session.assigneeId) return null;
+  const admin = await pickAdmittedAdmin();
+  if (!admin) return null;
+  try {
+    const row = await prisma.chatSession.update({
+      where: { id: session.id },
+      data: {
+        assigneeId: admin.id,
+        volunteerId: session.volunteerId ?? admin.id,
+        status: ChatStatus.ACTIVE,
+        admittedMatch: true,
+        linkageOk: true,
+      },
+      include: sessionInclude,
+    });
+    return mapSession(row);
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("attachAdmin", error);
+    const memory = memoryStore().sessions.find((item) => item.id === session.id);
+    if (!memory) return null;
+    memory.assigneeId = admin.id;
+    memory.volunteerId = memory.volunteerId ?? admin.id;
+    memory.status = "ACTIVE";
+    memory.linkageOk = true;
+    memory.assigneeEmail = admin.email;
+    memory.assigneeName = admin.displayName;
+    memory.staffEmail = admin.email;
+    memory.staffName = admin.displayName;
+    memory.staffRole = admin.role;
+    return memory;
   }
 }
 
@@ -176,6 +244,9 @@ export async function listVisitOptions(language: string) {
       },
       _count: { _all: true },
     });
+    const adminCount = await prisma.user.count({
+      where: { role: Role.ADMIN, staffStatus: { not: StaffStatus.REJECTED } },
+    });
     const counts = Object.fromEntries(rows.map((row) => [row.deskKind, row._count._all])) as Record<
       string,
       number
@@ -191,23 +262,28 @@ export async function listVisitOptions(language: string) {
     return {
       language,
       source: "postgres" as const,
-      options: kinds.map((kind) => ({
-        kind,
-        staffCount: counts[kind] ?? 0,
-        available: (counts[kind] ?? 0) > 0,
-        waitingCount: waiting[kind] ?? 0,
-      })),
+      options: kinds.map((kind) => {
+        const staffCount = (counts[kind] ?? 0) + adminCount;
+        return {
+          kind,
+          staffCount,
+          available: staffCount > 0,
+          waitingCount: waiting[kind] ?? 0,
+        };
+      }),
     };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listVisitOptions", error);
+    const adminCount = memoryAdmins().length;
     const options = kinds.map((kind) => {
-      const staffCount = memoryStore().users.filter(
+      const deskCount = memoryStore().users.filter(
         (user) =>
           user.role === "LANGUAGE_STAFF" &&
           user.staffStatus === "ADMITTED" &&
           user.languagePref === language &&
           mapDeskKind(user.deskKind) === kind,
       ).length;
+      const staffCount = deskCount + adminCount;
       const waitingCount = memoryStore().sessions.filter(
         (session) =>
           session.language === language &&
@@ -312,38 +388,26 @@ export async function createChatSession(
       orderBy: { createdAt: "desc" },
       include: sessionInclude,
     });
-    if (open) return { session: mapSession(open), source: "postgres" };
-    const anonymous = !workerId || isAnonymousEmail(worker.email);
-    if (anonymous) {
-      const admin = await pickAdmittedAdmin();
-      const row = await prisma.chatSession.create({
-        data: {
-          workerId: worker.id,
-          volunteerId: null,
-          assigneeId: admin?.id ?? null,
-          language,
-          serviceKind: kind as DeskKind,
-          status: admin ? ChatStatus.ACTIVE : ChatStatus.PENDING,
-          languageMatch: true,
-          admittedMatch: Boolean(admin),
-          kindMatch: true,
-          linkageOk: Boolean(admin),
-        },
-        include: sessionInclude,
-      });
-      return { session: mapSession(row), source: "postgres" };
+    if (open) {
+      const repaired = await attachAdmin(open);
+      return { session: repaired ?? mapSession(open), source: "postgres" };
     }
-    const staff = await findAdmittedStaff(language, kind);
-    const flags = verifyLinkage(staff, language, kind);
+    const admin = await pickAdmittedAdmin();
+    const deskStaff = await findAdmittedStaff(language, kind);
+    const flags = verifyLinkage(deskStaff, language, kind);
+    const correspondent = admin ?? (flags.linkageOk ? deskStaff : null);
     const row = await prisma.chatSession.create({
       data: {
         workerId: worker.id,
-        volunteerId: flags.linkageOk && staff ? staff.id : null,
-        assigneeId: flags.linkageOk && staff ? staff.id : null,
+        volunteerId: correspondent?.id ?? null,
+        assigneeId: correspondent?.id ?? null,
         language,
         serviceKind: kind as DeskKind,
-        status: flags.linkageOk ? ChatStatus.ACTIVE : ChatStatus.PENDING,
-        ...flags,
+        status: correspondent ? ChatStatus.ACTIVE : ChatStatus.PENDING,
+        languageMatch: Boolean(admin) || flags.languageMatch,
+        admittedMatch: Boolean(admin) || flags.admittedMatch,
+        kindMatch: Boolean(admin) || flags.kindMatch,
+        linkageOk: Boolean(correspondent),
       },
       include: sessionInclude,
     });
@@ -362,22 +426,24 @@ export async function createChatSession(
         session.serviceKind === kind &&
         (session.status === "PENDING" || session.status === "ACTIVE"),
     );
-    if (open) return { session: open, source: "catalog" };
-    const anonymous = !workerId || isAnonymousEmail(visitor?.email);
-    const admin = anonymous ? await pickAdmittedAdmin() : null;
-    const assigned = anonymous ? admin : flags.linkageOk ? staff : null;
+    if (open) {
+      const repaired = await attachAdmin(open);
+      return { session: repaired ?? open, source: "catalog" };
+    }
+    const admin = await pickAdmittedAdmin();
+    const assigned = admin ?? (flags.linkageOk ? staff : null);
     const session: ChatSessionRecord = {
       id: newId(),
       workerId: workerId || visitorKey,
-      volunteerId: anonymous ? null : flags.linkageOk && staff ? staff.id : null,
+      volunteerId: assigned?.id ?? null,
       assigneeId: assigned?.id ?? null,
       volunteerAlias: assigned?.displayName ?? "Assigned staff",
       language,
       serviceKind: kind,
       status: assigned ? "ACTIVE" : "PENDING",
-      languageMatch: anonymous ? true : flags.languageMatch,
-      admittedMatch: anonymous ? Boolean(admin) : flags.admittedMatch,
-      kindMatch: anonymous ? true : flags.kindMatch,
+      languageMatch: Boolean(admin) || flags.languageMatch,
+      admittedMatch: Boolean(admin) || flags.admittedMatch,
+      kindMatch: Boolean(admin) || flags.kindMatch,
       linkageOk: Boolean(assigned),
       staffEmail: assigned?.email ?? null,
       staffName: assigned?.displayName ?? null,
@@ -517,6 +583,24 @@ export async function listStaffInbox(staff: {
     OR: [{ assigneeId: staff.id }, { volunteerId: staff.id }],
   };
   try {
+    if (staff.role === "ADMIN") {
+      const admins = await listAdmittedAdmins();
+      if (admins.length === 1 && admins[0]?.id === staff.id) {
+        await prisma.chatSession.updateMany({
+          where: {
+            assigneeId: null,
+            status: { in: [ChatStatus.PENDING, ChatStatus.ACTIVE] },
+          },
+          data: {
+            assigneeId: staff.id,
+            volunteerId: staff.id,
+            status: ChatStatus.ACTIVE,
+            admittedMatch: true,
+            linkageOk: true,
+          },
+        });
+      }
+    }
     const rows = await prisma.chatSession.findMany({
       where: staff.role === "SUPER_ADMIN" ? {} : assignedOnly,
       orderBy: { createdAt: "desc" },
@@ -526,6 +610,17 @@ export async function listStaffInbox(staff: {
     return { items: rows.map(mapSession), source: "postgres" as const };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listStaffInbox", error);
+    const admins = memoryAdmins();
+    if (staff.role === "ADMIN" && admins.length === 1 && admins[0]?.id === staff.id) {
+      for (const session of memoryStore().sessions) {
+        if (!session.assigneeId && (session.status === "PENDING" || session.status === "ACTIVE")) {
+          session.assigneeId = staff.id;
+          session.volunteerId = session.volunteerId ?? staff.id;
+          session.status = "ACTIVE";
+          session.linkageOk = true;
+        }
+      }
+    }
     const items = memoryStore().sessions.filter((session) =>
       staff.role === "SUPER_ADMIN"
         ? true
@@ -582,9 +677,9 @@ export async function listChatTraces() {
         workerEmail: worker?.email ?? session.workerEmail ?? null,
         workerName: worker?.displayName ?? session.workerName ?? null,
         workerRole: worker?.role ?? session.workerRole ?? null,
-        staffEmail: staff?.email ?? session.staffEmail ?? null,
-        staffName: staff?.displayName ?? session.staffName ?? null,
-        staffRole: staff?.role ?? session.staffRole ?? null,
+        staffEmail: assignee?.email ?? staff?.email ?? session.staffEmail ?? null,
+        staffName: assignee?.displayName ?? staff?.displayName ?? session.staffName ?? null,
+        staffRole: assignee?.role ?? staff?.role ?? session.staffRole ?? null,
         assigneeEmail: assignee?.email ?? session.assigneeEmail ?? null,
         assigneeName: assignee?.displayName ?? session.assigneeName ?? null,
         messages: memoryStore().messages.filter((item) => item.sessionId === session.id),
