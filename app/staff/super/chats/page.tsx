@@ -73,6 +73,9 @@ export default function SuperChatTracesPage() {
                 {item.staffRole ? ` · ${item.staffRole}` : ""}
                 {item.staffEmail && item.staffName ? ` · ${item.staffEmail}` : ""}
               </p>
+              <p className="text-sm font-bold break-all">
+                {dictionary.staff.administrators}: {item.assigneeName || item.assigneeEmail || item.assigneeId || "unassigned"}
+              </p>
               <p className="text-sm font-bold">
                 {dictionary.chat.langMatch}:{item.languageMatch ? "Y" : "N"} ·{" "}
                 {dictionary.chat.admittedMatch}:{item.admittedMatch ? "Y" : "N"} ·{" "}

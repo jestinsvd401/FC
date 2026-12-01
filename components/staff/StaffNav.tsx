@@ -32,7 +32,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
     { href: "/account", label: dictionary.staff.userAccount, show: role === "WORKER" },
     { href: "/staff", label: dictionary.staff.officeTitle, show: role !== "WORKER" },
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
-    { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN"), icon: ClipboardCheck },
+    { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN" || role === "ADMIN"), icon: ClipboardCheck },
     { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: LayoutDashboard },
     { href: "/admin/media", label: dictionary.admin.media, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
   ];

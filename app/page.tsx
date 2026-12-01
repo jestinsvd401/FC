@@ -119,11 +119,11 @@ export default function HomePage() {
         <HeroBackdrop src={hero?.mediaUrl ?? null} kind={hero?.mediaKind ?? "video"} />
         <div className="absolute inset-0 bg-zinc-950/20" />
         <div className="relative flex min-h-[22rem] items-center justify-center p-4 sm:min-h-[28rem] sm:p-8">
-          <div className="w-full max-w-3xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-4 py-6 text-center shadow-[6px_6px_0_#09090b] sm:px-8 sm:py-10">
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-zinc-950 sm:text-6xl">
+          <div className="w-full max-w-xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-3 py-3 text-center shadow-[4px_4px_0_#09090b] sm:px-5 sm:py-4">
+            <h1 className="text-2xl font-black leading-tight tracking-tight text-zinc-950 sm:text-3xl">
               At Your Service 24/7
             </h1>
-            <p className="mt-4 text-xl font-black leading-snug text-white [text-shadow:0_2px_0_#09090b,2px_2px_0_#09090b] sm:text-3xl">
+            <p className="mt-2 text-sm font-black leading-snug text-white [text-shadow:0_1px_0_#09090b,1px_1px_0_#09090b] sm:text-base">
               Serving the migrants in Taiwan- Especially for their physical and mental health
             </p>
           </div>

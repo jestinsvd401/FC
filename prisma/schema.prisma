@@ -55,6 +55,7 @@ model User {
 
   workerChatSessions    ChatSession[] @relation("ChatSessionWorker")
   volunteerChatSessions ChatSession[] @relation("ChatSessionVolunteer")
+  assignedChatSessions  ChatSession[] @relation("ChatSessionAssignee")
   checkIns              CheckIn[]
 
   @@index([role, staffStatus])
@@ -89,6 +90,7 @@ model ChatSession {
   id             String     @id @default(cuid())
   workerId       String
   volunteerId    String?
+  assigneeId     String?    @map("assignee_id")
   language       String     @default("en")
   serviceKind    DeskKind   @default(COUNSELOR) @map("service_kind")
   status         ChatStatus
@@ -100,10 +102,12 @@ model ChatSession {
 
   worker    User          @relation("ChatSessionWorker", fields: [workerId], references: [id])
   volunteer User?         @relation("ChatSessionVolunteer", fields: [volunteerId], references: [id])
+  assignee  User?         @relation("ChatSessionAssignee", fields: [assigneeId], references: [id])
   messages  ChatMessage[]
 
   @@index([workerId])
   @@index([volunteerId])
+  @@index([assigneeId])
   @@index([language, serviceKind, status])
   @@map("chat_sessions")
 }

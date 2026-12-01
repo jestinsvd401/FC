@@ -272,6 +272,7 @@ const tl: Dictionary = {
     queueTitle: "I-admit ang staff",
     queueEmpty: "Walang tumutugmang staff account.",
     deskTitle: "Language desk",
+    assignedChatsHint: "Mga chat na naka-assign sa iyo lang. Nakikita pa rin ng Super Admin ang lahat ng traces.",
     deskIntro: "Ito ang iyong language platform. I-update ang profile anytime.",
     signUpTitle: "Staff registration",
     signUpHint: "Gumawa ng account. Tumanggap ang Super Admin ng verification email bago i-admit ang administrators at language staff.",

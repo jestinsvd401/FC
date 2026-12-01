@@ -271,6 +271,7 @@ const id: Dictionary = {
     queueTitle: "Terima staf",
     queueEmpty: "Tidak ada akun staf yang cocok.",
     deskTitle: "Meja bahasa",
+    assignedChatsHint: "Hanya chat yang ditugaskan kepada Anda. Super Admin tetap melihat semua jejak.",
     deskIntro: "Ini platform bahasa Anda. Perbarui profil kapan saja.",
     signUpTitle: "Pendaftaran staf",
     signUpHint: "Buat akun. Super Admin menerima email verifikasi lalu menerima administrator dan staf bahasa.",

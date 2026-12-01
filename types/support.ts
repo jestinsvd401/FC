@@ -22,6 +22,7 @@ export type ChatSessionRecord = {
   id: string;
   workerId: string;
   volunteerId: string | null;
+  assigneeId: string | null;
   volunteerAlias: string;
   language: string;
   serviceKind: DeskKindName;
@@ -36,6 +37,8 @@ export type ChatSessionRecord = {
   workerEmail?: string | null;
   workerName?: string | null;
   workerRole?: string | null;
+  assigneeEmail?: string | null;
+  assigneeName?: string | null;
   createdAt: string;
 };
 

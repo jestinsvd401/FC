@@ -57,6 +57,13 @@ export default function AdminDashboardPage() {
         ))}
       </div>
       <Link
+        href="/staff/desk"
+        className="block rounded-2xl border-4 border-zinc-950 bg-emerald-800 p-4 font-black text-white"
+      >
+        {dictionary.staff.deskTitle}
+        <span className="mt-1 block text-sm font-semibold">{dictionary.staff.assignedChatsHint}</span>
+      </Link>
+      <Link
         href="/admin/media"
         className="block rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 font-black"
       >
