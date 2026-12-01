@@ -7,6 +7,12 @@ import {
   type HomeIconKey,
   type HomeIconRecord,
 } from "@/lib/home-icons";
+import {
+  DEFAULT_NAV_ITEMS_EN,
+  isNavGroupId,
+  isNavLinkKind,
+  type NavMenuItemRecord,
+} from "@/lib/org-nav";
 import { memoryStore, newId } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
 import type { AnnouncementRecord, CommunityEvent, CommunityGroup } from "@/types/support";
@@ -376,6 +382,103 @@ export async function saveHomeIcon(input: Omit<HomeIconRecord, "id"> & { id?: st
     existing.hintOverride = input.hintOverride;
     existing.sortOrder = input.sortOrder;
     return { item: existing, source: "catalog" as const };
+  }
+}
+
+function mapNavItem(row: {
+  id: string;
+  groupId: string;
+  label: string;
+  kind: string;
+  target: string;
+  sortOrder: number;
+  enabled: boolean;
+}): NavMenuItemRecord | null {
+  if (!isNavGroupId(row.groupId) || !isNavLinkKind(row.kind)) return null;
+  return {
+    id: row.id,
+    groupId: row.groupId,
+    label: row.label,
+    kind: row.kind,
+    target: row.target,
+    sortOrder: row.sortOrder,
+    enabled: row.enabled,
+  };
+}
+
+export async function listNavMenu() {
+  try {
+    let rows = await prisma.navMenuItem.findMany({ orderBy: [{ groupId: "asc" }, { sortOrder: "asc" }] });
+    if (rows.length === 0) {
+      await prisma.navMenuItem.createMany({
+        data: DEFAULT_NAV_ITEMS_EN.map((item) => ({
+          id: item.id,
+          groupId: item.groupId,
+          label: item.label,
+          kind: item.kind,
+          target: item.target,
+          sortOrder: item.sortOrder,
+          enabled: item.enabled,
+        })),
+      });
+      rows = await prisma.navMenuItem.findMany({ orderBy: [{ groupId: "asc" }, { sortOrder: "asc" }] });
+    }
+    return rows.map(mapNavItem).filter((item): item is NavMenuItemRecord => item !== null);
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listNavMenu", error);
+    const store = memoryStore();
+    if (store.navItems.length === 0) store.navItems = structuredClone(DEFAULT_NAV_ITEMS_EN);
+    return [...store.navItems].sort((a, b) => a.groupId.localeCompare(b.groupId) || a.sortOrder - b.sortOrder);
+  }
+}
+
+export async function saveNavMenuItem(input: Omit<NavMenuItemRecord, "id"> & { id?: string }) {
+  if (!isNavGroupId(input.groupId) || !isNavLinkKind(input.kind)) {
+    return { item: null, source: "catalog" as const };
+  }
+  const data = {
+    groupId: input.groupId,
+    label: input.label,
+    kind: input.kind,
+    target: input.target,
+    sortOrder: input.sortOrder,
+    enabled: input.enabled,
+  };
+  try {
+    const row = input.id
+      ? await prisma.navMenuItem.update({ where: { id: input.id }, data })
+      : await prisma.navMenuItem.create({ data: { id: newId(), ...data } });
+    return { item: mapNavItem(row), source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("saveNavMenuItem", error);
+    const store = memoryStore();
+    if (store.navItems.length === 0) store.navItems = structuredClone(DEFAULT_NAV_ITEMS_EN);
+    const existing = input.id ? store.navItems.find((item) => item.id === input.id) : undefined;
+    if (!existing) {
+      const item: NavMenuItemRecord = { ...input, groupId: input.groupId, kind: input.kind, id: input.id ?? newId() };
+      store.navItems.push(item);
+      return { item, source: "catalog" as const };
+    }
+    existing.groupId = input.groupId;
+    existing.label = input.label;
+    existing.kind = input.kind;
+    existing.target = input.target;
+    existing.sortOrder = input.sortOrder;
+    existing.enabled = input.enabled;
+    return { item: existing, source: "catalog" as const };
+  }
+}
+
+export async function deleteNavMenuItem(id: string) {
+  try {
+    await prisma.navMenuItem.delete({ where: { id } });
+    return { ok: true, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("deleteNavMenuItem", error);
+    const store = memoryStore();
+    const before = store.navItems.length;
+    store.navItems = store.navItems.filter((item) => item.id !== id);
+    return { ok: store.navItems.length < before, source: "catalog" as const };
   }
 }
 

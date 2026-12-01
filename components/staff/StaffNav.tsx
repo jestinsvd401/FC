@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ClipboardCheck, IdCard, LayoutDashboard, LogOut } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 export function StaffNav({ role, status }: { role?: string | null; status?: string | null }) {
   const pathname = usePathname();
@@ -50,7 +51,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
             <Link
               key={link.href}
               href={link.href}
-              className={`inline-flex min-h-12 items-center rounded-xl border-4 border-zinc-950 px-3 py-2 text-sm font-black ${
+              className={`inline-flex min-h-12 items-center rounded-xl border-4 px-3 py-2 text-sm font-black ${iconHoverClass} ${
                 active ? "bg-zinc-950 text-amber-300" : "bg-white hover:bg-amber-200"
               }`}
             >
@@ -61,7 +62,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
       <button
         type="button"
         onClick={() => void logout()}
-        className="inline-flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500"
+        className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
       >
         <LogOut className="size-5" strokeWidth={2.5} aria-hidden />
         {dictionary.admin.logout}

@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 type NavItem = {
   href: string;
@@ -47,7 +48,7 @@ export function BottomNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                  className={`group flex min-h-16 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] font-bold leading-tight min-[360px]:text-[11px] sm:text-xs ${
+                  className={`group flex min-h-16 flex-col items-center justify-center gap-0.5 border-y-2 border-transparent px-0.5 text-center text-[10px] font-bold leading-tight min-[360px]:text-[11px] sm:text-xs ${iconHoverClass} ${
                   active
                     ? "bg-amber-300 text-zinc-950"
                     : "text-white hover:bg-zinc-800 hover:text-amber-300"

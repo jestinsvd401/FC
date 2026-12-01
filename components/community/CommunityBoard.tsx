@@ -71,7 +71,7 @@ export function CommunityBoard() {
             key={key}
             type="button"
             onClick={() => toggle(key)}
-            className={`group mt-2 flex min-h-14 w-full items-center justify-between rounded-xl border-4 border-zinc-950 px-4 text-left text-base font-black ${
+            className={`icon-hover group mt-2 flex min-h-14 w-full cursor-pointer items-center justify-between rounded-xl border-4 px-4 text-left text-base font-black ${
               privacy[key] ? "bg-emerald-800 text-white" : "bg-zinc-100 text-zinc-950 hover:bg-amber-200"
             }`}
           >

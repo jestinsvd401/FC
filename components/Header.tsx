@@ -5,12 +5,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Archivo_Black } from "next/font/google";
-import { ChevronDown, ExternalLink, Home, LogIn, Menu, PanelTopClose } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Globe,
+  HandHeart,
+  HeartHandshake,
+  Home,
+  Info,
+  LogIn,
+  Menu,
+  Newspaper,
+  PanelTopClose,
+} from "lucide-react";
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NavMenuLink } from "@/components/NavMenuLink";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 import { loginOptions } from "@/lib/login-options";
-import { orgNav } from "@/lib/org-nav";
+import { orgNav, type NavMenuItemRecord } from "@/lib/org-nav";
 
 const wordmark = Archivo_Black({
   weight: "400",
@@ -23,7 +37,8 @@ const OFFICIAL_SITE = "https://global.goh.org.tw/migrants/";
 export function Header() {
   const { dictionary } = useLanguage();
   const pathname = usePathname();
-  const groups = orgNav(dictionary);
+  const [cmsItems, setCmsItems] = useState<NavMenuItemRecord[] | undefined>(undefined);
+  const groups = orgNav(dictionary, cmsItems);
   const [menuOpen, setMenuOpen] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [officeOpen, setOfficeOpen] = useState(false);
@@ -38,6 +53,13 @@ export function Header() {
     setOpenGroup(null);
     setOfficeOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    void fetch("/api/nav-menu")
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((data: { items?: NavMenuItemRecord[] }) => setCmsItems(data.items ?? []))
+      .catch(() => setCmsItems(undefined));
+  }, []);
 
   function toggleMenu() {
     setMenuOpen((open) => {
@@ -62,7 +84,7 @@ export function Header() {
             href={OFFICIAL_SITE}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border-2 border-amber-300 bg-amber-300 px-2 text-xs font-black text-zinc-950 hover:bg-white"
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border-2 border-amber-300 bg-amber-300 px-2 text-xs font-black text-zinc-950 hover:bg-white ${iconHoverClass}`}
           >
             {dictionary.nav.officialSite}
             <ExternalLink className="size-3.5" strokeWidth={2.5} aria-hidden />
@@ -78,7 +100,7 @@ export function Header() {
               setOfficeOpen((open) => !open);
               setOpenGroup(null);
             }}
-            className="relative block size-16 overflow-hidden rounded-full border-4 border-zinc-950 bg-white shadow-[3px_3px_0_#09090b] sm:size-20"
+            className={`relative block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[3px_3px_0_#09090b] sm:size-20 ${iconHoverClass}`}
             aria-expanded={officeOpen}
             aria-haspopup="dialog"
             title={dictionary.staff.officeTitle}
@@ -141,7 +163,7 @@ export function Header() {
           <button
             type="button"
             onClick={toggleMenu}
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 border-zinc-950 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 ${iconHoverClass}`}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
             title={menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}
@@ -165,7 +187,7 @@ export function Header() {
                   <Link
                     href="/"
                     title={dictionary.nav.home}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
                       pathname === "/"
                         ? "bg-zinc-950 text-amber-300"
                         : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
@@ -179,17 +201,36 @@ export function Header() {
               {groups.map((group) => {
                 const active = pathname === group.href || pathname.startsWith(`${group.href}/`);
                 const expanded = openGroup === group.id;
+                const GroupIcon =
+                  group.id === "about"
+                    ? Info
+                    : group.id === "news"
+                      ? Newspaper
+                      : group.id === "services"
+                        ? HeartHandshake
+                        : group.id === "international"
+                          ? Globe
+                          : HandHeart;
                 return (
-                  <li key={group.id} className="relative shrink-0">
+                  <li
+                    key={group.id}
+                    className="relative shrink-0"
+                    onMouseEnter={() => {
+                      setOpenGroup(group.id);
+                      setOfficeOpen(false);
+                    }}
+                    onMouseLeave={() => setOpenGroup((current) => (current === group.id ? null : current))}
+                  >
                     <div className="flex">
                       <Link
                         href={group.href}
-                        className={`inline-flex min-h-11 items-center rounded-l-xl border-4 border-r-0 border-zinc-950 px-3 text-sm font-black ${
+                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-l-xl border-4 border-r-0 px-3 text-sm font-black ${iconHoverClass} ${
                           active
                             ? "bg-zinc-950 text-amber-300"
                             : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
                         }`}
                       >
+                        <GroupIcon className="size-5" strokeWidth={2.5} aria-hidden />
                         {group.label}
                       </Link>
                       <button
@@ -201,14 +242,14 @@ export function Header() {
                           setOpenGroup(expanded ? null : group.id);
                           setOfficeOpen(false);
                         }}
-                        className={`inline-flex min-h-11 items-center rounded-r-xl border-4 border-zinc-950 px-2 ${
+                        className={`inline-flex min-h-11 items-center rounded-r-xl border-4 px-2 ${iconHoverClass} ${
                           expanded || active
                             ? "bg-zinc-950 text-amber-300"
                             : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
                         }`}
                       >
                         <ChevronDown
-                          className={`size-5 transition ${expanded ? "rotate-180" : ""}`}
+                          className={`mh-icon-chevron size-5 transition ${expanded ? "rotate-180" : ""}`}
                           strokeWidth={2.5}
                           aria-hidden
                         />
@@ -220,15 +261,13 @@ export function Header() {
                         className="absolute left-0 z-50 mt-1 min-w-[16rem] rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
                       >
                         {group.items.map((item) => (
-                          <li key={item.href} role="none">
-                            <Link
-                              role="menuitem"
-                              href={item.href}
-                              onClick={() => setOpenGroup(null)}
-                              className="block min-h-11 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                            >
-                              {item.label}
-                            </Link>
+                          <li key={item.id} role="none">
+                            <NavMenuLink
+                              kind={item.kind}
+                              target={item.target}
+                              label={item.label}
+                              onDone={() => setOpenGroup(null)}
+                            />
                           </li>
                         ))}
                       </ul>
@@ -242,7 +281,7 @@ export function Header() {
                 <Link
                   href="/staff/login"
                   title={dictionary.nav.loginArea}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
                     pathname.startsWith("/staff") || pathname.startsWith("/admin") || pathname.startsWith("/account")
                       ? "bg-zinc-950 text-amber-300"
                       : "bg-zinc-950 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
@@ -260,7 +299,7 @@ export function Header() {
                     setOpenGroup(openGroup === "login" ? null : "login");
                     setOfficeOpen(false);
                   }}
-                  className="ml-1 inline-flex min-h-11 items-center rounded-xl border-4 border-zinc-950 bg-zinc-950 px-2 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+                  className={`ml-1 inline-flex min-h-11 items-center rounded-xl border-4 bg-zinc-950 px-2 text-amber-300 hover:bg-amber-300 hover:text-zinc-950 ${iconHoverClass}`}
                 >
                   <ChevronDown
                     className={`size-5 transition ${openGroup === "login" ? "rotate-180" : ""}`}

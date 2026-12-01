@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 const LINKS: { href: string; key: "dashboard" | "media" | "clinics" | "guides" | "users"; icon: LucideIcon }[] = [
   { href: "/admin/dashboard", key: "dashboard", icon: LayoutDashboard },
@@ -52,7 +53,7 @@ export function AdminNav() {
           <Link
             key={link.href}
             href={link.href}
-            className={`group inline-flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 px-3 py-2 text-sm font-black ${
+            className={`group inline-flex min-h-12 items-center gap-2 rounded-xl border-4 px-3 py-2 text-sm font-black ${iconHoverClass} ${
               active ? "bg-zinc-950 text-amber-300" : "bg-white hover:bg-amber-200"
             }`}
           >
@@ -64,7 +65,7 @@ export function AdminNav() {
       <button
         type="button"
         onClick={() => void logout()}
-        className="group inline-flex min-h-12 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500"
+        className={`group inline-flex min-h-12 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
       >
         <LogOut className="size-5" strokeWidth={2.5} aria-hidden />
         {dictionary.admin.logout}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Flag, Mail } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 export function ActionArea({ compact = false }: { compact?: boolean }) {
   const { dictionary } = useLanguage();
@@ -35,7 +36,7 @@ export function ActionArea({ compact = false }: { compact?: boolean }) {
               key={item.href}
               href={item.href}
               title={item.label}
-              className={`inline-flex size-12 items-center justify-center rounded-xl border-4 border-zinc-950 ${item.tone} hover:brightness-110`}
+              className={`inline-flex size-12 items-center justify-center rounded-xl border-4 ${item.tone} hover:brightness-110 ${iconHoverClass}`}
             >
               <Icon className="size-6" strokeWidth={2.5} aria-hidden />
               <span className="sr-only">{item.label}</span>
@@ -54,10 +55,10 @@ export function ActionArea({ compact = false }: { compact?: boolean }) {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 border-zinc-950 px-3 py-3 shadow-[4px_4px_0_#09090b] ${item.tone}`}
+            className={`flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 px-3 py-3 shadow-[4px_4px_0_#09090b] ${iconHoverClass} ${item.tone}`}
           >
             <span
-              className={`flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-950 ${item.iconWrap}`}
+              className={`flex size-12 shrink-0 items-center justify-center rounded-xl border-2 ${iconHoverClass} ${item.iconWrap}`}
             >
               <Icon className="size-7" strokeWidth={2.5} aria-hidden />
             </span>

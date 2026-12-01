@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 
 const LINKS = [
   { href: "/staff/super", key: "hub" as const },
@@ -11,6 +12,7 @@ const LINKS = [
   { href: "/admin/media", key: "media" as const },
   { href: "/staff/super/content", key: "content" as const },
   { href: "/staff/super/home-icons", key: "homeIcons" as const },
+  { href: "/staff/super/nav", key: "navMenu" as const },
   { href: "/staff/super/people", key: "people" as const },
   { href: "/staff/super/mail", key: "mail" as const },
   { href: "/staff/super/chats", key: "traces" as const },
@@ -44,7 +46,7 @@ export function SuperHubNav() {
           <Link
             key={link.href}
             href={link.href}
-            className={`inline-flex min-h-11 items-center rounded-xl border-4 border-zinc-950 px-3 text-sm font-black ${
+            className={`inline-flex min-h-11 items-center rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
               active ? "bg-zinc-950 text-amber-300" : "bg-amber-300 text-zinc-950 hover:bg-amber-200"
             }`}
           >
@@ -55,7 +57,7 @@ export function SuperHubNav() {
       <button
         type="button"
         onClick={() => void logout()}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border-4 border-zinc-950 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500"
+        className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
       >
         <LogOut className="size-4" strokeWidth={2.5} aria-hidden />
         {dictionary.admin.logout}

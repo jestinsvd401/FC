@@ -13,6 +13,26 @@ export default function InternationalPage() {
         intro="Migrant Helpdesk coordinates language-first protection with partners across languages and borders."
         sections={[
           {
+            id: "taiwan-migrants-campaign",
+            title: dictionary.org.taiwanCampaign,
+            body: "Language-first worker education and helpdesk access in Taiwan. Super Admin can point this menu item to an internal page, an external partner site, an action, or a document.",
+          },
+          {
+            id: "network-of-women-shelters",
+            title: dictionary.org.womenShelters,
+            body: "Shelter and protection referrals stay on admitted desks. Menu links can open a partner site in a new tab when Super Admin sets an External Link.",
+          },
+          {
+            id: "capacity-building",
+            title: dictionary.org.capacityBuilding,
+            body: "Training for language staff, administrators, and community hosts. Super Admin admits each account before they appear in worker tools.",
+          },
+          {
+            id: "sister-organizations",
+            title: dictionary.org.sisterOrgs,
+            body: "Sister organizations can be listed as External Links. The default public link is the migrant program official site until Super Admin sets another URL.",
+          },
+          {
             id: "partnerships",
             title: dictionary.org.partnerships,
             body: "Language desks, clinics with interpreters, and community hosts are admitted by Super Admin before they appear in worker tools. Partner names on community cards stay public; chat staff use desk aliases.",
