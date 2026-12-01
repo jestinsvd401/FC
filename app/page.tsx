@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
-import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
+import { HomeNewsWarp } from "@/components/HomeNewsWarp";
 import { ScrollExpandMedia } from "@/components/ui/scroll-expansion-hero";
 import {
   DEFAULT_HERO_POSTER,
@@ -153,21 +153,7 @@ export default function HomePage() {
         </section>
 
         {cards.length > 0 ? (
-          <section className="space-y-1.5" aria-label={dictionary.super.announcements}>
-            {cards.map((item) => (
-              <article
-                key={item.id}
-                className="rounded-lg border-2 border-zinc-950 bg-amber-300 px-3 py-1.5 text-zinc-950"
-              >
-                <h2 className="text-sm font-black leading-tight">{item.title}</h2>
-                <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug">{item.body}</p>
-                <AnnouncementMedia
-                  item={item}
-                  className="mt-1 max-h-20 w-full rounded-md border-2 border-zinc-950"
-                />
-              </article>
-            ))}
-          </section>
+          <HomeNewsWarp items={cards} label={dictionary.super.announcements} />
         ) : null}
       </div>
     </ScrollExpandMedia>
