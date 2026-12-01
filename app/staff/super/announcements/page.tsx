@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -100,6 +101,12 @@ export default function SuperAnnouncementsPage() {
     <div className="space-y-4">
       <SuperHubNav />
       <h1 className="text-3xl font-black">{dictionary.super.announcements}</h1>
+      <Link
+        href="/staff/super/hero-preview"
+        className="inline-flex min-h-11 items-center rounded-xl border-4 border-zinc-950 bg-amber-300 px-3 text-sm font-black"
+      >
+        {dictionary.admin.setHero}
+      </Link>
       <form
         className="space-y-2 rounded-2xl border-4 border-zinc-950 bg-white p-3"
         onSubmit={(event) => {
