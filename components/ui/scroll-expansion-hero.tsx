@@ -196,25 +196,14 @@ export function ScrollExpandMedia({
     <div ref={sectionRef} className="overflow-x-hidden transition-colors duration-700 ease-in-out">
       <section className="relative flex min-h-[26rem] flex-col items-center justify-start sm:min-h-[32rem]">
         <div className="relative flex min-h-[26rem] w-full flex-col items-center sm:min-h-[32rem]">
-          <motion.div
-            className="absolute inset-0 z-0 h-full overflow-hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.45 - scrollProgress * 0.2 }}
-            transition={{ duration: 0.1 }}
-          >
-            <CoverImage
+          <div className="absolute inset-0 z-0 h-full overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={bgImageSrc}
               alt=""
-              width={1920}
-              height={1080}
-              className="h-full w-full object-cover object-center"
-              priority
+              className="absolute top-0 right-0 h-full w-[170%] max-w-none object-cover object-right"
             />
-          </motion.div>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[max(0px,calc(50%-min(18rem,45vw)))] bg-gradient-to-r from-amber-300 via-orange-400/85 to-transparent"
-          />
+          </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-start">
             <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center py-6 sm:min-h-[32rem]">
@@ -288,13 +277,13 @@ export function ScrollExpandMedia({
                 }`}
               >
                 <motion.p
-                  className="text-lg font-black text-amber-300 sm:text-xl"
+                  className="text-lg font-black text-amber-300 [text-shadow:0_1px_2px_#09090b,0_0_8px_#09090b] sm:text-xl"
                   style={{ transform: `translateX(-${textTranslateX}vw)` }}
                 >
                   {firstWord}
                 </motion.p>
                 <motion.p
-                  className="text-lg font-black text-amber-300 sm:text-xl"
+                  className="text-lg font-black text-amber-300 [text-shadow:0_1px_2px_#09090b,0_0_8px_#09090b] sm:text-xl"
                   style={{ transform: `translateX(${textTranslateX}vw)` }}
                 >
                   {restOfTitle}
