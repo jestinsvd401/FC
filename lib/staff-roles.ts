@@ -29,6 +29,6 @@ export function postLoginPath(role: string, status: string) {
   if (role === "WORKER") return "/account";
   if (status !== "ADMITTED") return "/staff/pending";
   if (role === "SUPER_ADMIN") return "/staff/super";
-  if (role === "LANGUAGE_STAFF") return "/staff/desk";
+  if (role === "LANGUAGE_STAFF" || role === "ADMIN") return "/staff/desk";
   return "/admin/dashboard";
 }

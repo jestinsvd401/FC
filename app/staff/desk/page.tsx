@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
+import type { ChatHistoryItem, ChatMessageRecord, ChatSessionRecord } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -11,7 +11,7 @@ export default function LanguageDeskPage() {
   const { dictionary } = useLanguage();
   const [name, setName] = useState("");
   const [lang, setLang] = useState("");
-  const [items, setItems] = useState<ChatSessionRecord[]>([]);
+  const [items, setItems] = useState<ChatHistoryItem[]>([]);
   const [active, setActive] = useState<ChatSessionRecord | null>(null);
   const [messages, setMessages] = useState<ChatMessageRecord[]>([]);
   const [draft, setDraft] = useState("");
@@ -24,9 +24,9 @@ export default function LanguageDeskPage() {
     void fetch("/api/staff/inbox")
       .then((response) => {
         if (!response.ok) throw new Error("inbox");
-        return response.json() as Promise<{ items: ChatSessionRecord[] }>;
+        return response.json() as Promise<{ items: ChatHistoryItem[] }>;
       })
-      .then((data) => setItems(data.items ?? []))
+      .then((data) => setItems((data.items ?? []) as ChatHistoryItem[]))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
@@ -55,15 +55,17 @@ export default function LanguageDeskPage() {
     return () => window.clearInterval(timer);
   }, [active?.id]);
 
-  async function openSession(session: ChatSessionRecord) {
-    if (!session.volunteerId) {
+  async function openSession(session: ChatHistoryItem | ChatSessionRecord) {
+    const withMessages = session as ChatHistoryItem;
+    setActive(session);
+    if (withMessages.messages?.length) setMessages(withMessages.messages);
+    if (!session.assigneeId && !session.volunteerId) {
       await fetch("/api/chat/sessions", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: session.id }),
       });
     }
-    setActive(session);
   }
 
   async function send() {
@@ -96,6 +98,11 @@ export default function LanguageDeskPage() {
               className="min-h-14 w-full rounded-xl border-4 border-zinc-950 bg-white px-3 text-left font-black"
             >
               {session.serviceKind} · {session.language} · {session.status}
+              {session.messages?.length ? (
+                <span className="mt-1 block truncate text-sm font-semibold text-zinc-700">
+                  {session.messages[session.messages.length - 1]?.body}
+                </span>
+              ) : null}
             </button>
           </li>
         ))}
