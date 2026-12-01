@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CheckInResultCard } from "@/components/check-in/CheckInResultCard";
 import { mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
@@ -23,7 +24,7 @@ export function UserActivityHistory({
   items: ChatHistoryItem[] | null;
   checkIns?: CheckInRecord[] | null;
 }) {
-  const { dictionary, locale } = useLanguage();
+  const { dictionary } = useLanguage();
 
   if (items === null) return null;
   const savedChecks = checkIns ?? [];
@@ -38,25 +39,8 @@ export function UserActivityHistory({
           <h3 className="text-xl font-black">{dictionary.staff.checkInResults}</h3>
           <ul className="space-y-3">
             {savedChecks.map((item) => (
-              <li
-                key={item.id}
-                className="space-y-2 rounded-2xl border-4 border-zinc-950 bg-amber-300 p-3 text-zinc-950 shadow-[4px_4px_0_#09090b]"
-              >
-                <p className="text-lg font-black">{dictionary.checkIn.result}</p>
-                <p className="text-xl font-black">
-                  {dictionary.checkIn.moodLabel}: {item.moodScore}/5
-                </p>
-                <p className="text-xl font-black">
-                  {dictionary.checkIn.stressLabel}: {item.stressLevel}/5
-                </p>
-                {item.notes ? <p className="text-base font-semibold leading-snug">{item.notes}</p> : null}
-                <p className="text-sm font-bold">{new Date(item.createdAt).toLocaleString(locale)}</p>
-                <Link
-                  href="/check-in"
-                  className={`inline-flex min-h-14 w-full items-center justify-center rounded-xl border-4 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
-                >
-                  {dictionary.checkIn.title}
-                </Link>
+              <li key={item.id}>
+                <CheckInResultCard item={item} />
               </li>
             ))}
           </ul>

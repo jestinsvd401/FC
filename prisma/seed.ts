@@ -163,7 +163,11 @@ async function main() {
     data: {
       workerId: worker.id,
       moodScore: 3,
-      stressLevel: 4,
+      stressLevel: 3,
+      energyScore: 3,
+      sleepScore: 2,
+      totalScore: 11,
+      resultLevel: "rest",
       notes: "Long shift; worried about overtime pay.",
     },
   });

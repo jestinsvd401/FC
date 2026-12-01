@@ -103,7 +103,21 @@ export type Dictionary = {
     title: string;
     step: string;
     moodLabel: string;
+    moodHint: string;
+    moodLow: string;
+    moodHigh: string;
     stressLabel: string;
+    stressHint: string;
+    stressLow: string;
+    stressHigh: string;
+    energyLabel: string;
+    energyHint: string;
+    energyLow: string;
+    energyHigh: string;
+    sleepLabel: string;
+    sleepHint: string;
+    sleepLow: string;
+    sleepHigh: string;
     journalPrompt: string;
     journalPlaceholder: string;
     next: string;
@@ -123,6 +137,15 @@ export type Dictionary = {
     result: string;
     resultHint: string;
     openHistory: string;
+    howScore: string;
+    howScoreShort: string;
+    liveScore: string;
+    levelOk: string;
+    levelRest: string;
+    levelSupport: string;
+    levelOkHint: string;
+    levelRestHint: string;
+    levelSupportHint: string;
   };
   chat: {
     title: string;

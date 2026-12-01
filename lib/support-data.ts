@@ -3,6 +3,7 @@ import { isMissingDatabase } from "@/lib/db-errors";
 import { mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { memoryStore, newId, type StaffUser } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
+import { scoreCheckIn, type CheckInLevel } from "@/lib/check-in-score";
 import type {
   ChatHistoryItem,
   ChatMessageRecord,
@@ -326,14 +327,34 @@ function mapCheckIn(row: {
   workerId: string;
   moodScore: number;
   stressLevel: number;
+  energyScore?: number | null;
+  sleepScore?: number | null;
+  totalScore?: number | null;
+  resultLevel?: string | null;
   notes: string | null;
   createdAt: Date | string;
 }): CheckInRecord {
+  const scored = scoreCheckIn({
+    moodScore: row.moodScore,
+    stressLevel: row.stressLevel,
+    energyScore: row.energyScore ?? 3,
+    sleepScore: row.sleepScore ?? 3,
+  });
+  const stored = Boolean(row.totalScore && row.totalScore > 0);
+  const level = (
+    stored && (row.resultLevel === "ok" || row.resultLevel === "rest" || row.resultLevel === "support")
+      ? row.resultLevel
+      : scored.resultLevel
+  ) as CheckInLevel;
   return {
     id: row.id,
     workerId: row.workerId,
-    moodScore: row.moodScore,
-    stressLevel: row.stressLevel,
+    moodScore: scored.moodScore,
+    stressLevel: scored.stressLevel,
+    energyScore: scored.energyScore,
+    sleepScore: scored.sleepScore,
+    totalScore: stored ? row.totalScore! : scored.totalScore,
+    resultLevel: level,
     notes: row.notes,
     createdAt: typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString(),
   };
@@ -342,13 +363,19 @@ function mapCheckIn(row: {
 export async function saveCheckIn(input: {
   moodScore: number;
   stressLevel: number;
+  energyScore?: number;
+  sleepScore?: number;
   notes: string;
   language: string;
   workerId?: string;
   visitorKey?: string | null;
 }): Promise<{ checkIn: CheckInRecord; source: "postgres" | "catalog" }> {
-  const moodScore = Math.min(5, Math.max(1, Math.round(input.moodScore)));
-  const stressLevel = Math.min(5, Math.max(1, Math.round(input.stressLevel)));
+  const scored = scoreCheckIn({
+    moodScore: input.moodScore,
+    stressLevel: input.stressLevel,
+    energyScore: input.energyScore ?? 3,
+    sleepScore: input.sleepScore ?? 3,
+  });
   const notes = input.notes.trim() || null;
   try {
     const worker = input.workerId
@@ -356,7 +383,16 @@ export async function saveCheckIn(input: {
       : await ensureVisitor(input.visitorKey || "checkin", input.language);
     if (!worker) throw new Error("worker");
     const row = await prisma.checkIn.create({
-      data: { workerId: worker.id, moodScore, stressLevel, notes },
+      data: {
+        workerId: worker.id,
+        moodScore: scored.moodScore,
+        stressLevel: scored.stressLevel,
+        energyScore: scored.energyScore,
+        sleepScore: scored.sleepScore,
+        totalScore: scored.totalScore,
+        resultLevel: scored.resultLevel,
+        notes,
+      },
     });
     return { source: "postgres", checkIn: mapCheckIn(row) };
   } catch (error) {
@@ -364,8 +400,12 @@ export async function saveCheckIn(input: {
     const checkIn: CheckInRecord = {
       id: newId(),
       workerId: input.workerId || input.visitorKey || "anonymous",
-      moodScore,
-      stressLevel,
+      moodScore: scored.moodScore,
+      stressLevel: scored.stressLevel,
+      energyScore: scored.energyScore,
+      sleepScore: scored.sleepScore,
+      totalScore: scored.totalScore,
+      resultLevel: scored.resultLevel,
       notes,
       createdAt: new Date().toISOString(),
     };
@@ -397,7 +437,8 @@ export async function listCheckIns(
   return {
     checkIns: memoryStore()
       .checkIns.filter((item) => memoryIds.includes(item.workerId))
-      .slice(0, 40),
+      .slice(0, 40)
+      .map(mapCheckIn),
     source: "catalog",
   };
 }
