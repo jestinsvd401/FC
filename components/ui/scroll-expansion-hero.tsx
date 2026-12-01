@@ -186,16 +186,16 @@ export function ScrollExpandMedia({
     return () => window.removeEventListener("resize", checkIfMobile);
   }, []);
 
-  const mediaWidth = 200 + scrollProgress * (isMobileState ? 140 : 220);
-  const mediaHeight = 240 + scrollProgress * (isMobileState ? 40 : 72);
+  const mediaWidth = 420 + scrollProgress * (isMobileState ? 80 : 200);
+  const mediaHeight = 360 + scrollProgress * (isMobileState ? 70 : 120);
   const textTranslateX = scrollProgress * (isMobileState ? 80 : 70);
   const firstWord = title ? title.split(" ")[0] : "";
   const restOfTitle = title ? title.split(" ").slice(1).join(" ") : "";
 
   return (
     <div ref={sectionRef} className="overflow-x-hidden transition-colors duration-700 ease-in-out">
-      <section className="relative flex min-h-[22rem] flex-col items-center justify-start sm:min-h-[28rem]">
-        <div className="relative flex min-h-[22rem] w-full flex-col items-center sm:min-h-[28rem]">
+      <section className="relative flex min-h-[26rem] flex-col items-center justify-start sm:min-h-[32rem]">
+        <div className="relative flex min-h-[26rem] w-full flex-col items-center sm:min-h-[32rem]">
           <motion.div
             className="absolute inset-0 z-0 h-full overflow-hidden"
             initial={{ opacity: 0 }}
@@ -213,16 +213,16 @@ export function ScrollExpandMedia({
             <div className="absolute inset-0 bg-zinc-950/25" />
           </motion.div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center justify-start">
-            <div className="relative flex min-h-[22rem] w-full flex-col items-center justify-center py-6 sm:min-h-[28rem]">
+          <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-start">
+            <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center py-6 sm:min-h-[32rem]">
               <div
                 className="absolute top-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 rounded-2xl"
                 style={{
                   width: `${mediaWidth}px`,
                   height: `${mediaHeight}px`,
-                  maxWidth: "18rem",
-                  maxHeight: "36vh",
-                  boxShadow: "0px 0px 24px rgba(0, 0, 0, 0.25)",
+                  maxWidth: "min(36rem, 90vw)",
+                  maxHeight: "52vh",
+                  boxShadow: "0px 0px 32px rgba(0, 0, 0, 0.28)",
                 }}
               >
                 {mediaType === "video" ? (
