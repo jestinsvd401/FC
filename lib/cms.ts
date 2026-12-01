@@ -1,4 +1,5 @@
 import { isMissingDatabase } from "@/lib/db-errors";
+import { DEFAULT_HERO_VIDEO, HERO_BODY, HERO_POST_ID, HERO_TITLE } from "@/lib/hero";
 import { COMMUNITY_EVENTS, COMMUNITY_GROUPS } from "@/lib/community-catalog";
 import {
   DEFAULT_HOME_ICONS,
@@ -105,8 +106,6 @@ export async function listAnnouncements(opts?: { publishedOnly?: boolean; langua
   }
 }
 
-const HERO_POST_ID = "ann-hero-media";
-
 function filterAnnouncements(
   items: AnnouncementRecord[],
   opts?: { publishedOnly?: boolean; language?: string },
@@ -193,22 +192,38 @@ export async function saveAnnouncement(
   }
 }
 
-const HERO_TITLE = "At Your Service 24/7";
-const HERO_BODY =
-  "Serving the migrants in Taiwan- Especially for their physical and mental health";
+function defaultHeroItem() {
+  return {
+    id: HERO_POST_ID,
+    title: HERO_TITLE,
+    body: HERO_BODY,
+    language: "all",
+    published: true,
+    mediaUrl: DEFAULT_HERO_VIDEO,
+    mediaKind: "video" as const,
+    createdAt: "2026-11-30T00:00:00.000Z",
+    updatedAt: "2026-11-30T00:00:00.000Z",
+  };
+}
+
+function isHeroVideo(item: { published?: boolean; mediaUrl?: string | null; mediaKind?: string | null } | null) {
+  return Boolean(item?.published && item.mediaKind === "video" && item.mediaUrl);
+}
 
 export async function getHeroMedia() {
   try {
     const row = await prisma.announcement.findUnique({ where: { id: HERO_POST_ID } });
-    if (!row?.published || !row.mediaUrl) return { item: null, source: "postgres" as const };
-    return { item: mapAnnouncement(row), source: "postgres" as const };
+    if (row && isHeroVideo(mapAnnouncement(row))) {
+      return { item: mapAnnouncement(row), source: "postgres" as const };
+    }
+    return { item: defaultHeroItem(), source: "default" as const };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("getHeroMedia", error);
     const item =
       memoryStore().announcements.find(
-        (row) => row.id === HERO_POST_ID && row.published && Boolean(row.mediaUrl),
+        (row) => row.id === HERO_POST_ID && isHeroVideo(row),
       ) ?? null;
-    return { item, source: "catalog" as const };
+    return { item: item ?? defaultHeroItem(), source: item ? ("catalog" as const) : ("default" as const) };
   }
 }
 

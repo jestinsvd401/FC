@@ -1,14 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
+import { DEFAULT_HERO_VIDEO } from "@/lib/hero";
 
 export function HeroBackdrop({ src, kind }: { src: string | null; kind: "image" | "video" | null }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoSrc = kind === "video" && src ? src : DEFAULT_HERO_VIDEO;
+  const showImage = kind === "image" && Boolean(src);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || kind !== "video" || !src) return;
+    if (!video || showImage) return;
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
@@ -24,26 +26,9 @@ export function HeroBackdrop({ src, kind }: { src: string | null; kind: "image" 
       video.removeEventListener("canplay", play);
       video.removeEventListener("loadeddata", play);
     };
-  }, [kind, src]);
+  }, [showImage, videoSrc]);
 
-  if (kind === "video" && src) {
-    return (
-      <video
-        ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover"
-        src={src}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        controls={false}
-      />
-    );
-  }
-
-  if (src) {
+  if (showImage && src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -51,13 +36,17 @@ export function HeroBackdrop({ src, kind }: { src: string | null; kind: "image" 
   }
 
   return (
-    <Image
-      src="/hero-helpdesk.jpg"
-      alt=""
-      fill
-      priority
-      sizes="(max-width: 768px) 100vw, 768px"
-      className="object-cover"
+    <video
+      ref={videoRef}
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      src={videoSrc}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      controls={false}
     />
   );
 }
