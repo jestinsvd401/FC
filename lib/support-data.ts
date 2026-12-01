@@ -107,12 +107,21 @@ const adminSelect = {
   deskKind: true,
 } as const;
 
+function isSeedAccount(email: string | null | undefined) {
+  return Boolean(email?.toLowerCase().endsWith("@example.com"));
+}
+
+function preferLiveAdmins<T extends { email: string }>(admins: T[]) {
+  const live = admins.filter((admin) => !isSeedAccount(admin.email));
+  return live.length > 0 ? live : admins;
+}
+
 function memoryAdmins() {
   const admitted = memoryStore().users.filter(
     (user) => user.role === "ADMIN" && user.staffStatus === "ADMITTED",
   );
-  if (admitted.length > 0) return admitted;
-  return memoryStore().users.filter((user) => user.role === "ADMIN" && user.staffStatus !== "REJECTED");
+  const pool = admitted.length > 0 ? admitted : memoryStore().users.filter((user) => user.role === "ADMIN" && user.staffStatus !== "REJECTED");
+  return preferLiveAdmins(pool);
 }
 
 async function listAdmittedAdmins() {
@@ -122,12 +131,15 @@ async function listAdmittedAdmins() {
       orderBy: { createdAt: "asc" },
       select: adminSelect,
     });
-    if (admitted.length > 0) return admitted;
-    return prisma.user.findMany({
-      where: { role: Role.ADMIN, staffStatus: { not: StaffStatus.REJECTED } },
-      orderBy: { createdAt: "asc" },
-      select: adminSelect,
-    });
+    const pool =
+      admitted.length > 0
+        ? admitted
+        : await prisma.user.findMany({
+            where: { role: Role.ADMIN, staffStatus: { not: StaffStatus.REJECTED } },
+            orderBy: { createdAt: "asc" },
+            select: adminSelect,
+          });
+    return preferLiveAdmins(pool);
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listAdmittedAdmins", error);
     return memoryAdmins();
@@ -158,13 +170,24 @@ async function pickAdmittedAdmin() {
   }
 }
 
+function assigneeIsLiveAdmin(
+  session: { assigneeId?: string | null; assignee?: { email?: string | null; role?: string | null } | null },
+  admins: { id: string }[],
+) {
+  if (!session.assigneeId) return false;
+  if (admins.some((admin) => admin.id === session.assigneeId)) return true;
+  return session.assignee?.role === "ADMIN" && !isSeedAccount(session.assignee.email);
+}
+
 async function attachAdmin(session: {
   id: string;
   assigneeId?: string | null;
   volunteerId?: string | null;
+  assignee?: { email?: string | null; role?: string | null } | null;
 }): Promise<ChatSessionRecord | null> {
-  if (session.assigneeId) return null;
-  const admin = await pickAdmittedAdmin();
+  const admins = await listAdmittedAdmins();
+  if (assigneeIsLiveAdmin(session, admins)) return null;
+  const admin = admins[0] ?? (await pickAdmittedAdmin());
   if (!admin) return null;
   try {
     const row = await prisma.chatSession.update({
@@ -222,7 +245,7 @@ async function ensureVisitor(visitorKey: string, language: string) {
 }
 
 async function findAdmittedStaff(language: string, kind: DeskKindName) {
-  return prisma.user.findFirst({
+  const rows = await prisma.user.findMany({
     where: {
       role: Role.LANGUAGE_STAFF,
       staffStatus: StaffStatus.ADMITTED,
@@ -231,6 +254,7 @@ async function findAdmittedStaff(language: string, kind: DeskKindName) {
     },
     orderBy: { createdAt: "asc" },
   });
+  return rows.find((row) => !isSeedAccount(row.email)) ?? null;
 }
 
 export async function listVisitOptions(language: string) {
@@ -574,6 +598,30 @@ export async function addMessage(
   }
 }
 
+async function claimOpenChatsForAdmin(staffId: string, soleAdmin: boolean) {
+  const data = {
+    assigneeId: staffId,
+    volunteerId: staffId,
+    status: ChatStatus.ACTIVE,
+    admittedMatch: true,
+    linkageOk: true,
+  };
+  if (soleAdmin) {
+    await prisma.chatSession.updateMany({
+      where: { status: { in: [ChatStatus.PENDING, ChatStatus.ACTIVE] } },
+      data,
+    });
+    return;
+  }
+  await prisma.chatSession.updateMany({
+    where: {
+      status: { in: [ChatStatus.PENDING, ChatStatus.ACTIVE] },
+      OR: [{ assigneeId: null }, { volunteerId: null }],
+    },
+    data,
+  });
+}
+
 export async function listStaffInbox(staff: {
   id: string;
   role: string;
@@ -586,47 +634,53 @@ export async function listStaffInbox(staff: {
   try {
     if (staff.role === "ADMIN") {
       const admins = await listAdmittedAdmins();
-      if (admins.length === 1 && admins[0]?.id === staff.id) {
-        await prisma.chatSession.updateMany({
-          where: {
-            assigneeId: null,
-            status: { in: [ChatStatus.PENDING, ChatStatus.ACTIVE] },
-          },
-          data: {
-            assigneeId: staff.id,
-            volunteerId: staff.id,
-            status: ChatStatus.ACTIVE,
-            admittedMatch: true,
-            linkageOk: true,
-          },
-        });
+      const sole = admins.length <= 1 || admins.every((admin) => admin.id === staff.id);
+      if (admins.some((admin) => admin.id === staff.id) || sole) {
+        await claimOpenChatsForAdmin(staff.id, sole || admins[0]?.id === staff.id);
       }
     }
     const rows = await prisma.chatSession.findMany({
       where: staff.role === "SUPER_ADMIN" ? {} : assignedOnly,
       orderBy: { createdAt: "desc" },
       take: 40,
-      include: sessionInclude,
+      include: {
+        ...sessionInclude,
+        messages: { orderBy: { createdAt: "asc" } },
+      },
     });
-    return { items: rows.map(mapSession), source: "postgres" as const };
+    return {
+      items: rows.map((row) => ({
+        ...mapSession(row),
+        messages: row.messages.map(mapMessage),
+      })),
+      source: "postgres" as const,
+    };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listStaffInbox", error);
     const admins = memoryAdmins();
-    if (staff.role === "ADMIN" && admins.length === 1 && admins[0]?.id === staff.id) {
+    const sole = admins.length <= 1 || admins.every((admin) => admin.id === staff.id);
+    if (staff.role === "ADMIN" && (sole || admins.some((admin) => admin.id === staff.id))) {
       for (const session of memoryStore().sessions) {
-        if (!session.assigneeId && (session.status === "PENDING" || session.status === "ACTIVE")) {
-          session.assigneeId = staff.id;
-          session.volunteerId = session.volunteerId ?? staff.id;
-          session.status = "ACTIVE";
-          session.linkageOk = true;
+        if (session.status === "PENDING" || session.status === "ACTIVE") {
+          if (sole || !session.assigneeId) {
+            session.assigneeId = staff.id;
+            session.volunteerId = staff.id;
+            session.status = "ACTIVE";
+            session.linkageOk = true;
+          }
         }
       }
     }
-    const items = memoryStore().sessions.filter((session) =>
-      staff.role === "SUPER_ADMIN"
-        ? true
-        : session.assigneeId === staff.id || session.volunteerId === staff.id,
-    );
+    const items = memoryStore().sessions
+      .filter((session) =>
+        staff.role === "SUPER_ADMIN"
+          ? true
+          : session.assigneeId === staff.id || session.volunteerId === staff.id,
+      )
+      .map((session) => ({
+        ...session,
+        messages: memoryStore().messages.filter((item) => item.sessionId === session.id),
+      }));
     return { items, source: "catalog" as const };
   }
 }
