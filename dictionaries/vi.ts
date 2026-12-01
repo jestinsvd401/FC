@@ -271,6 +271,7 @@ const vi: Dictionary = {
     queueTitle: "Duyệt nhân sự",
     queueEmpty: "Không có tài khoản nhân sự phù hợp.",
     deskTitle: "Bàn ngôn ngữ",
+    assignedChatsHint: "Chỉ chat được gán cho bạn. Super Admin vẫn xem mọi dấu vết.",
     deskIntro: "Đây là nền tảng ngôn ngữ của bạn. Cập nhật hồ sơ bất cứ lúc nào.",
     signUpTitle: "Đăng ký nhân sự",
     signUpHint: "Tạo tài khoản. Super Admin nhận email xác minh rồi duyệt quản trị viên và nhân sự ngôn ngữ.",

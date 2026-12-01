@@ -80,12 +80,8 @@ export async function middleware(request: NextRequest) {
     if (pathname.startsWith("/staff/super") && role !== "SUPER_ADMIN") {
       return sync(NextResponse.redirect(new URL(postLoginFallback(role, status), request.url)));
     }
-    if (pathname.startsWith("/staff/desk") && role === "ADMIN") {
-      return sync(
-        NextResponse.redirect(
-          new URL(status === "ADMITTED" ? "/admin/dashboard" : "/staff/pending", request.url),
-        ),
-      );
+    if (pathname.startsWith("/staff/desk") && role === "ADMIN" && status !== "ADMITTED") {
+      return sync(NextResponse.redirect(new URL("/staff/pending", request.url)));
     }
     if (
       status !== "ADMITTED" &&

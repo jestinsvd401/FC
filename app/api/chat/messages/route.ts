@@ -37,14 +37,10 @@ export async function POST(request: Request) {
     if (isStaff) {
       const staff = auth.email ? await findStaffByEmail(auth.email) : null;
       if (!staff) return jsonError("Staff only", 401);
-      const assigned = loaded.session.volunteerId === staff.id;
-      const matchingDesk =
-        staff.role === "LANGUAGE_STAFF" &&
-        staff.staffStatus === "ADMITTED" &&
-        staff.languagePref === loaded.session.language &&
-        (staff.deskKind ?? "COUNSELOR") === loaded.session.serviceKind;
+      const assigned =
+        loaded.session.assigneeId === staff.id || loaded.session.volunteerId === staff.id;
       const superAdmin = staff.role === "SUPER_ADMIN";
-      if (!assigned && !matchingDesk && !superAdmin) {
+      if (!assigned && !superAdmin) {
         return jsonError("Not linked to this conversation", 403);
       }
       const staffMessage = await addMessage(parsed.data.sessionId, parsed.data.body.trim(), "staff");

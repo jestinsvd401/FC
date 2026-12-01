@@ -98,7 +98,9 @@ export async function requireAdmittedStaff() {
 export async function requireRegisteredStaff() {
   const session = await getSession();
   if (
-    (session.role !== "LANGUAGE_STAFF" && session.role !== "SUPER_ADMIN") ||
+    (session.role !== "LANGUAGE_STAFF" &&
+      session.role !== "SUPER_ADMIN" &&
+      session.role !== "ADMIN") ||
     session.status !== "ADMITTED"
   ) {
     return jsonError("Registered staff only", 403);

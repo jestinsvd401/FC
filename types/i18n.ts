@@ -271,6 +271,7 @@ export type Dictionary = {
     queueTitle: string;
     queueEmpty: string;
     deskTitle: string;
+    assignedChatsHint: string;
     deskIntro: string;
     signUpTitle: string;
     signUpHint: string;

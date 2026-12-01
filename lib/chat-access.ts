@@ -12,18 +12,12 @@ function visitorEmail(visitorKey: string) {
 export async function canAccessChat(session: ChatSessionRecord) {
   const auth = await getSession();
   if (auth.role === "SUPER_ADMIN" && auth.status === "ADMITTED") return true;
-  if (auth.role === "ADMIN") return false;
   if (auth.email) {
     const user = await findStaffByEmail(auth.email);
     if (!user) return false;
     if (auth.role === "WORKER" && session.workerId === user.id) return true;
-    if (auth.role === "LANGUAGE_STAFF" && auth.status === "ADMITTED") {
-      if (session.volunteerId === user.id) return true;
-      return (
-        !session.volunteerId &&
-        session.language === user.languagePref &&
-        session.serviceKind === (user.deskKind ?? "COUNSELOR")
-      );
+    if (auth.status === "ADMITTED" && (auth.role === "ADMIN" || auth.role === "LANGUAGE_STAFF")) {
+      return session.assigneeId === user.id || session.volunteerId === user.id;
     }
   }
   const jar = await cookies();

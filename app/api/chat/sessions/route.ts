@@ -70,6 +70,10 @@ export async function PATCH(request: Request) {
     if (!staff || !isDeskKind(staff.deskKind ?? "COUNSELOR")) {
       return jsonError("Staff only", 403);
     }
+    const loaded = await loadAccessibleChat(parsed.data.id);
+    if ("error" in loaded) {
+      return jsonError(loaded.error === "missing" ? "Not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
+    }
     return NextResponse.json(await activateChatSession(parsed.data.id, { ...staff, deskKind: staff.deskKind ?? "COUNSELOR" }));
   } catch (error) {
     console.error(error);

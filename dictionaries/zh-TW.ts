@@ -269,6 +269,7 @@ const zhTW: Dictionary = {
     queueTitle: "審核人員",
     queueEmpty: "沒有符合的人員帳號。",
     deskTitle: "語系平台",
+    assignedChatsHint: "只顯示指派給你的對話。超級管理員仍可查看全部紀錄。",
     deskIntro: "這是你的語言平台，可隨時更新個人資料。",
     signUpTitle: "工作人員註冊",
     signUpHint: "建立帳號。超級管理員會收到驗證信件並核准管理員與語系人員。",

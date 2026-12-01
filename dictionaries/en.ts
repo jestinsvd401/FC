@@ -272,6 +272,7 @@ const en: Dictionary = {
     queueTitle: "Admit staff",
     queueEmpty: "No staff accounts match.",
     deskTitle: "Language desk",
+    assignedChatsHint: "Only chats assigned to you. Super Admin can still see every trace.",
     deskIntro: "This is your language platform. Update your profile anytime.",
     signUpTitle: "Staff registration",
     signUpHint: "Create an account. Super Admin receives a verification email and admits administrators and language staff.",
