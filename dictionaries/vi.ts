@@ -23,6 +23,11 @@ const vi: Dictionary = {
     registerUser: "Đăng ký",
     back: "Quay lại",
     close: "Đóng",
+    signedInAs: "Đã đăng nhập",
+    interfaceUser: "Bảng điều khiển người dùng",
+    interfaceStaff: "Bàn nhân viên",
+    interfaceAdmin: "Quản trị",
+    interfaceSuper: "Super Admin",
   },
   org: {
     about: "Giới thiệu",

@@ -6,7 +6,7 @@ import { Download, ExternalLink, FileText, MousePointerClick } from "lucide-reac
 import { isNavActionId, navActionHref, type NavLinkKind } from "@/lib/org-nav";
 
 const ITEM_CLASS =
-  "flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950";
+  "flex min-h-12 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950";
 
 export function NavMenuLink({
   kind,

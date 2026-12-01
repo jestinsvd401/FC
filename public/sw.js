@@ -1,4 +1,4 @@
-const CACHE = "mh-pwa-v2";
+const CACHE = "mh-pwa-v3";
 const PRECACHE = [
   "/",
   "/icons/icon-192.png",

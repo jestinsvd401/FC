@@ -22,6 +22,7 @@ import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NavMenuLink } from "@/components/NavMenuLink";
 import { NavSubmenu } from "@/components/NavSubmenu";
+import { SessionBar } from "@/components/SessionBar";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 import { loginOptions } from "@/lib/login-options";
@@ -41,9 +42,11 @@ export function Header() {
   const [cmsItems, setCmsItems] = useState<NavMenuItemRecord[] | undefined>(undefined);
   const groups = orgNav(dictionary, cmsItems);
   const [menuOpen, setMenuOpen] = useState(true);
+  const [menuPeek, setMenuPeek] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [officeOpen, setOfficeOpen] = useState(false);
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const lastScroll = useRef(0);
 
   useEffect(() => {
     const stored = window.sessionStorage.getItem(MENU_KEY);
@@ -61,6 +64,25 @@ export function Header() {
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((data: { items?: NavMenuItemRecord[] }) => setCmsItems(data.items ?? []))
       .catch(() => setCmsItems(undefined));
+  }, []);
+
+  useEffect(() => {
+    lastScroll.current = window.scrollY;
+    function onScroll() {
+      const y = window.scrollY;
+      const delta = y - lastScroll.current;
+      if (y < 16) {
+        setMenuPeek(true);
+      } else if (delta > 8) {
+        setMenuPeek(false);
+        setOpenGroup(null);
+      } else if (delta < -8) {
+        setMenuPeek(true);
+      }
+      lastScroll.current = y;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -86,17 +108,17 @@ export function Header() {
 
 
   return (
-    <header className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300">
-      <div className="border-b-4 border-zinc-950 bg-zinc-950 text-amber-300">
-        <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 text-center sm:px-4">
-          <p className="min-w-0 text-sm font-black leading-snug">
+    <header className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300 pt-[env(safe-area-inset-top)]">
+      <div className="border-b-2 border-zinc-950 bg-zinc-950 text-amber-300">
+        <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-0 px-2 py-0.5 text-center sm:px-4">
+          <p className="min-w-0 text-[10px] font-black leading-tight sm:text-xs">
             Migrant Helpdesk Created by Jestin George
           </p>
           <a
             href={OFFICIAL_SITE}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border-2 border-amber-300 bg-amber-300 px-2 text-xs font-black text-zinc-950 hover:bg-white ${iconHoverClass}`}
+            className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md border-2 border-amber-300 bg-amber-300 px-1.5 text-[10px] font-black text-zinc-950 hover:bg-white ${iconHoverClass}`}
           >
             {dictionary.nav.officialSite}
             <ExternalLink className="size-3.5" strokeWidth={2.5} aria-hidden />
@@ -104,7 +126,9 @@ export function Header() {
         </div>
       </div>
 
-      <div className="relative mx-auto flex max-w-5xl min-w-0 items-center gap-2 px-2 py-3 sm:gap-3 sm:px-4">
+      <SessionBar />
+
+      <div className="relative mx-auto flex max-w-5xl min-w-0 items-center gap-1.5 px-2 py-1 sm:gap-2 sm:px-4">
         <div className="relative z-10 shrink-0">
           <button
             type="button"
@@ -112,7 +136,7 @@ export function Header() {
               setOfficeOpen((open) => !open);
               setOpenGroup(null);
             }}
-            className={`relative block size-20 overflow-hidden rounded-full border-4 bg-white shadow-[3px_3px_0_#09090b] sm:size-28 ${iconHoverClass}`}
+            className={`relative block size-11 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-14 ${iconHoverClass}`}
             aria-expanded={officeOpen}
             aria-haspopup="dialog"
             title={dictionary.staff.officeTitle}
@@ -121,7 +145,7 @@ export function Header() {
               src="/logo-mark.png"
               alt="Migrant Help Desk"
               fill
-              sizes="112px"
+              sizes="56px"
               className="object-cover"
               priority
             />
@@ -156,16 +180,16 @@ export function Header() {
           className="min-w-0 flex-1 px-1 text-center text-zinc-950"
         >
           <span
-            className={`${wordmark.className} block text-[1.85rem] leading-[0.9] tracking-tight sm:text-5xl`}
+            className={`${wordmark.className} block text-lg leading-[0.9] tracking-tight sm:text-2xl`}
           >
             Migrant
           </span>
           <span
-            className={`${wordmark.className} block text-[1.85rem] leading-[0.9] tracking-tight sm:text-5xl`}
+            className={`${wordmark.className} block text-lg leading-[0.9] tracking-tight sm:text-2xl`}
           >
             Helpdesk
           </span>
-          <span className="mt-2 block text-[0.65rem] font-black uppercase tracking-[0.22em] text-zinc-800 sm:text-xs">
+          <span className="mt-0.5 hidden text-[0.55rem] font-black uppercase tracking-[0.18em] text-zinc-800 sm:block sm:text-[0.65rem]">
             Support · Guidance · Connection
           </span>
         </Link>
@@ -175,7 +199,7 @@ export function Header() {
           <button
             type="button"
             onClick={toggleMenu}
-            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 sm:size-12 ${iconHoverClass}`}
+            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-zinc-950 hover:bg-zinc-950 hover:text-amber-300 ${iconHoverClass}`}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
             title={menuOpen ? dictionary.nav.hideMenu : dictionary.nav.showMenu}
@@ -200,7 +224,7 @@ export function Header() {
               setOpenGroup(openGroup === "login" ? null : "login");
               setOfficeOpen(false);
             }}
-            className={`inline-flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border-4 bg-zinc-950 text-amber-300 sm:size-12 ${iconHoverClass}`}
+            className={`inline-flex size-12 shrink-0 flex-col items-center justify-center rounded-xl border-4 bg-zinc-950 text-amber-300 ${iconHoverClass}`}
           >
             <LogIn className="size-5" strokeWidth={2.5} aria-hidden />
             <span className="sr-only">{dictionary.nav.loginArea}</span>
@@ -213,7 +237,7 @@ export function Header() {
                     role="menuitem"
                     href={item.href}
                     onClick={() => setOpenGroup(null)}
-                    className="block min-h-11 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
+                    className="block min-h-12 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
                   >
                     {item.label}
                   </Link>
@@ -224,7 +248,7 @@ export function Header() {
         </div>
       </div>
 
-      {menuOpen ? (
+      {menuOpen && menuPeek ? (
         <div id="site-menu" className="relative z-[90] overflow-visible border-t-4 border-zinc-950 bg-white">
           <nav aria-label="Primary" className="mx-auto max-w-5xl overflow-visible px-1 py-1">
             <ul className="flex w-full flex-nowrap items-stretch gap-0.5 overflow-visible">
@@ -233,7 +257,7 @@ export function Header() {
                   <Link
                     href="/"
                     title={dictionary.nav.home}
-                    className={`flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 ${iconHoverClass} ${
+                    className={`flex h-full min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 ${iconHoverClass} ${
                       pathname === "/"
                         ? "bg-zinc-950 text-amber-300"
                         : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
@@ -274,7 +298,7 @@ export function Header() {
                         setOpenGroup(expanded ? null : group.id);
                         setOfficeOpen(false);
                       }}
-                      className={`flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 ${iconHoverClass} ${
+                      className={`flex h-full min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 ${iconHoverClass} ${
                         expanded || active
                           ? "bg-zinc-950 text-amber-300"
                           : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"

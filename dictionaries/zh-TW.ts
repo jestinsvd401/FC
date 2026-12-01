@@ -23,6 +23,11 @@ const zhTW: Dictionary = {
     registerUser: "註冊",
     back: "返回",
     close: "關閉",
+    signedInAs: "已登入",
+    interfaceUser: "使用者儀表板",
+    interfaceStaff: "人員櫃台",
+    interfaceAdmin: "管理員",
+    interfaceSuper: "超級管理員",
   },
   org: {
     about: "關於我們",

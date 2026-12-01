@@ -23,6 +23,11 @@ const tl: Dictionary = {
     registerUser: "Mag-register",
     back: "Bumalik",
     close: "Isara",
+    signedInAs: "Naka-sign in bilang",
+    interfaceUser: "User dashboard",
+    interfaceStaff: "Staff desk",
+    interfaceAdmin: "Admin",
+    interfaceSuper: "Super Admin",
   },
   org: {
     about: "Tungkol",

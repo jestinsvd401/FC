@@ -23,6 +23,11 @@ const th: Dictionary = {
     registerUser: "สมัคร",
     back: "ย้อนกลับ",
     close: "ปิด",
+    signedInAs: "เข้าสู่ระบบในชื่อ",
+    interfaceUser: "แดชบอร์ดผู้ใช้",
+    interfaceStaff: "โต๊ะเจ้าหน้าที่",
+    interfaceAdmin: "ผู้ดูแล",
+    interfaceSuper: "ซูเปอร์แอดมิน",
   },
   org: {
     about: "เกี่ยวกับเรา",
