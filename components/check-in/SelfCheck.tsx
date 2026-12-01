@@ -8,9 +8,12 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   BREATH_TARGET,
   CHECK_IN_MAX_SCORE,
+  EXHALE_MS,
+  INHALE_MS,
   levelTone,
   scoreCheckIn,
-  stressFromBreaths,
+  stressFromTimedBreaths,
+  type BreathOutcome,
 } from "@/lib/check-in-score";
 import { iconHoverClass } from "@/lib/icon-hover";
 import type { CheckInRecord } from "@/types/support";
@@ -70,15 +73,21 @@ export function SelfCheck() {
   const [energy, setEnergy] = useState(3);
   const [sleep, setSleep] = useState(3);
   const [notes, setNotes] = useState("");
-  const [phase, setPhase] = useState("");
+  const [phase, setPhase] = useState<"inhale" | "exhale" | "">("");
   const [completedBreaths, setCompletedBreaths] = useState(0);
+  const [heldMs, setHeldMs] = useState(0);
+  const [phaseTargetMs, setPhaseTargetMs] = useState(INHALE_MS);
+  const [breathOutcome, setBreathOutcome] = useState<BreathOutcome | "">("");
   const [breathMeasured, setBreathMeasured] = useState(false);
   const [saved, setSaved] = useState<CheckInRecord | null>(null);
   const [recent, setRecent] = useState<CheckInRecord[]>([]);
   const [saving, setSaving] = useState(false);
-  const inhaleLabel = dictionary.checkIn.inhale;
-  const exhaleLabel = dictionary.checkIn.exhale;
-  const completedRef = useRef(0);
+  const sessionRef = useRef({
+    fullCycles: 0,
+    phase: "inhale" as "inhale" | "exhale",
+    phaseStart: 0,
+  });
+  const stopBreathRef = useRef<() => void>(() => undefined);
 
   const live = useMemo(
     () =>
@@ -91,45 +100,87 @@ export function SelfCheck() {
     [mood, stress, energy, sleep],
   );
 
-  function applyBreathScore(cycles: number) {
-    const done = Math.min(BREATH_TARGET, Math.max(0, cycles));
-    setCompletedBreaths(done);
-    setStress(stressFromBreaths(done));
+  function applyBreathSession(input: {
+    fullCycles: number;
+    stoppedEarly: boolean;
+    midCycle: boolean;
+    phaseHeldMs: number;
+    phaseTargetMs: number;
+  }) {
+    const scored = stressFromTimedBreaths(input);
+    setCompletedBreaths(input.fullCycles);
+    setHeldMs(input.phaseHeldMs);
+    setPhaseTargetMs(input.phaseTargetMs);
+    setStress(scored.stress);
+    setBreathOutcome(scored.outcome);
     setBreathMeasured(true);
     setBreathing(false);
-    setPhase(dictionary.checkIn.breathDone);
+    setPhase("");
   }
 
   useEffect(() => {
     if (!breathing) return;
-    completedRef.current = 0;
+    sessionRef.current = { fullCycles: 0, phase: "inhale", phaseStart: Date.now() };
     setCompletedBreaths(0);
-    setStress(stressFromBreaths(0));
+    setHeldMs(0);
+    setPhaseTargetMs(INHALE_MS);
+    setPhase("inhale");
+    setBreathOutcome("");
     setBreathMeasured(false);
-    setPhase(inhaleLabel);
-    let phaseIsExhale = false;
-    const timer = window.setInterval(() => {
-      if (!phaseIsExhale) {
-        phaseIsExhale = true;
-        setPhase(exhaleLabel);
+    setStress(5);
+
+    const tick = window.setInterval(() => {
+      const session = sessionRef.current;
+      const target = session.phase === "inhale" ? INHALE_MS : EXHALE_MS;
+      const elapsed = Date.now() - session.phaseStart;
+      setHeldMs(elapsed);
+      setPhase(session.phase);
+      setPhaseTargetMs(target);
+      if (elapsed < target) return;
+      if (session.phase === "inhale") {
+        session.phase = "exhale";
+        session.phaseStart = Date.now();
+        setPhase("exhale");
+        setHeldMs(0);
+        setPhaseTargetMs(EXHALE_MS);
         return;
       }
-      phaseIsExhale = false;
-      completedRef.current += 1;
-      const done = completedRef.current;
-      setCompletedBreaths(done);
-      setStress(stressFromBreaths(done));
-      if (done >= BREATH_TARGET) {
-        window.clearInterval(timer);
-        applyBreathScore(done);
+      session.fullCycles += 1;
+      setCompletedBreaths(session.fullCycles);
+      if (session.fullCycles >= BREATH_TARGET) {
+        window.clearInterval(tick);
+        applyBreathSession({
+          fullCycles: session.fullCycles,
+          stoppedEarly: false,
+          midCycle: false,
+          phaseHeldMs: target,
+          phaseTargetMs: target,
+        });
         return;
       }
-      setPhase(inhaleLabel);
-    }, 2500);
-    return () => window.clearInterval(timer);
-    // applyBreathScore uses current dictionary; breathing start is the trigger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [breathing, inhaleLabel, exhaleLabel]);
+      session.phase = "inhale";
+      session.phaseStart = Date.now();
+      setPhase("inhale");
+      setHeldMs(0);
+      setPhaseTargetMs(INHALE_MS);
+    }, 100);
+
+    stopBreathRef.current = () => {
+      window.clearInterval(tick);
+      const session = sessionRef.current;
+      const target = session.phase === "inhale" ? INHALE_MS : EXHALE_MS;
+      const elapsed = Date.now() - session.phaseStart;
+      applyBreathSession({
+        fullCycles: session.fullCycles,
+        stoppedEarly: true,
+        midCycle: elapsed < target,
+        phaseHeldMs: elapsed,
+        phaseTargetMs: target,
+      });
+    };
+
+    return () => window.clearInterval(tick);
+  }, [breathing]);
 
   useEffect(() => {
     fetch("/api/check-ins")
@@ -150,6 +201,7 @@ export function SelfCheck() {
           energyScore: energy,
           sleepScore: sleep,
           breathCycles: completedBreaths,
+          breathOutcome,
           notes,
           language: locale,
         }),
@@ -186,24 +238,47 @@ export function SelfCheck() {
         <p className="mt-2 text-base font-bold">{dictionary.checkIn.breathGoal}</p>
         <div className="mt-4 flex flex-col items-center gap-3">
           <div
+            key={`${phase}-${phaseTargetMs}-${completedBreaths}`}
             className={`flex size-36 items-center justify-center rounded-full border-4 border-zinc-950 bg-amber-300 text-center text-lg font-black text-zinc-950 ${
-              breathing ? "mh-breathe" : ""
+              breathing && phase === "inhale" ? "mh-breathe-in" : breathing && phase === "exhale" ? "mh-breathe-out" : ""
             }`}
           >
-            {phase || dictionary.checkIn.ready}
+            {phase === "inhale"
+              ? dictionary.checkIn.inhale
+              : phase === "exhale"
+                ? dictionary.checkIn.exhale
+                : breathMeasured
+                  ? dictionary.checkIn.breathDone
+                  : dictionary.checkIn.ready}
           </div>
           <p className="text-xl font-black">
-            {dictionary.checkIn.breathProgress}: {breathing ? Math.min(completedBreaths + 1, BREATH_TARGET) : completedBreaths}/{BREATH_TARGET}
+            {dictionary.checkIn.breathRemaining}: {Math.max(0, BREATH_TARGET - completedBreaths)}/{BREATH_TARGET}
           </p>
+          <p className="text-xl font-black">
+            {phase === "exhale" ? dictionary.checkIn.exhale : dictionary.checkIn.inhale}
+            {" · "}
+            {(Math.min(heldMs, phaseTargetMs) / 1000).toFixed(1)}s / {(phaseTargetMs / 1000).toFixed(0)}s
+            {dictionary.checkIn.breathHeldSuffix}
+          </p>
+          <div className="h-4 w-full max-w-sm overflow-hidden rounded-full border-4 border-zinc-950 bg-zinc-950">
+            <div
+              className="h-full bg-amber-300"
+              style={{ width: `${Math.min(100, (heldMs / Math.max(1, phaseTargetMs)) * 100)}%` }}
+            />
+          </div>
           {breathMeasured ? (
             <p className="text-center text-lg font-black">
-              {completedBreaths}/{BREATH_TARGET} {dictionary.checkIn.breathsWord} → {dictionary.checkIn.stressLabel} {stress}/5 → {live.stressPoints} {dictionary.checkIn.pointsWord}
+              {breathOutcome === "finished" ? dictionary.checkIn.breathFinished : dictionary.checkIn.breathDifficulty}
+              {" · "}
+              {completedBreaths}/{BREATH_TARGET} {dictionary.checkIn.breathsWord}
+              {" → "}
+              {dictionary.checkIn.stressLabel} {stress}/5 → {live.stressPoints} {dictionary.checkIn.pointsWord}
             </p>
           ) : null}
           <button
             type="button"
             onClick={() => {
-              if (breathing) applyBreathScore(completedRef.current);
+              if (breathing) stopBreathRef.current();
               else setBreathing(true);
             }}
             className={`min-h-16 w-full max-w-sm rounded-xl border-4 border-zinc-950 px-4 text-xl font-black ${
@@ -242,6 +317,7 @@ export function SelfCheck() {
               sleepScore: sleep,
               totalScore: live.totalScore,
               breathCycles: completedBreaths,
+              breathOutcome,
             }}
           />
           <p className="font-black">
@@ -265,6 +341,13 @@ export function SelfCheck() {
               <p className="text-xl font-black">{dictionary.checkIn.stressFromBreath}</p>
               <p className="mt-2 text-base font-bold">{dictionary.checkIn.breathMapBody}</p>
               <p className="mt-4 text-2xl font-black">
+                {breathOutcome === "finished"
+                  ? dictionary.checkIn.breathFinished
+                  : breathMeasured
+                    ? dictionary.checkIn.breathDifficulty
+                    : dictionary.checkIn.breathNeed}
+              </p>
+              <p className="mt-2 text-2xl font-black">
                 {completedBreaths}/{BREATH_TARGET} {dictionary.checkIn.breathsWord} → {dictionary.checkIn.stressLabel} {stress}/5
               </p>
               <p className="mt-1 text-xl font-black">

@@ -12,6 +12,7 @@ export type CheckInRecord = {
   totalScore: number;
   resultLevel: CheckInLevel;
   breathCycles: number;
+  breathOutcome: "finished" | "difficulty" | "";
   notes: string | null;
   createdAt: string;
 };

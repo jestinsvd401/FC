@@ -139,6 +139,15 @@ export type Dictionary = {
     breathMapBody: string;
     stressFromBreath: string;
     breathNeed: string;
+    breathRemaining: string;
+    breathHeldSuffix: string;
+    breathFinished: string;
+    breathDifficulty: string;
+    breathOutcome: string;
+    breathMapRow3: string;
+    breathMapRow2: string;
+    breathMapRow1: string;
+    breathMapRow0: string;
     startCheck: string;
     stopCheck: string;
     ready: string;

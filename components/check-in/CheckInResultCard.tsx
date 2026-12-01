@@ -38,6 +38,13 @@ export function CheckInResultCard({
         {item.totalScore}/{CHECK_IN_MAX_SCORE} · {levelLabel(level, dictionary)}
       </p>
       <p className="text-base font-bold leading-snug">{levelHint(level, dictionary)}</p>
+      {item.breathOutcome ? (
+        <p className="text-lg font-black">
+          {item.breathOutcome === "finished"
+            ? dictionary.checkIn.breathFinished
+            : dictionary.checkIn.breathDifficulty}
+        </p>
+      ) : null}
       <CheckInPointsTable item={item} />
       {item.notes ? <p className="text-base font-semibold leading-snug">{item.notes}</p> : null}
       <p className="text-sm font-bold">{new Date(item.createdAt).toLocaleString(locale)}</p>
