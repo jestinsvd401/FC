@@ -5,18 +5,25 @@ import { useEffect, useState } from "react";
 import { UserActivityHistory } from "@/components/account/UserActivityHistory";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
-import type { ChatHistoryItem } from "@/types/support";
+import type { ChatHistoryItem, CheckInRecord } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 
 export default function UserHistoryPage() {
   const { dictionary } = useLanguage();
   const [items, setItems] = useState<ChatHistoryItem[] | null>(null);
+  const [checkIns, setCheckIns] = useState<CheckInRecord[]>([]);
 
   useEffect(() => {
     void fetch("/api/account/chats")
-      .then((response) => (response.ok ? response.json() : { items: [] }))
-      .then((data: { items?: ChatHistoryItem[] }) => setItems(data.items ?? []))
-      .catch(() => setItems([]));
+      .then((response) => (response.ok ? response.json() : { items: [], checkIns: [] }))
+      .then((data: { items?: ChatHistoryItem[]; checkIns?: CheckInRecord[] }) => {
+        setItems(data.items ?? []);
+        setCheckIns(data.checkIns ?? []);
+      })
+      .catch(() => {
+        setItems([]);
+        setCheckIns([]);
+      });
   }, []);
 
   return (
@@ -30,7 +37,7 @@ export default function UserHistoryPage() {
         {dictionary.staff.userAccount}
       </Link>
       {items === null ? <CardSkeleton /> : null}
-      <UserActivityHistory items={items} />
+      <UserActivityHistory items={items} checkIns={checkIns} />
     </div>
   );
 }

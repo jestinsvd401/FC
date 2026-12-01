@@ -9,7 +9,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { DESK_KINDS, mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
 import type { Dictionary } from "@/types/i18n";
-import type { ChatHistoryItem } from "@/types/support";
+import type { ChatHistoryItem, CheckInRecord } from "@/types/support";
 import { UserActivityHistory } from "@/components/account/UserActivityHistory";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { iconHoverClass } from "@/lib/icon-hover";
@@ -38,6 +38,7 @@ export default function UserAccountPage() {
   const [name, setName] = useState("");
   const [language, setLanguage] = useState(locale);
   const [items, setItems] = useState<ChatHistoryItem[] | null>(null);
+  const [checkIns, setCheckIns] = useState<CheckInRecord[]>([]);
   const [options, setOptions] = useState<DeskOption[] | null>(null);
 
   useEffect(() => {
@@ -49,9 +50,15 @@ export default function UserAccountPage() {
       })
       .catch(() => undefined);
     void fetch("/api/account/chats")
-      .then((response) => (response.ok ? response.json() : { items: [] }))
-      .then((data: { items?: ChatHistoryItem[] }) => setItems(data.items ?? []))
-      .catch(() => setItems([]));
+      .then((response) => (response.ok ? response.json() : { items: [], checkIns: [] }))
+      .then((data: { items?: ChatHistoryItem[]; checkIns?: CheckInRecord[] }) => {
+        setItems(data.items ?? []);
+        setCheckIns(data.checkIns ?? []);
+      })
+      .catch(() => {
+        setItems([]);
+        setCheckIns([]);
+      });
   }, []);
 
   useEffect(() => {
@@ -119,6 +126,13 @@ export default function UserAccountPage() {
           );
         })}
         <DashboardCard
+          href="/check-in"
+          title={dictionary.checkIn.title}
+          hint={dictionary.visit.checkMood}
+          icon={HeartPulse}
+          tone="chat"
+        />
+        <DashboardCard
           href={`/visit?intent=home-support&lang=${encodeURIComponent(lang)}`}
           title={dictionary.extra.homeCountry}
           hint={dictionary.extra.homeCountryHint}
@@ -157,7 +171,7 @@ export default function UserAccountPage() {
         <h2 className="text-2xl font-black">{dictionary.staff.activityHistory}</h2>
         <p className="text-base font-semibold leading-snug">{dictionary.staff.activityHistoryHint}</p>
         {items === null ? <CardSkeleton /> : null}
-        <UserActivityHistory items={items} />
+        <UserActivityHistory items={items} checkIns={checkIns} />
       </section>
     </div>
   );
