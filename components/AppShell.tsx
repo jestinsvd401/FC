@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <LanguageProvider>
-      <div className="sticky top-0 z-40">
+      <div className="sticky top-0 z-[80] overflow-visible">
         <Header />
         <FlowChrome />
       </div>

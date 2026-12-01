@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Archivo_Black } from "next/font/google";
 import {
   ChevronDown,
@@ -21,6 +21,7 @@ import {
 import { ActionArea } from "@/components/ActionArea";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NavMenuLink } from "@/components/NavMenuLink";
+import { NavSubmenu } from "@/components/NavSubmenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 import { loginOptions } from "@/lib/login-options";
@@ -42,6 +43,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(true);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [officeOpen, setOfficeOpen] = useState(false);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const stored = window.sessionStorage.getItem(MENU_KEY);
@@ -61,6 +63,16 @@ export function Header() {
       .catch(() => setCmsItems(undefined));
   }, []);
 
+  useEffect(() => {
+    function onPointerDown(event: PointerEvent) {
+      const node = event.target as HTMLElement | null;
+      if (node?.closest("[data-nav-submenu]") || node?.closest("[data-nav-item]")) return;
+      setOpenGroup(null);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
   function toggleMenu() {
     setMenuOpen((open) => {
       const next = !open;
@@ -74,7 +86,7 @@ export function Header() {
 
 
   return (
-    <header className="border-b-4 border-zinc-950 bg-amber-300">
+    <header className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300">
       <div className="border-b-4 border-zinc-950 bg-zinc-950 text-amber-300">
         <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 py-2 text-center sm:px-4">
           <p className="min-w-0 text-sm font-black leading-snug">
@@ -179,22 +191,24 @@ export function Header() {
       </div>
 
       {menuOpen ? (
-        <div id="site-menu" className="border-t-4 border-zinc-950 bg-white">
-          <nav aria-label="Primary" className="mx-auto max-w-5xl px-2 py-2 sm:px-3">
-            <ul className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
+        <div id="site-menu" className="relative z-[90] overflow-visible border-t-4 border-zinc-950 bg-white">
+          <nav aria-label="Primary" className="mx-auto max-w-5xl overflow-visible px-1 py-1">
+            <ul className="flex w-full flex-nowrap items-stretch gap-0.5 overflow-visible">
               {pathname.startsWith("/staff/super") ? null : (
-                <li className="shrink-0">
+                <li className="min-w-0 flex-1">
                   <Link
                     href="/"
                     title={dictionary.nav.home}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
+                    className={`flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 ${iconHoverClass} ${
                       pathname === "/"
                         ? "bg-zinc-950 text-amber-300"
                         : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
                     }`}
                   >
-                    <Home className="size-5" strokeWidth={2.5} aria-hidden />
-                    <span>{dictionary.nav.home}</span>
+                    <Home className="size-4" strokeWidth={2.5} aria-hidden />
+                    <span className="w-full truncate text-center text-[9px] font-black leading-tight sm:text-[10px]">
+                      {dictionary.nav.home}
+                    </span>
                   </Link>
                 </li>
               )}
@@ -212,54 +226,40 @@ export function Header() {
                           ? Globe
                           : HandHeart;
                 return (
-                  <li
-                    key={group.id}
-                    className="relative shrink-0"
-                    onMouseEnter={() => {
-                      setOpenGroup(group.id);
-                      setOfficeOpen(false);
-                    }}
-                    onMouseLeave={() => setOpenGroup((current) => (current === group.id ? null : current))}
-                  >
-                    <div className="flex">
-                      <Link
-                        href={group.href}
-                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-l-xl border-4 border-r-0 px-3 text-sm font-black ${iconHoverClass} ${
-                          active
-                            ? "bg-zinc-950 text-amber-300"
-                            : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
-                        }`}
-                      >
-                        <GroupIcon className="size-5" strokeWidth={2.5} aria-hidden />
-                        {group.label}
-                      </Link>
-                      <button
-                        type="button"
-                        aria-expanded={expanded}
-                        aria-haspopup="menu"
-                        aria-label={`${group.label} menu`}
-                        onClick={() => {
-                          setOpenGroup(expanded ? null : group.id);
-                          setOfficeOpen(false);
-                        }}
-                        className={`inline-flex min-h-11 items-center rounded-r-xl border-4 px-2 ${iconHoverClass} ${
-                          expanded || active
-                            ? "bg-zinc-950 text-amber-300"
-                            : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
-                        }`}
-                      >
+                  <li key={group.id} className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      data-nav-item={group.id}
+                      ref={(node) => {
+                        itemRefs.current[group.id] = node;
+                      }}
+                      title={group.label}
+                      aria-expanded={expanded}
+                      aria-haspopup="menu"
+                      onClick={() => {
+                        setOpenGroup(expanded ? null : group.id);
+                        setOfficeOpen(false);
+                      }}
+                      className={`flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 ${iconHoverClass} ${
+                        expanded || active
+                          ? "bg-zinc-950 text-amber-300"
+                          : "bg-amber-300 text-zinc-950 hover:bg-zinc-950 hover:text-amber-300"
+                      }`}
+                    >
+                      <span className="flex items-center gap-0.5">
+                        <GroupIcon className="size-4" strokeWidth={2.5} aria-hidden />
                         <ChevronDown
-                          className={`mh-icon-chevron size-5 transition ${expanded ? "rotate-180" : ""}`}
+                          className={`mh-icon-chevron size-3 transition ${expanded ? "rotate-180" : ""}`}
                           strokeWidth={2.5}
                           aria-hidden
                         />
-                      </button>
-                    </div>
+                      </span>
+                      <span className="w-full truncate text-center text-[9px] font-black leading-tight sm:text-[10px]">
+                        {group.label}
+                      </span>
+                    </button>
                     {expanded ? (
-                      <ul
-                        role="menu"
-                        className="absolute left-0 z-50 mt-1 min-w-[16rem] rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
-                      >
+                      <NavSubmenu anchor={itemRefs.current[group.id] ?? null} label={group.label}>
                         {group.items.map((item) => (
                           <li key={item.id} role="none">
                             <NavMenuLink
@@ -270,48 +270,41 @@ export function Header() {
                             />
                           </li>
                         ))}
-                      </ul>
+                      </NavSubmenu>
                     ) : null}
                   </li>
                 );
               })}
-            </ul>
-            <div className="relative mt-2 flex items-center justify-between gap-2">
-              <div className="relative">
-                <Link
-                  href="/staff/login"
-                  title={dictionary.nav.loginArea}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
-                    pathname.startsWith("/staff") || pathname.startsWith("/admin") || pathname.startsWith("/account")
-                      ? "bg-zinc-950 text-amber-300"
-                      : "bg-zinc-950 text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
-                  }`}
-                >
-                  <LogIn className="size-5" strokeWidth={2.5} aria-hidden />
-                  <span>{dictionary.nav.loginArea}</span>
-                </Link>
+              <li className="min-w-0 flex-1">
                 <button
                   type="button"
+                  data-nav-item="login"
+                  ref={(node) => {
+                    itemRefs.current.login = node;
+                  }}
+                  title={dictionary.nav.loginArea}
                   aria-expanded={openGroup === "login"}
                   aria-haspopup="menu"
-                  aria-label={`${dictionary.nav.loginArea} menu`}
                   onClick={() => {
                     setOpenGroup(openGroup === "login" ? null : "login");
                     setOfficeOpen(false);
                   }}
-                  className={`ml-1 inline-flex min-h-11 items-center rounded-xl border-4 bg-zinc-950 px-2 text-amber-300 hover:bg-amber-300 hover:text-zinc-950 ${iconHoverClass}`}
+                  className={`flex h-full min-h-11 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 bg-zinc-950 px-0.5 py-1 text-amber-300 ${iconHoverClass}`}
                 >
-                  <ChevronDown
-                    className={`size-5 transition ${openGroup === "login" ? "rotate-180" : ""}`}
-                    strokeWidth={2.5}
-                    aria-hidden
-                  />
+                  <span className="flex items-center gap-0.5">
+                    <LogIn className="size-4" strokeWidth={2.5} aria-hidden />
+                    <ChevronDown
+                      className={`mh-icon-chevron size-3 transition ${openGroup === "login" ? "rotate-180" : ""}`}
+                      strokeWidth={2.5}
+                      aria-hidden
+                    />
+                  </span>
+                  <span className="w-full truncate text-center text-[9px] font-black leading-tight sm:text-[10px]">
+                    {dictionary.nav.loginArea}
+                  </span>
                 </button>
                 {openGroup === "login" ? (
-                  <ul
-                    role="menu"
-                    className="absolute left-0 z-50 mt-1 min-w-[16rem] rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
-                  >
+                  <NavSubmenu anchor={itemRefs.current.login ?? null} label={dictionary.nav.loginArea}>
                     {loginItems.map((item) => (
                       <li key={`nav-${item.href}`} role="none">
                         <Link
@@ -324,11 +317,13 @@ export function Header() {
                         </Link>
                       </li>
                     ))}
-                  </ul>
+                  </NavSubmenu>
                 ) : null}
-              </div>
-              <LanguageSwitcher />
-            </div>
+              </li>
+              <li className="flex min-w-0 shrink-0 items-center">
+                <LanguageSwitcher compact />
+              </li>
+            </ul>
           </nav>
         </div>
       ) : null}
