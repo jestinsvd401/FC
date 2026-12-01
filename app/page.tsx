@@ -12,8 +12,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
-import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
+import { ScrollExpandMedia } from "@/components/ui/scroll-expansion-hero";
+import {
+  DEFAULT_HERO_POSTER,
+  DEFAULT_HERO_VIDEO,
+  HERO_BODY,
+  HERO_BRAND,
+  HERO_TITLE,
+} from "@/lib/hero";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import {
   DEFAULT_HOME_ICONS,
@@ -112,55 +119,59 @@ export default function HomePage() {
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
   const cards = announcements.filter((item) => item.published);
+  const heroIsImage = hero?.mediaKind === "image" && Boolean(hero.mediaUrl);
+  const heroSrc = heroIsImage
+    ? hero!.mediaUrl!
+    : hero?.mediaKind === "video" && hero.mediaUrl
+      ? hero.mediaUrl
+      : DEFAULT_HERO_VIDEO;
 
   return (
-    <div className="space-y-6">
-      <section className="relative min-h-[22rem] overflow-hidden rounded-2xl border-4 border-zinc-950 shadow-[4px_4px_0_#09090b] sm:min-h-[28rem]">
-        <HeroBackdrop src={hero?.mediaUrl ?? null} kind={hero?.mediaKind ?? "video"} />
-        <div className="absolute inset-0 bg-zinc-950/20" />
-        <div className="relative flex min-h-[22rem] items-center justify-center p-4 sm:min-h-[28rem] sm:p-8">
-          <div className="w-full max-w-xl rounded-2xl border-4 border-zinc-950 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 px-3 py-3 text-center shadow-[4px_4px_0_#09090b] sm:px-5 sm:py-4">
-            <h1 className="text-2xl font-black leading-tight tracking-tight text-zinc-950 sm:text-3xl">
-              At Your Service 24/7
-            </h1>
-            <p className="mt-2 text-sm font-black leading-snug text-white [text-shadow:0_1px_0_#09090b,1px_1px_0_#09090b] sm:text-base">
-              Serving the migrants in Taiwan- Especially for their physical and mental health
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="grid gap-4" aria-label="Quick access">
-        {visitorIcons.map((item) => (
-          <DashboardCard
-            key={item.id}
-            href={item.href}
-            tone={iconTone(item.iconKey)}
-            icon={ICONS[item.iconKey]}
-            title={item.labelOverride || labels[item.iconKey].title}
-            hint={item.hintOverride || labels[item.iconKey].hint}
-            external={item.href.startsWith("http")}
-          />
-        ))}
-      </section>
-
-      {cards.length > 0 ? (
-        <section className="space-y-1.5" aria-label={dictionary.super.announcements}>
-          {cards.map((item) => (
-            <article
+    <ScrollExpandMedia
+      mediaType={heroIsImage ? "image" : "video"}
+      mediaSrc={heroSrc}
+      posterSrc={DEFAULT_HERO_POSTER}
+      bgImageSrc={DEFAULT_HERO_POSTER}
+      title={HERO_BRAND}
+      date={HERO_TITLE}
+      scrollToExpand="Scroll to expand"
+    >
+      <div className="mx-auto max-w-3xl space-y-6">
+        <p className="text-center text-sm font-black leading-snug text-zinc-950 sm:text-base">
+          {HERO_BODY}
+        </p>
+        <section className="grid gap-4" aria-label="Quick access">
+          {visitorIcons.map((item) => (
+            <DashboardCard
               key={item.id}
-              className="rounded-lg border-2 border-zinc-950 bg-amber-300 px-3 py-1.5 text-zinc-950"
-            >
-              <h2 className="text-sm font-black leading-tight">{item.title}</h2>
-              <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug">{item.body}</p>
-              <AnnouncementMedia
-                item={item}
-                className="mt-1 max-h-20 w-full rounded-md border-2 border-zinc-950"
-              />
-            </article>
+              href={item.href}
+              tone={iconTone(item.iconKey)}
+              icon={ICONS[item.iconKey]}
+              title={item.labelOverride || labels[item.iconKey].title}
+              hint={item.hintOverride || labels[item.iconKey].hint}
+              external={item.href.startsWith("http")}
+            />
           ))}
         </section>
-      ) : null}
-    </div>
+
+        {cards.length > 0 ? (
+          <section className="space-y-1.5" aria-label={dictionary.super.announcements}>
+            {cards.map((item) => (
+              <article
+                key={item.id}
+                className="rounded-lg border-2 border-zinc-950 bg-amber-300 px-3 py-1.5 text-zinc-950"
+              >
+                <h2 className="text-sm font-black leading-tight">{item.title}</h2>
+                <p className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug">{item.body}</p>
+                <AnnouncementMedia
+                  item={item}
+                  className="mt-1 max-h-20 w-full rounded-md border-2 border-zinc-950"
+                />
+              </article>
+            ))}
+          </section>
+        ) : null}
+      </div>
+    </ScrollExpandMedia>
   );
 }
