@@ -198,12 +198,16 @@ model CommunityEvent {
 }
 
 model CheckIn {
-  id          String   @id @default(cuid())
-  workerId    String
-  moodScore   Int
-  stressLevel Int
-  notes       String?  @db.Text
-  createdAt   DateTime @default(now())
+  id           String   @id @default(cuid())
+  workerId     String
+  moodScore    Int
+  stressLevel  Int
+  energyScore  Int      @default(3)
+  sleepScore   Int      @default(3)
+  totalScore   Int      @default(0)
+  resultLevel  String   @default("ok")
+  notes        String?  @db.Text
+  createdAt    DateTime @default(now())
 
   worker User @relation(fields: [workerId], references: [id])
 

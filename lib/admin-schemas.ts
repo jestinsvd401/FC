@@ -70,6 +70,8 @@ export const userRoleSchema = z.object({
 export const checkInSchema = z.object({
   moodScore: z.coerce.number().int().min(1).max(5),
   stressLevel: z.coerce.number().int().min(1).max(5),
+  energyScore: z.coerce.number().int().min(1).max(5).optional().default(3),
+  sleepScore: z.coerce.number().int().min(1).max(5).optional().default(3),
   notes: z.string().max(2000).optional().default(""),
   language: z.string().min(2).max(12).optional().default("en"),
 });

@@ -1,10 +1,16 @@
 import type { DeskKindName } from "@/lib/desk";
 
+export type CheckInLevel = "ok" | "rest" | "support";
+
 export type CheckInRecord = {
   id: string;
   workerId: string;
   moodScore: number;
   stressLevel: number;
+  energyScore: number;
+  sleepScore: number;
+  totalScore: number;
+  resultLevel: CheckInLevel;
   notes: string | null;
   createdAt: string;
 };

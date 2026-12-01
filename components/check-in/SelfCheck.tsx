@@ -1,10 +1,47 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CheckInResultCard } from "@/components/check-in/CheckInResultCard";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { CHECK_IN_MAX_SCORE, levelTone, scoreCheckIn } from "@/lib/check-in-score";
 import { iconHoverClass } from "@/lib/icon-hover";
 import type { CheckInRecord } from "@/types/support";
+
+function ScoreSlider({
+  label,
+  hint,
+  low,
+  high,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  low: string;
+  high: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="block scroll-mt-24 rounded-2xl border-4 border-zinc-950 bg-white p-4 text-zinc-950">
+      <span className="text-xl font-black">{label}</span>
+      <span className="mt-1 block text-base font-bold">{hint}</span>
+      <input
+        type="range"
+        min={1}
+        max={5}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="mt-4 h-8 w-full accent-zinc-950"
+      />
+      <span className="mt-2 flex justify-between text-sm font-bold">
+        <span>1 · {low}</span>
+        <span>5 · {high}</span>
+      </span>
+      <span className="mt-1 block text-3xl font-black">{value}/5</span>
+    </label>
+  );
+}
 
 export function SelfCheck() {
   const { dictionary, locale } = useLanguage();
@@ -13,6 +50,8 @@ export function SelfCheck() {
   const [step, setStep] = useState(1);
   const [mood, setMood] = useState(3);
   const [stress, setStress] = useState(3);
+  const [energy, setEnergy] = useState(3);
+  const [sleep, setSleep] = useState(3);
   const [notes, setNotes] = useState("");
   const [phase, setPhase] = useState("");
   const [saved, setSaved] = useState<CheckInRecord | null>(null);
@@ -28,6 +67,17 @@ export function SelfCheck() {
     dictionary.checkIn.hold,
     dictionary.checkIn.exhale,
   ];
+
+  const live = useMemo(
+    () =>
+      scoreCheckIn({
+        moodScore: mood,
+        stressLevel: stress,
+        energyScore: energy,
+        sleepScore: sleep,
+      }),
+    [mood, stress, energy, sleep],
+  );
 
   useEffect(() => {
     if (!breathing) return;
@@ -60,6 +110,8 @@ export function SelfCheck() {
         body: JSON.stringify({
           moodScore: mood,
           stressLevel: stress,
+          energyScore: energy,
+          sleepScore: sleep,
           notes,
           language: locale,
         }),
@@ -70,23 +122,25 @@ export function SelfCheck() {
         setRecent((prev) => [data.checkIn!, ...prev.filter((item) => item.id !== data.checkIn!.id)]);
         setStarted(false);
         setStep(1);
-        setMood(3);
-        setStress(3);
-        setNotes("");
       }
     } finally {
       setSaving(false);
     }
   }
 
-  function stopCheck() {
-    setStarted(false);
-    setStep(1);
-  }
+  const liveLevel =
+    live.resultLevel === "support"
+      ? dictionary.checkIn.levelSupport
+      : live.resultLevel === "rest"
+        ? dictionary.checkIn.levelRest
+        : dictionary.checkIn.levelOk;
 
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-black">{dictionary.checkIn.title}</h1>
+      <p className="rounded-2xl border-4 border-zinc-950 bg-white p-4 text-base font-bold leading-snug">
+        {dictionary.checkIn.howScore}
+      </p>
 
       <section
         id="breathe"
@@ -113,31 +167,7 @@ export function SelfCheck() {
         </div>
       </section>
 
-      {saved ? (
-        <section
-          id="result"
-          className="scroll-mt-24 rounded-2xl border-4 border-zinc-950 bg-amber-300 p-5 text-zinc-950 shadow-[4px_4px_0_#09090b]"
-        >
-          <h2 className="text-2xl font-black">{dictionary.checkIn.result}</h2>
-          <p className="mt-1 text-base font-bold">{dictionary.checkIn.resultHint}</p>
-          <p className="mt-4 text-xl font-black">
-            {dictionary.checkIn.moodLabel}: {saved.moodScore}/5
-          </p>
-          <p className="text-xl font-black">
-            {dictionary.checkIn.stressLabel}: {saved.stressLevel}/5
-          </p>
-          {saved.notes ? <p className="mt-2 text-lg font-semibold leading-snug">{saved.notes}</p> : null}
-          <p className="mt-2 text-sm font-bold">
-            {new Date(saved.createdAt).toLocaleString(locale)}
-          </p>
-          <Link
-            href="/account/history"
-            className={`mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-xl border-4 border-zinc-950 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
-          >
-            {dictionary.checkIn.openHistory}
-          </Link>
-        </section>
-      ) : null}
+      {saved ? <CheckInResultCard item={saved} showHistoryLink /> : null}
 
       {!started ? (
         <button
@@ -153,41 +183,54 @@ export function SelfCheck() {
         </button>
       ) : (
         <>
+          <p className={`rounded-xl border-4 border-zinc-950 px-4 py-3 text-xl font-black ${levelTone(live.resultLevel)}`}>
+            {dictionary.checkIn.liveScore}: {live.totalScore}/{CHECK_IN_MAX_SCORE} · {liveLevel}
+          </p>
           <p className="font-black">
-            {dictionary.checkIn.step} {step}/3
+            {dictionary.checkIn.step} {step}/5
           </p>
 
           {step === 1 ? (
-            <label id="mood" className="block scroll-mt-24 rounded-2xl border-4 border-zinc-950 bg-white p-4">
-              <span className="text-xl font-black">{dictionary.checkIn.moodLabel}</span>
-              <input
-                type="range"
-                min={1}
-                max={5}
-                value={mood}
-                onChange={(event) => setMood(Number(event.target.value))}
-                className="mt-4 h-8 w-full accent-zinc-950"
-              />
-              <span className="mt-2 block text-3xl font-black">{mood}</span>
-            </label>
+            <ScoreSlider
+              label={dictionary.checkIn.moodLabel}
+              hint={dictionary.checkIn.moodHint}
+              low={dictionary.checkIn.moodLow}
+              high={dictionary.checkIn.moodHigh}
+              value={mood}
+              onChange={setMood}
+            />
           ) : null}
-
           {step === 2 ? (
-            <label className="block rounded-2xl border-4 border-zinc-950 bg-white p-4">
-              <span className="text-xl font-black">{dictionary.checkIn.stressLabel}</span>
-              <input
-                type="range"
-                min={1}
-                max={5}
-                value={stress}
-                onChange={(event) => setStress(Number(event.target.value))}
-                className="mt-4 h-8 w-full accent-red-600"
-              />
-              <span className="mt-2 block text-3xl font-black">{stress}</span>
-            </label>
+            <ScoreSlider
+              label={dictionary.checkIn.stressLabel}
+              hint={dictionary.checkIn.stressHint}
+              low={dictionary.checkIn.stressLow}
+              high={dictionary.checkIn.stressHigh}
+              value={stress}
+              onChange={setStress}
+            />
           ) : null}
-
           {step === 3 ? (
+            <ScoreSlider
+              label={dictionary.checkIn.energyLabel}
+              hint={dictionary.checkIn.energyHint}
+              low={dictionary.checkIn.energyLow}
+              high={dictionary.checkIn.energyHigh}
+              value={energy}
+              onChange={setEnergy}
+            />
+          ) : null}
+          {step === 4 ? (
+            <ScoreSlider
+              label={dictionary.checkIn.sleepLabel}
+              hint={dictionary.checkIn.sleepHint}
+              low={dictionary.checkIn.sleepLow}
+              high={dictionary.checkIn.sleepHigh}
+              value={sleep}
+              onChange={setSleep}
+            />
+          ) : null}
+          {step === 5 ? (
             <label className="block rounded-2xl border-4 border-zinc-950 bg-white p-4">
               <span className="text-xl font-black">{dictionary.checkIn.journalPrompt}</span>
               <textarea
@@ -202,10 +245,11 @@ export function SelfCheck() {
           <div className="grid gap-2 sm:grid-cols-2">
             <button
               type="button"
-              onClick={stopCheck}
+              onClick={() => void save()}
+              disabled={saving}
               className={`min-h-16 rounded-xl border-4 border-zinc-950 bg-red-600 text-xl font-black text-white ${iconHoverClass}`}
             >
-              {dictionary.checkIn.stopCheck}
+              {saving ? dictionary.common.loading : dictionary.checkIn.stopCheck}
             </button>
             {step > 1 ? (
               <button
@@ -216,13 +260,11 @@ export function SelfCheck() {
                 {dictionary.checkIn.back}
               </button>
             ) : null}
-            {step < 3 ? (
+            {step < 5 ? (
               <button
                 type="button"
                 onClick={() => setStep((value) => value + 1)}
-                className={`min-h-16 rounded-xl border-4 border-zinc-950 bg-amber-300 text-xl font-black ${
-                  step === 1 ? "sm:col-span-1" : ""
-                } ${iconHoverClass}`}
+                className={`min-h-16 rounded-xl border-4 border-zinc-950 bg-amber-300 text-xl font-black ${iconHoverClass}`}
               >
                 {dictionary.checkIn.next}
               </button>
@@ -241,25 +283,11 @@ export function SelfCheck() {
       )}
 
       {recent.length > 0 ? (
-        <section id="recent" className="scroll-mt-24 space-y-2">
+        <section id="recent" className="scroll-mt-24 space-y-3">
           <h2 className="text-xl font-black">{dictionary.checkIn.recent}</h2>
-          <ul className="space-y-2">
-            {recent.map((item) => (
-              <li
-                key={item.id}
-                className="rounded-xl border-4 border-zinc-950 bg-white p-3 font-bold"
-              >
-                <p className="text-lg font-black">
-                  {dictionary.checkIn.moodLabel} {item.moodScore} · {dictionary.checkIn.stressLabel}{" "}
-                  {item.stressLevel}
-                </p>
-                {item.notes ? <p className="mt-1 text-base font-semibold">{item.notes}</p> : null}
-                <p className="mt-1 text-sm font-bold">
-                  {new Date(item.createdAt).toLocaleString(locale)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          {recent.map((item) => (
+            <CheckInResultCard key={item.id} item={item} showHistoryLink />
+          ))}
         </section>
       ) : null}
     </div>
