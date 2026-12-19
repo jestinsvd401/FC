@@ -18,7 +18,6 @@ const th: Dictionary = {
     staff: "เจ้าหน้าที่",
     hideMenu: "ซ่อนเมนู",
     showMenu: "แสดงเมนู",
-    officialSite: "เว็บไซต์ทางการ",
     loginArea: "เข้าสู่ระบบ",
     registerUser: "สมัคร",
     back: "ย้อนกลับ",

@@ -3,7 +3,7 @@ import { HELPDESK_CONTACT } from "@/lib/helpdesk-contact";
 export function SiteFooter() {
   const c = HELPDESK_CONTACT;
   return (
-    <footer className="mt-8 border-t-4 border-zinc-950 bg-zinc-950 px-3 py-5 text-amber-300">
+    <footer className="mt-8 border-t-4 border-zinc-950 bg-zinc-950 px-3 py-5 pr-20 text-amber-300 sm:pr-3">
       <div className="mx-auto max-w-3xl space-y-1 text-sm font-semibold">
         <p>{c.hours}</p>
         <p>

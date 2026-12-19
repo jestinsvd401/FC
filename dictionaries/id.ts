@@ -18,7 +18,6 @@ const id: Dictionary = {
     staff: "Staf",
     hideMenu: "Sembunyikan menu",
     showMenu: "Tampilkan menu",
-    officialSite: "Situs resmi",
     loginArea: "Masuk",
     registerUser: "Daftar",
     back: "Kembali",

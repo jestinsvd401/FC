@@ -20,7 +20,6 @@ export type Dictionary = {
     staff: string;
     hideMenu: string;
     showMenu: string;
-    officialSite: string;
     loginArea: string;
     registerUser: string;
     back: string;

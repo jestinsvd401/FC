@@ -18,7 +18,6 @@ const en: Dictionary = {
     staff: "Staff",
     hideMenu: "Hide menu",
     showMenu: "Show menu",
-    officialSite: "Official site",
     loginArea: "Login",
     registerUser: "Register",
     back: "Back",
