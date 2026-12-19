@@ -291,6 +291,7 @@ const tl: Dictionary = {
     phone: "Phone",
     title: "Title",
     staff: "Staff",
+    news: "Balita at events",
     media: "Media",
     mediaHint: "Mag-upload ng video, larawan, at file mula sa anumang folder sa computer, kasama ang Downloads. Lilitaw sa Home announcements at News.",
     mediaEmpty: "Wala pang na-upload na file.",

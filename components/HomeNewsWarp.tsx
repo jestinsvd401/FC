@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { sortNewsChronological } from "@/lib/news-order";
 import type { AnnouncementRecord } from "@/types/support";
 
 const MESHES: string[][] = [
@@ -73,12 +74,13 @@ export function HomeNewsWarp({
     };
   }, [open]);
 
-  const cards = useMemo(() => items.map(toCard), [items]);
+  const feed = useMemo(() => sortNewsChronological(items), [items]);
+  const cards = useMemo(() => feed.map(toCard), [feed]);
   if (!cards.length) return null;
 
   function select(index: number) {
-    const n = items.length;
-    const item = items[((index % n) + n) % n];
+    const n = feed.length;
+    const item = feed[((index % n) + n) % n];
     setFront(((index % n) + n) % n);
     setOpen(item);
   }
@@ -88,12 +90,12 @@ export function HomeNewsWarp({
     : "";
 
   return (
-    <section className="space-y-2" aria-label={label} data-news-count={items.length}>
+    <section className="space-y-2" aria-label={label} data-news-count={feed.length}>
       <div className="min-h-[28rem] overflow-hidden rounded-2xl border-4 border-zinc-950">
         <WarpCarousel
           cards={cards}
           index={front}
-          onIndexChange={(index) => setFront(((index % items.length) + items.length) % items.length)}
+          onIndexChange={(index) => setFront(((index % feed.length) + feed.length) % feed.length)}
           onSelect={select}
           autoplay={!open}
           interval={7.5}
@@ -105,7 +107,7 @@ export function HomeNewsWarp({
         />
       </div>
       <p className="text-center text-xs font-black text-zinc-950">
-        {dictionary.org.news} · {items.length} · Enter / tap
+        {dictionary.org.news} · {feed.length} · Enter / tap
       </p>
       {open ? (
         <div

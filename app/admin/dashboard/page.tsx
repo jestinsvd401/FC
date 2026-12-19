@@ -64,6 +64,13 @@ export default function AdminDashboardPage() {
         <span className="mt-1 block text-sm font-semibold">{dictionary.staff.assignedChatsHint}</span>
       </Link>
       <Link
+        href="/admin/news"
+        className="block rounded-2xl border-4 border-zinc-950 bg-white p-4 font-black"
+      >
+        {dictionary.admin.news}
+        <span className="mt-1 block text-sm font-semibold">{dictionary.super.announcementsHint}</span>
+      </Link>
+      <Link
         href="/admin/media"
         className="block rounded-2xl border-4 border-zinc-950 bg-amber-300 p-4 font-black"
       >

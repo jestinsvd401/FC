@@ -290,6 +290,7 @@ const vi: Dictionary = {
     phone: "Điện thoại",
     title: "Tiêu đề",
     staff: "Nội bộ",
+    news: "Tin tức & sự kiện",
     media: "Media",
     mediaHint: "Tải video, ảnh và tệp từ mọi thư mục trên máy, gồm Downloads. Chúng hiện trên thông báo Trang chủ và Tin tức.",
     mediaEmpty: "Chưa có tệp tải lên.",

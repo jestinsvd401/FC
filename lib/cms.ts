@@ -14,6 +14,7 @@ import {
   type NavMenuItemRecord,
 } from "@/lib/org-nav";
 import { memoryStore, newId } from "@/lib/memory-store";
+import { sortNewsChronological } from "@/lib/news-order";
 import { prisma } from "@/lib/prisma";
 import type { AnnouncementRecord, CommunityEvent, CommunityGroup } from "@/types/support";
 
@@ -116,12 +117,14 @@ function filterAnnouncements(
   items: AnnouncementRecord[],
   opts?: { publishedOnly?: boolean; language?: string },
 ) {
-  return items.filter((item) => {
-    if (item.id === HERO_POST_ID) return false;
-    if (opts?.publishedOnly && !item.published) return false;
-    if (opts?.language && item.language !== "all" && item.language !== opts.language) return false;
-    return true;
-  });
+  return sortNewsChronological(
+    items.filter((item) => {
+      if (item.id === HERO_POST_ID) return false;
+      if (opts?.publishedOnly && !item.published) return false;
+      if (opts?.language && item.language !== "all" && item.language !== opts.language) return false;
+      return true;
+    }),
+  );
 }
 
 export async function saveAnnouncement(

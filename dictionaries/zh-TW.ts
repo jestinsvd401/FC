@@ -286,6 +286,7 @@ const zhTW: Dictionary = {
     phone: "電話",
     title: "標題",
     staff: "後台",
+    news: "新聞與活動",
     media: "媒體",
     mediaHint: "可從電腦任何資料夾（含下載）上傳影片、圖片與檔案。會顯示在首頁公告與最新消息。",
     mediaEmpty: "尚未上傳檔案。",
