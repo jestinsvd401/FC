@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
+import { sortNewsChronological } from "@/lib/news-order";
 import type { AnnouncementRecord } from "@/types/support";
 
 export default function NewsPage() {
@@ -16,7 +17,7 @@ export default function NewsPage() {
       .catch(() => setItems([]));
   }, [locale]);
 
-  const published = items.filter((item) => item.published);
+  const published = sortNewsChronological(items.filter((item) => item.published));
 
   return (
     <div className="space-y-4">

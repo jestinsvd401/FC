@@ -9,14 +9,21 @@ import {
   Images,
   LayoutDashboard,
   LogOut,
+  Newspaper,
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 
-const LINKS: { href: string; key: "dashboard" | "media" | "clinics" | "guides" | "users"; icon: LucideIcon }[] = [
+const LINKS: {
+  href: string;
+  key: "dashboard" | "news" | "media" | "clinics" | "guides" | "users";
+  icon: LucideIcon;
+}[] = [
   { href: "/admin/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/admin/news", key: "news", icon: Newspaper },
   { href: "/admin/media", key: "media", icon: Images },
   { href: "/admin/clinics", key: "clinics", icon: Hospital },
   { href: "/admin/guides", key: "guides", icon: BookOpen },
@@ -62,6 +69,7 @@ export function AdminNav() {
           </Link>
         );
       })}
+      <UserDropMenu />
       <button
         type="button"
         onClick={() => void logout()}

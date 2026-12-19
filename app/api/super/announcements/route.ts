@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
-import { requireSuperAdmin } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { announcementPatchSchema, announcementSchema } from "@/lib/admin-schemas";
 import { deleteAnnouncement, listAnnouncements, saveAnnouncement } from "@/lib/cms";
 import { jsonError, readJson } from "@/lib/http";
 
 export async function GET() {
-  const denied = await requireSuperAdmin();
+  const denied = await requireAdmin();
   if (denied) return denied;
   return NextResponse.json({ items: await listAnnouncements() });
 }
 
 export async function POST(request: Request) {
-  const denied = await requireSuperAdmin();
+  const denied = await requireAdmin();
   if (denied) return denied;
   const parsed = await readJson(request, announcementSchema);
   if ("error" in parsed) return parsed.error;
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const denied = await requireSuperAdmin();
+  const denied = await requireAdmin();
   if (denied) return denied;
   const parsed = await readJson(request, announcementPatchSchema);
   if ("error" in parsed) return parsed.error;
@@ -40,7 +40,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = await requireSuperAdmin();
+  const denied = await requireAdmin();
   if (denied) return denied;
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return jsonError("id required", 400);

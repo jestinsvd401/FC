@@ -290,6 +290,7 @@ const id: Dictionary = {
     phone: "Telepon",
     title: "Judul",
     staff: "Staf",
+    news: "Berita & acara",
     media: "Media",
     mediaHint: "Unggah video, gambar, dan file dari folder apa pun di komputer, termasuk Downloads. Tampil di pengumuman Beranda dan Berita.",
     mediaEmpty: "Belum ada file unggahan.",

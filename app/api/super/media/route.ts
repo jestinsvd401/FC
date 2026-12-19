@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { requireSuperAdmin } from "@/lib/admin-auth";
+import { requireAdmin } from "@/lib/admin-auth";
 import { jsonError } from "@/lib/http";
 import { ingestUploadedFile } from "@/lib/media";
 
 export async function POST(request: Request) {
-  const denied = await requireSuperAdmin();
+  const denied = await requireAdmin();
   if (denied) return denied;
   const form = await request.formData();
   const file = form.get("file");

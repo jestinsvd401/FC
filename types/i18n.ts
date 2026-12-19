@@ -287,6 +287,7 @@ export type Dictionary = {
     phone: string;
     title: string;
     staff: string;
+    news: string;
     media: string;
     mediaHint: string;
     mediaEmpty: string;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ClipboardCheck, IdCard, LayoutDashboard, LogOut } from "lucide-react";
+import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 
@@ -36,6 +37,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
     { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN" || role === "ADMIN"), icon: ClipboardCheck },
     { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: LayoutDashboard },
+    { href: "/admin/news", label: dictionary.admin.news, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
     { href: "/admin/media", label: dictionary.admin.media, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
   ];
 
@@ -60,6 +62,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
             </Link>
           );
         })}
+      <UserDropMenu />
       <button
         type="button"
         onClick={() => void logout()}

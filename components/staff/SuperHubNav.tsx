@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 
@@ -54,6 +55,7 @@ export function SuperHubNav() {
           </Link>
         );
       })}
+      <UserDropMenu />
       <button
         type="button"
         onClick={() => void logout()}

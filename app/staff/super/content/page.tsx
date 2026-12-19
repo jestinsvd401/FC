@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
+import { ItemIconActions } from "@/components/staff/ItemIconActions";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
 import type { CommunityEvent, CommunityGroup } from "@/types/support";
@@ -81,7 +82,8 @@ export default function SuperContentPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    const timer = window.setTimeout(() => load(), 0);
+    return () => window.clearTimeout(timer);
   }, [load]);
 
   async function saveClinic(event: React.FormEvent) {
@@ -334,36 +336,30 @@ export default function SuperContentPage() {
           </form>
           <ul className="space-y-2">
             {events.map((item) => (
-              <li key={item.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
+              <li key={item.id} data-event-item={item.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
                 <p className="font-black">{item.title}</p>
                 <p className="text-sm font-semibold">
                   {item.when} · {item.city}
                 </p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 text-sm font-black"
-                    onClick={() => {
-                      setEventEdit(item.id);
-                      setEventForm({
-                        title: item.title,
-                        when: item.when,
-                        city: item.city,
-                        host: item.host,
-                        spots: item.spots,
-                      });
-                    }}
-                  >
-                    {dictionary.admin.edit}
-                  </button>
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
-                    onClick={() => void fetch(`/api/super/community?kind=event&id=${item.id}`, { method: "DELETE" }).then(load)}
-                  >
-                    {dictionary.admin.delete}
-                  </button>
-                </div>
+                <ItemIconActions
+                  editLabel={dictionary.admin.edit}
+                  deleteLabel={dictionary.admin.delete}
+                  onEdit={() => {
+                    setEventEdit(item.id);
+                    setEventForm({
+                      title: item.title,
+                      when: item.when,
+                      city: item.city,
+                      host: item.host,
+                      spots: item.spots,
+                    });
+                  }}
+                  onDelete={() =>
+                    void fetch(`/api/super/community?kind=event&id=${encodeURIComponent(item.id)}`, {
+                      method: "DELETE",
+                    }).then(load)
+                  }
+                />
               </li>
             ))}
           </ul>

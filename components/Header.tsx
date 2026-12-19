@@ -22,6 +22,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NavMenuLink } from "@/components/NavMenuLink";
 import { NavSubmenu } from "@/components/NavSubmenu";
 import { SessionBar } from "@/components/SessionBar";
+import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 import { loginOptions } from "@/lib/login-options";
@@ -44,6 +45,7 @@ export function Header() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [officeOpen, setOfficeOpen] = useState(false);
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [officeAnchor, setOfficeAnchor] = useState<HTMLButtonElement | null>(null);
   const lastScroll = useRef(0);
 
   useEffect(() => {
@@ -86,8 +88,15 @@ export function Header() {
   useEffect(() => {
     function onPointerDown(event: PointerEvent) {
       const node = event.target as HTMLElement | null;
-      if (node?.closest("[data-nav-submenu]") || node?.closest("[data-nav-item]")) return;
+      if (
+        node?.closest("[data-nav-submenu]") ||
+        node?.closest("[data-nav-item]") ||
+        node?.closest("[data-office-emblem]")
+      ) {
+        return;
+      }
       setOpenGroup(null);
+      setOfficeOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
@@ -103,7 +112,7 @@ export function Header() {
   }
 
   const loginItems = loginOptions(dictionary);
-
+  const isBackOffice = pathname.startsWith("/staff") || pathname.startsWith("/admin");
 
   return (
     <header className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300 pt-[env(safe-area-inset-top)]">
@@ -117,19 +126,25 @@ export function Header() {
 
       <SessionBar />
 
-      <div className="relative mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-2 pr-[6.75rem] sm:px-4 sm:pr-[14.5rem]">
+      <div className="relative z-[120] mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
+        <div
+          className={`pointer-events-none absolute inset-0 z-[130] flex items-center justify-center px-2 sm:px-4 ${
+            isBackOffice ? "pr-[10rem] sm:pr-[18rem]" : "pr-[6.75rem] sm:pr-[14.5rem]"
+          }`}
+        >
           <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5 sm:gap-2.5">
-            <div className="relative z-10 shrink-0">
+            <div className="relative z-[140] shrink-0">
               <button
                 type="button"
+                data-office-emblem=""
+                ref={setOfficeAnchor}
                 onClick={() => {
                   setOfficeOpen((open) => !open);
                   setOpenGroup(null);
                 }}
-                className={`relative block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
+                className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
                 aria-expanded={officeOpen}
-                aria-haspopup="dialog"
+                aria-haspopup="menu"
                 title={dictionary.staff.officeTitle}
               >
                 <Image
@@ -141,28 +156,21 @@ export function Header() {
                   priority
                 />
               </button>
-              {officeOpen ? (
-                <div
-                  role="dialog"
-                  aria-label={dictionary.staff.officeTitle}
-                  className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24] sm:left-0 sm:translate-x-0"
-                >
-                  <p className="px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
-                    {dictionary.staff.officeTitle}
-                  </p>
-                  {loginItems
-                    .filter((item) => item.role !== "WORKER")
-                    .map((item) => (
+              {officeOpen && officeAnchor ? (
+                <NavSubmenu anchor={officeAnchor} label={dictionary.staff.officeTitle}>
+                  {loginItems.map((item) => (
+                    <li key={`office-${item.href}`} role="none">
                       <Link
-                        key={item.href}
+                        role="menuitem"
                         href={item.href}
                         onClick={() => setOfficeOpen(false)}
-                        className="mt-1 block min-h-12 rounded-xl bg-amber-300 px-3 py-2 text-sm font-black text-zinc-950 hover:bg-white"
+                        className="block min-h-12 rounded-lg px-3 py-2 text-sm font-black text-amber-300 hover:bg-amber-300 hover:text-zinc-950"
                       >
                         {item.label}
                       </Link>
-                    ))}
-                </div>
+                    </li>
+                  ))}
+                </NavSubmenu>
               ) : null}
             </div>
 
@@ -189,10 +197,11 @@ export function Header() {
           </div>
         </div>
 
-        <div className="relative z-10 ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+        <div className="relative z-[110] ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <div className="hidden sm:block">
             <ActionArea compact />
           </div>
+          {isBackOffice ? <UserDropMenu /> : null}
           <button
             type="button"
             onClick={toggleMenu}

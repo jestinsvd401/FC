@@ -292,6 +292,7 @@ const en: Dictionary = {
     phone: "Phone",
     title: "Title",
     staff: "Staff",
+    news: "News & events",
     media: "Media",
     mediaHint: "Upload videos, images, and files from any folder on this computer, including Downloads. They appear in Home announcements and News.",
     mediaEmpty: "No uploaded files yet.",
