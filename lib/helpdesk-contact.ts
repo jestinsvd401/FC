@@ -6,4 +6,5 @@ export const HELPDESK_CONTACT = {
   email: "hello@migrant-helpdesk.tw",
   address: "Migrant Helpdesk, 4F, No. 27, Sec. 1, Zhongxiao E. Rd, Zhongzheng Dist., Taipei City 100, Taiwan",
   hours: "At Your Service 24x7",
+  lineUrl: "https://line.me",
 } as const;

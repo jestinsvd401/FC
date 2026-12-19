@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { Archivo_Black } from "next/font/google";
 import {
   ChevronDown,
-  ExternalLink,
   Globe,
   HandHeart,
   HeartHandshake,
@@ -34,7 +33,6 @@ const wordmark = Archivo_Black({
 });
 
 const MENU_KEY = "mh-header-menu";
-const OFFICIAL_SITE = "https://global.goh.org.tw/migrants/";
 
 export function Header() {
   const { dictionary } = useLanguage();
@@ -110,92 +108,91 @@ export function Header() {
   return (
     <header className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300 pt-[env(safe-area-inset-top)]">
       <div className="border-b-2 border-zinc-950 bg-zinc-950 text-amber-300">
-        <div className="mx-auto flex max-w-5xl min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-0 px-2 py-0.5 text-center sm:px-4">
+        <div className="mx-auto max-w-5xl min-w-0 px-2 py-0.5 text-center sm:px-4">
           <p className="min-w-0 text-[10px] font-black leading-tight sm:text-xs">
             Migrant Helpdesk Created by Jestin George
           </p>
-          <a
-            href={OFFICIAL_SITE}
-            target="_blank"
-            rel="noreferrer"
-            className={`inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md border-2 border-amber-300 bg-amber-300 px-1.5 text-[10px] font-black text-zinc-950 hover:bg-white ${iconHoverClass}`}
-          >
-            {dictionary.nav.officialSite}
-            <ExternalLink className="size-3.5" strokeWidth={2.5} aria-hidden />
-          </a>
         </div>
       </div>
 
       <SessionBar />
 
-      <div className="relative mx-auto flex max-w-5xl min-w-0 items-center gap-1.5 px-2 py-1 sm:gap-2 sm:px-4">
-        <div className="relative z-10 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setOfficeOpen((open) => !open);
-              setOpenGroup(null);
-            }}
-            className={`relative block size-11 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-14 ${iconHoverClass}`}
-            aria-expanded={officeOpen}
-            aria-haspopup="dialog"
-            title={dictionary.staff.officeTitle}
-          >
-            <Image
-              src="/logo-mark.png"
-              alt="Migrant Help Desk"
-              fill
-              sizes="56px"
-              className="object-cover"
-              priority
-            />
-          </button>
-          {officeOpen ? (
-            <div
-              role="dialog"
-              aria-label={dictionary.staff.officeTitle}
-              className="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
-            >
-              <p className="px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
-                {dictionary.staff.officeTitle}
-              </p>
-              {loginItems
-                .filter((item) => item.role !== "WORKER")
-                .map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOfficeOpen(false)}
-                    className="mt-1 block min-h-12 rounded-xl bg-amber-300 px-3 py-2 text-sm font-black text-zinc-950 hover:bg-white"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+      <div className="relative mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-2 pr-[6.75rem] sm:px-4 sm:pr-[14.5rem]">
+          <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5 sm:gap-2.5">
+            <div className="relative z-10 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setOfficeOpen((open) => !open);
+                  setOpenGroup(null);
+                }}
+                className={`relative block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
+                aria-expanded={officeOpen}
+                aria-haspopup="dialog"
+                title={dictionary.staff.officeTitle}
+              >
+                <Image
+                  src="/logo-mark.png"
+                  alt="Migrant Help Desk"
+                  fill
+                  sizes="72px"
+                  className="object-cover"
+                  priority
+                />
+              </button>
+              {officeOpen ? (
+                <div
+                  role="dialog"
+                  aria-label={dictionary.staff.officeTitle}
+                  className="absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-2xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24] sm:left-0 sm:translate-x-0"
+                >
+                  <p className="px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-300">
+                    {dictionary.staff.officeTitle}
+                  </p>
+                  {loginItems
+                    .filter((item) => item.role !== "WORKER")
+                    .map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOfficeOpen(false)}
+                        className="mt-1 block min-h-12 rounded-xl bg-amber-300 px-3 py-2 text-sm font-black text-zinc-950 hover:bg-white"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                </div>
+              ) : null}
             </div>
-          ) : null}
+
+            <Link href="/" className="min-w-0 text-center text-zinc-950">
+              <span
+                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] md:hidden`}
+              >
+                Migrant
+              </span>
+              <span
+                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] md:hidden`}
+              >
+                Helpdesk
+              </span>
+              <span
+                className={`${wordmark.className} hidden whitespace-nowrap text-[2.15rem] leading-none tracking-tight md:block`}
+              >
+                Migrant Helpdesk
+              </span>
+              <span className="mt-0.5 hidden text-[0.55rem] font-black uppercase tracking-[0.18em] text-zinc-800 sm:block sm:text-[0.65rem]">
+                Support · Guidance · Connection
+              </span>
+            </Link>
+          </div>
         </div>
 
-        <Link
-          href="/"
-          className="min-w-0 flex-1 px-1 text-center text-zinc-950"
-        >
-          <span
-            className={`${wordmark.className} block text-lg leading-[0.9] tracking-tight sm:text-2xl`}
-          >
-            Migrant
-          </span>
-          <span
-            className={`${wordmark.className} block text-lg leading-[0.9] tracking-tight sm:text-2xl`}
-          >
-            Helpdesk
-          </span>
-          <span className="mt-0.5 hidden text-[0.55rem] font-black uppercase tracking-[0.18em] text-zinc-800 sm:block sm:text-[0.65rem]">
-            Support · Guidance · Connection
-          </span>
-        </Link>
-
-        <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <ActionArea compact />
+        <div className="relative z-10 ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+          <div className="hidden sm:block">
+            <ActionArea compact />
+          </div>
           <button
             type="button"
             onClick={toggleMenu}

@@ -18,7 +18,6 @@ const zhTW: Dictionary = {
     staff: "工作人員",
     hideMenu: "隱藏選單",
     showMenu: "顯示選單",
-    officialSite: "官方網站",
     loginArea: "登入",
     registerUser: "註冊",
     back: "返回",

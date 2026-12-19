@@ -18,7 +18,6 @@ const tl: Dictionary = {
     staff: "Staff",
     hideMenu: "Itago ang menu",
     showMenu: "Ipakita ang menu",
-    officialSite: "Opisyal na site",
     loginArea: "Login",
     registerUser: "Mag-register",
     back: "Bumalik",
