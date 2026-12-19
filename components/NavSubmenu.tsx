@@ -1,7 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+
+/** Above sticky chrome (80), org nav (90), notice/yellow bars, LINE (50). */
+const MENU_Z = 10000;
 
 export function NavSubmenu({
   anchor,
@@ -12,6 +15,7 @@ export function NavSubmenu({
   label: string;
   children: ReactNode;
 }) {
+  const menuRef = useRef<HTMLUListElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0, width: 240 });
 
   useLayoutEffect(() => {
@@ -34,15 +38,42 @@ export function NavSubmenu({
     };
   }, [anchor]);
 
+  useLayoutEffect(() => {
+    const node = menuRef.current;
+    if (!node || typeof node.showPopover !== "function") return;
+    try {
+      if (!node.matches(":popover-open")) node.showPopover();
+    } catch {
+      // Already open or not yet connected.
+    }
+    return () => {
+      try {
+        if (node.matches(":popover-open")) node.hidePopover();
+      } catch {
+        // Already closed.
+      }
+    };
+  }, [anchor]);
+
   if (!anchor || typeof document === "undefined") return null;
 
   return createPortal(
     <ul
+      ref={menuRef}
       role="menu"
       aria-label={label}
       data-nav-submenu="true"
-      style={{ top: pos.top, left: pos.left, width: pos.width }}
-      className="fixed z-[300] max-h-[min(70vh,24rem)] overflow-y-auto rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
+      popover="manual"
+      style={{
+        position: "fixed",
+        top: pos.top,
+        left: pos.left,
+        width: pos.width,
+        inset: "auto",
+        margin: 0,
+        zIndex: MENU_Z,
+      }}
+      className="fixed z-[10000] m-0 max-h-[min(70vh,24rem)] overflow-y-auto rounded-xl border-4 border-zinc-950 bg-zinc-950 p-2 shadow-[4px_4px_0_#fbbf24]"
     >
       {children}
     </ul>,
