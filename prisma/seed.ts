@@ -157,7 +157,9 @@ async function main() {
     })),
   });
   await prisma.communityGroup.createMany({ data: COMMUNITY_GROUPS });
-  await prisma.communityEvent.createMany({ data: COMMUNITY_EVENTS });
+  await prisma.communityEvent.createMany({
+    data: COMMUNITY_EVENTS.map(({ createdAt: _createdAt, mediaUrl: _mediaUrl, mediaKind: _mediaKind, ...event }) => event),
+  });
 
   await prisma.checkIn.create({
     data: {

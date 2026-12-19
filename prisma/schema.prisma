@@ -197,6 +197,14 @@ model CommunityEvent {
   @@map("community_events")
 }
 
+model CommunityEventMedia {
+  eventId   String @id @map("event_id")
+  mediaUrl  String @map("media_url")
+  mediaKind String @map("media_kind")
+
+  @@map("community_event_media")
+}
+
 model CheckIn {
   id           String   @id @default(cuid())
   workerId     String

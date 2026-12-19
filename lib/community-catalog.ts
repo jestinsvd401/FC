@@ -43,6 +43,9 @@ export const COMMUNITY_EVENTS: CommunityEvent[] = [
     city: "Taipei — 228 Peace Park gate",
     host: "Circle 7 hosts (alias only)",
     spots: 12,
+    createdAt: "2026-11-01T08:00:00.000Z",
+    mediaUrl: null,
+    mediaKind: null,
   },
   {
     id: "evt-taichung-cook",
@@ -51,6 +54,9 @@ export const COMMUNITY_EVENTS: CommunityEvent[] = [
     city: "Taichung community kitchen",
     host: "Circle 12 hosts (alias only)",
     spots: 8,
+    createdAt: "2026-11-02T08:00:00.000Z",
+    mediaUrl: null,
+    mediaKind: null,
   },
   {
     id: "evt-kaohsiung-hike",
@@ -59,5 +65,8 @@ export const COMMUNITY_EVENTS: CommunityEvent[] = [
     city: "Kaohsiung — Shoushan visitor center",
     host: "Circle 4 hosts (alias only)",
     spots: 10,
+    createdAt: "2026-11-03T08:00:00.000Z",
+    mediaUrl: null,
+    mediaKind: null,
   },
 ];

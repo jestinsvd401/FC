@@ -29,8 +29,8 @@ import {
   type HomeIconKey,
   type HomeIconRecord,
 } from "@/lib/home-icons";
-import { selectSavedNews } from "@/lib/news-order";
-import type { AnnouncementRecord } from "@/types/support";
+import { selectWarpFeed } from "@/lib/news-order";
+import type { AnnouncementRecord, CommunityEvent } from "@/types/support";
 
 const ICONS: Record<HomeIconKey, LucideIcon> = {
   emergency: PhoneCall,
@@ -51,6 +51,7 @@ export default function HomePage() {
   const { dictionary } = useLanguage();
   const [icons, setIcons] = useState<HomeIconRecord[]>(defaultRecords);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
+  const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [hero, setHero] = useState<AnnouncementRecord | null>(null);
 
   useEffect(() => {
@@ -63,10 +64,19 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    void fetch("/api/announcements", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : Promise.reject()))
-      .then((data: { items?: AnnouncementRecord[] }) => setAnnouncements(data.items ?? []))
-      .catch(() => undefined);
+    void Promise.all([
+      fetch("/api/announcements", { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : Promise.reject()))
+        .then((data: { items?: AnnouncementRecord[] }) => data.items ?? [])
+        .catch(() => [] as AnnouncementRecord[]),
+      fetch("/api/community", { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : Promise.reject()))
+        .then((data: { events?: CommunityEvent[] }) => data.events ?? [])
+        .catch(() => [] as CommunityEvent[]),
+    ]).then(([newsItems, eventItems]) => {
+      setAnnouncements(newsItems);
+      setEvents(eventItems);
+    });
   }, []);
 
   useEffect(() => {
@@ -119,7 +129,7 @@ export default function HomePage() {
     .filter((item) => item.enabled && HOME_ICON_KEYS.includes(item.iconKey))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
-  const cards = selectSavedNews(announcements);
+  const cards = selectWarpFeed(announcements, events);
   const heroIsImage = hero?.mediaKind === "image" && Boolean(hero.mediaUrl);
   const heroSrc = heroIsImage
     ? hero!.mediaUrl!
@@ -154,7 +164,7 @@ export default function HomePage() {
         </section>
 
         {cards.length > 0 ? (
-          <HomeNewsWarp items={cards} label={dictionary.super.announcements} />
+          <HomeNewsWarp items={cards} label={dictionary.admin.news} />
         ) : null}
       </div>
     </ScrollExpandMedia>

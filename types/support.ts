@@ -91,6 +91,26 @@ export type CommunityEvent = {
   city: string;
   host: string;
   spots: number;
+  createdAt: string;
+  mediaUrl: string | null;
+  mediaKind: "image" | "video" | null;
+};
+
+export type WarpFeedKind = "news" | "event";
+
+/** Unified Home WarpCarousel card: saved news plus community events. */
+export type WarpFeedItem = {
+  id: string;
+  kind: WarpFeedKind;
+  title: string;
+  body: string;
+  createdAt: string;
+  mediaUrl: string | null;
+  mediaKind: "image" | "video" | null;
+  when?: string;
+  city?: string;
+  host?: string;
+  spots?: number;
 };
 
 export type HomeCountryCode = "id" | "vn" | "ph" | "th";

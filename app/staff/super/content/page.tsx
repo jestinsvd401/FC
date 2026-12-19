@@ -9,6 +9,7 @@ import type { CommunityEvent, CommunityGroup } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { MediaFileInput } from "@/components/ui/MediaFileInput";
 
 type Tab = "clinics" | "guides" | "community";
 
@@ -53,6 +54,9 @@ export default function SuperContentPage() {
     spots: 0,
   });
   const [eventEdit, setEventEdit] = useState<string | null>(null);
+  const [eventMediaUrl, setEventMediaUrl] = useState<string | null>(null);
+  const [eventMediaKind, setEventMediaKind] = useState<"image" | "video" | null>(null);
+  const [eventUploading, setEventUploading] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -127,16 +131,37 @@ export default function SuperContentPage() {
     load();
   }
 
+  async function onEventFile(file: File | undefined) {
+    if (!file) return;
+    setEventUploading(true);
+    try {
+      const data = new FormData();
+      data.set("file", file);
+      const response = await fetch("/api/super/media", { method: "POST", body: data });
+      const result = (await response.json().catch(() => null)) as
+        | { url?: string; kind?: "image" | "video" | "doc"; error?: string }
+        | null;
+      if (response.ok && result?.url && (result.kind === "image" || result.kind === "video")) {
+        setEventMediaUrl(result.url);
+        setEventMediaKind(result.kind);
+      }
+    } finally {
+      setEventUploading(false);
+    }
+  }
+
   async function saveEvent(event: React.FormEvent) {
     event.preventDefault();
     const url = eventEdit ? `/api/super/community?kind=event&id=${eventEdit}` : "/api/super/community?kind=event";
     await fetch(url, {
       method: eventEdit ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(eventForm),
+      body: JSON.stringify({ ...eventForm, mediaUrl: eventMediaUrl, mediaKind: eventMediaKind }),
     });
     setEventEdit(null);
     setEventForm({ title: "", when: "", city: "", host: "", spots: 0 });
+    setEventMediaUrl(null);
+    setEventMediaKind(null);
     load();
   }
 
@@ -330,6 +355,18 @@ export default function SuperContentPage() {
             <input value={eventForm.city} onChange={(event) => setEventForm({ ...eventForm, city: event.target.value })} placeholder={dictionary.super.city} required className="min-h-12 w-full rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
             <input value={eventForm.host} onChange={(event) => setEventForm({ ...eventForm, host: event.target.value })} placeholder={dictionary.super.host} required className="min-h-12 w-full rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
             <input type="number" value={eventForm.spots} onChange={(event) => setEventForm({ ...eventForm, spots: Number(event.target.value) })} className="min-h-12 w-full rounded-xl border-4 border-zinc-950 px-3 font-semibold" />
+            <label className="block min-w-0 rounded-xl border-4 border-zinc-950 bg-white px-3 py-2 font-black">
+              <span>{dictionary.super.uploadMedia}</span>
+              <MediaFileInput disabled={eventUploading} onFile={(file) => void onEventFile(file)} />
+            </label>
+            {eventMediaUrl ? (
+              eventMediaKind === "video" ? (
+                <video src={eventMediaUrl} className="max-h-40 w-full rounded-xl border-4 border-zinc-950 bg-zinc-950" controls muted />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={eventMediaUrl} alt="" className="max-h-40 w-full rounded-xl border-4 border-zinc-950 object-cover" />
+              )
+            ) : null}
             <button type="submit" className="min-h-12 w-full rounded-xl border-4 border-zinc-950 bg-amber-300 font-black">
               {eventEdit ? dictionary.admin.save : dictionary.admin.add}
             </button>
@@ -341,6 +378,10 @@ export default function SuperContentPage() {
                 <p className="text-sm font-semibold">
                   {item.when} · {item.city}
                 </p>
+                {item.mediaUrl && item.mediaKind === "image" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={item.mediaUrl} alt="" className="mt-2 max-h-28 w-full rounded-lg border-2 border-zinc-950 object-cover" />
+                ) : null}
                 <ItemIconActions
                   editLabel={dictionary.admin.edit}
                   deleteLabel={dictionary.admin.delete}
@@ -353,6 +394,8 @@ export default function SuperContentPage() {
                       host: item.host,
                       spots: item.spots,
                     });
+                    setEventMediaUrl(item.mediaUrl);
+                    setEventMediaKind(item.mediaKind);
                   }}
                   onDelete={() =>
                     void fetch(`/api/super/community?kind=event&id=${encodeURIComponent(item.id)}`, {

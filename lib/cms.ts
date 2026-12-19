@@ -14,7 +14,7 @@ import {
   type NavMenuItemRecord,
 } from "@/lib/org-nav";
 import { memoryStore, newId } from "@/lib/memory-store";
-import { selectSavedNews } from "@/lib/news-order";
+import { eventCreatedAt, selectSavedNews } from "@/lib/news-order";
 import { prisma } from "@/lib/prisma";
 import type { AnnouncementRecord, CommunityEvent, CommunityGroup } from "@/types/support";
 
@@ -60,6 +60,74 @@ function mapAnnouncement(row: {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+function asMediaKind(value: string | null | undefined): "image" | "video" | null {
+  return value === "video" || value === "image" ? value : null;
+}
+
+function mapCommunityEvent(row: {
+  id: string;
+  title: string;
+  when: string;
+  city: string;
+  host: string;
+  spots: number;
+  createdAt?: Date | string | null;
+  mediaUrl?: string | null;
+  mediaKind?: string | null;
+}): CommunityEvent {
+  return {
+    id: row.id,
+    title: row.title,
+    when: row.when,
+    city: row.city,
+    host: row.host,
+    spots: row.spots,
+    createdAt: eventCreatedAt(row),
+    mediaUrl: row.mediaUrl ?? null,
+    mediaKind: asMediaKind(row.mediaKind),
+  };
+}
+
+async function listEventMedia() {
+  try {
+    const rows = await prisma.communityEventMedia.findMany();
+    return new Map(rows.map((row) => [row.eventId, { mediaUrl: row.mediaUrl, mediaKind: asMediaKind(row.mediaKind) }]));
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listEventMedia", error);
+    return new Map<string, { mediaUrl: string; mediaKind: "image" | "video" | null }>();
+  }
+}
+
+async function saveEventMedia(
+  eventId: string,
+  mediaUrl: string | null | undefined,
+  mediaKind: "image" | "video" | null | undefined,
+) {
+  if (mediaUrl === undefined) return;
+  try {
+    if (!mediaUrl || !mediaKind) {
+      await prisma.communityEventMedia.deleteMany({ where: { eventId } });
+      return;
+    }
+    await prisma.communityEventMedia.upsert({
+      where: { eventId },
+      create: { eventId, mediaUrl, mediaKind },
+      update: { mediaUrl, mediaKind },
+    });
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("saveEventMedia", error);
+  }
+}
+
+function withEventMedia(
+  event: CommunityEvent,
+  media: Map<string, { mediaUrl: string; mediaKind: "image" | "video" | null }>,
+): CommunityEvent {
+  const attached = media.get(event.id);
+  if (!attached) return event;
+  return { ...event, mediaUrl: attached.mediaUrl, mediaKind: attached.mediaKind };
 }
 
 function mapIcon(row: {
@@ -480,10 +548,20 @@ export async function listCommunity() {
       groups = await prisma.communityGroup.findMany({ orderBy: { name: "asc" } });
     }
     if (events.length === 0) {
-      await prisma.communityEvent.createMany({ data: COMMUNITY_EVENTS });
+      await prisma.communityEvent.createMany({
+        data: COMMUNITY_EVENTS.map(({ createdAt: _createdAt, mediaUrl: _mediaUrl, mediaKind: _mediaKind, ...event }) => event),
+      });
       events = await prisma.communityEvent.findMany({ orderBy: { title: "asc" } });
     }
-    return { groups, events, source: "postgres" as const };
+    const media = await listEventMedia();
+    return {
+      groups,
+      events: events
+        .map(mapCommunityEvent)
+        .map((event) => withEventMedia(event, media))
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+      source: "postgres" as const,
+    };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listCommunity", error);
     const store = memoryStore();
@@ -491,7 +569,7 @@ export async function listCommunity() {
     if (store.communityEvents.length === 0) store.communityEvents = structuredClone(COMMUNITY_EVENTS);
     return {
       groups: store.communityGroups,
-      events: store.communityEvents,
+      events: store.communityEvents.map(mapCommunityEvent).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
       source: "catalog" as const,
     };
   }
@@ -555,7 +633,15 @@ export async function deleteCommunityGroup(id: string) {
   }
 }
 
-export async function saveCommunityEvent(input: Omit<CommunityEvent, "id"> & { id?: string }) {
+export async function saveCommunityEvent(
+  input: Omit<CommunityEvent, "id" | "createdAt" | "mediaUrl" | "mediaKind"> & {
+    id?: string;
+    mediaUrl?: string | null;
+    mediaKind?: "image" | "video" | null;
+  },
+) {
+  const mediaUrl = input.mediaUrl === undefined ? undefined : input.mediaUrl;
+  const mediaKind = input.mediaKind === undefined ? undefined : input.mediaKind;
   try {
     const row = input.id
       ? await prisma.communityEvent.update({
@@ -577,7 +663,9 @@ export async function saveCommunityEvent(input: Omit<CommunityEvent, "id"> & { i
             spots: input.spots,
           },
         });
-    return { item: row, source: "postgres" as const };
+    await saveEventMedia(row.id, mediaUrl, mediaKind);
+    const media = await listEventMedia();
+    return { item: withEventMedia(mapCommunityEvent(row), media), source: "postgres" as const };
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("saveCommunityEvent", error);
     const store = memoryStore();
@@ -592,9 +680,17 @@ export async function saveCommunityEvent(input: Omit<CommunityEvent, "id"> & { i
         host: input.host,
         spots: input.spots,
       });
-      return { item: existing, source: "catalog" as const };
+      if (mediaUrl !== undefined) existing.mediaUrl = mediaUrl;
+      if (mediaKind !== undefined) existing.mediaKind = mediaKind;
+      return { item: mapCommunityEvent(existing), source: "catalog" as const };
     }
-    const item: CommunityEvent = { ...input, id: newId() };
+    const item: CommunityEvent = {
+      ...input,
+      id: newId(),
+      createdAt: stamp(),
+      mediaUrl: mediaUrl ?? null,
+      mediaKind: mediaKind ?? null,
+    };
     store.communityEvents.unshift(item);
     return { item, source: "catalog" as const };
   }
@@ -602,6 +698,7 @@ export async function saveCommunityEvent(input: Omit<CommunityEvent, "id"> & { i
 
 export async function deleteCommunityEvent(id: string) {
   try {
+    await prisma.communityEventMedia.deleteMany({ where: { eventId: id } }).catch(() => undefined);
     await prisma.communityEvent.delete({ where: { id } });
     return { ok: true, source: "postgres" as const };
   } catch (error) {
