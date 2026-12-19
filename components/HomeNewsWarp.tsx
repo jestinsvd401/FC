@@ -88,7 +88,7 @@ export function HomeNewsWarp({
     : "";
 
   return (
-    <section className="space-y-2" aria-label={label}>
+    <section className="space-y-2" aria-label={label} data-news-count={items.length}>
       <div className="min-h-[28rem] overflow-hidden rounded-2xl border-4 border-zinc-950">
         <WarpCarousel
           cards={cards}
@@ -105,7 +105,7 @@ export function HomeNewsWarp({
         />
       </div>
       <p className="text-center text-xs font-black text-zinc-950">
-        {dictionary.org.news} · Enter / tap
+        {dictionary.org.news} · {items.length} · Enter / tap
       </p>
       {open ? (
         <div
