@@ -4,15 +4,15 @@ import { loginSchema } from "@/lib/admin-schemas";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { jsonError, readJson } from "@/lib/http";
 import { verifyPassword } from "@/lib/password";
-import { isAccountRole, postLoginPath } from "@/lib/staff-roles";
+import { isAccountRole, matchesLoginRole, postLoginPath } from "@/lib/staff-roles";
 import { superAdminEmail, superAdminPassword } from "@/lib/super-admin-account";
 
 export async function POST(request: Request) {
   const parsed = await readJson(request, loginSchema);
   if ("error" in parsed) return parsed.error;
-  const { email, password } = parsed.data;
+  const { email, password, role } = parsed.data;
   const user = await findStaffByEmail(email.toLowerCase());
-  if (!user || !isAccountRole(user.role)) {
+  if (!user || !isAccountRole(user.role) || !matchesLoginRole(role, user.role)) {
     return jsonError("Unknown account", 403);
   }
   const hashedOk = verifyPassword(password, user.passwordHash);

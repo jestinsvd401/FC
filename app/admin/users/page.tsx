@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { StaffRoleName } from "@/lib/memory-store";
+import { ACCOUNT_ROLES, type AccountRole } from "@/lib/staff-roles";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -37,7 +38,7 @@ export default function AdminUsersPage() {
     load();
   }, [load]);
 
-  async function setRole(id: string, role: StaffRoleName) {
+  async function setRole(id: string, role: AccountRole) {
     await fetch("/api/admin/users", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -69,7 +70,7 @@ export default function AdminUsersPage() {
             <p className="font-black break-all">{user.email}</p>
             <p className="text-sm font-bold">{user.role}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {(["WORKER", "VOLUNTEER", "ADMIN", "LANGUAGE_STAFF"] as const).map((role) => (
+              {ACCOUNT_ROLES.map((role) => (
                 <button
                   key={role}
                   type="button"

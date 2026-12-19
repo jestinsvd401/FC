@@ -1,6 +1,7 @@
+import { ACCOUNT_ROLES } from "@/lib/staff-roles";
 import type { Dictionary } from "@/types/i18n";
 
-export const LOGIN_ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER"] as const;
+export const LOGIN_ROLES = ACCOUNT_ROLES;
 export type LoginRole = (typeof LOGIN_ROLES)[number];
 
 export function isLoginRole(role: string | null | undefined): role is LoginRole {

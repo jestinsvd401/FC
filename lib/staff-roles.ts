@@ -8,13 +8,20 @@ export const ACCOUNT_ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER"
 
 export type StaffRoleName = (typeof STAFF_ROLES)[number];
 export type RegisterRole = (typeof REGISTER_ROLES)[number];
+export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
 export function isStaffRole(role: string | null | undefined): role is StaffRoleName {
   return STAFF_ROLES.includes(role as StaffRoleName);
 }
 
-export function isAccountRole(role: string | null | undefined) {
-  return ACCOUNT_ROLES.includes(role as (typeof ACCOUNT_ROLES)[number]);
+export function isAccountRole(role: string | null | undefined): role is AccountRole {
+  return ACCOUNT_ROLES.includes(role as AccountRole);
+}
+
+export function matchesLoginRole(selected: string | null | undefined, actual: string) {
+  if (!isAccountRole(actual)) return false;
+  if (!selected) return true;
+  return selected === actual;
 }
 
 export function isDeskAdminRole(role: string | null | undefined) {

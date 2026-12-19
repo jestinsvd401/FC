@@ -22,6 +22,9 @@ export async function PATCH(request: Request) {
   const parsed = await readJson(request, userRoleSchema);
   if ("error" in parsed) return parsed.error;
   const result = await adminSetUserRole(parsed.data.id, parsed.data.role);
+  if ("error" in result && result.error === "last-super") {
+    return jsonError("Cannot demote the last Super Admin", 400);
+  }
   if (!result.item) return jsonError("User not found", 404);
   return NextResponse.json(result);
 }

@@ -3,6 +3,7 @@ import type { DeskKindName } from "@/lib/desk";
 import { isMissingDatabase } from "@/lib/db-errors";
 import { hashPassword } from "@/lib/password";
 import { memoryStore, newId, publicStaffUser, type StaffRoleName, type StaffStatusName, type StaffUser } from "@/lib/memory-store";
+import type { AccountRole } from "@/lib/staff-roles";
 import { prisma } from "@/lib/prisma";
 
 const publicSelect = {
@@ -233,7 +234,7 @@ export async function createPerson(input: {
   email: string;
   password: string;
   displayName: string;
-  role: StaffRoleName;
+  role: AccountRole;
   languagePref: string;
   phone?: string;
   organization?: string;
