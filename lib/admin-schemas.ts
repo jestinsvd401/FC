@@ -98,7 +98,7 @@ export const announcementSchema = z.object({
   body: z.string().min(2).max(8000),
   language: z.string().min(2).max(12).default("all"),
   published: z.boolean().default(true),
-  mediaUrl: z.string().max(240).nullable().optional(),
+  mediaUrl: z.string().max(2048).nullable().optional(),
   mediaKind: z.enum(["image", "video"]).nullable().optional(),
 });
 

@@ -3,21 +3,21 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
-import { sortNewsChronological } from "@/lib/news-order";
+import { selectSavedNews } from "@/lib/news-order";
 import type { AnnouncementRecord } from "@/types/support";
 
 export default function NewsPage() {
-  const { dictionary, locale } = useLanguage();
+  const { dictionary } = useLanguage();
   const [items, setItems] = useState<AnnouncementRecord[]>([]);
 
   useEffect(() => {
-    void fetch(`/api/announcements?language=${locale}`)
+    void fetch("/api/announcements", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((data: { items?: AnnouncementRecord[] }) => setItems(data.items ?? []))
       .catch(() => setItems([]));
-  }, [locale]);
+  }, []);
 
-  const published = sortNewsChronological(items.filter((item) => item.published));
+  const feed = selectSavedNews(items);
 
   return (
     <div className="space-y-4">
@@ -29,12 +29,12 @@ export default function NewsPage() {
       </header>
       <section id="latest" className="scroll-mt-36 space-y-3">
         <h2 className="text-2xl font-black">{dictionary.org.latestNews}</h2>
-        {published.length === 0 ? (
+        {feed.length === 0 ? (
           <p className="rounded-2xl border-4 border-zinc-950 bg-white p-5 font-semibold">
             Migrant Helpdesk is live with language-first visit flows, anonymous Medical / Legal / Counselor chat, and Home banners that staff can publish without a code release.
           </p>
         ) : (
-          published.map((item) => (
+          feed.map((item) => (
             <article
               key={item.id}
               className="rounded-2xl border-4 border-zinc-950 bg-white p-5 shadow-[4px_4px_0_#09090b]"

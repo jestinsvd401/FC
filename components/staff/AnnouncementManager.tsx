@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { MediaFileInput } from "@/components/ui/MediaFileInput";
 import { iconHoverClass } from "@/lib/icon-hover";
-import { sortNewsChronological } from "@/lib/news-order";
+import { selectSavedNews } from "@/lib/news-order";
 import { LOCALES } from "@/types/i18n";
 import type { AnnouncementRecord } from "@/types/support";
 
@@ -28,16 +28,17 @@ export function AnnouncementManager({ allowHero }: { allowHero: boolean }) {
   const [mediaKind, setMediaKind] = useState<"image" | "video" | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    void fetch("/api/super/announcements")
+    void fetch("/api/super/announcements", { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error("list");
         return response.json() as Promise<{ items: AnnouncementRecord[] }>;
       })
-      .then((data) => setItems(sortNewsChronological(data.items ?? [])))
+      .then((data) => setItems(selectSavedNews(data.items ?? [])))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
@@ -94,16 +95,20 @@ export function AnnouncementManager({ allowHero }: { allowHero: boolean }) {
   }
 
   async function save() {
+    setSaveError(null);
     const payload = { title, body, language, published, mediaUrl, mediaKind };
     const response = await fetch("/api/super/announcements", {
       method: editing ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(editing ? { ...payload, id: editing } : payload),
     });
-    if (response.ok) {
-      resetForm();
-      load();
+    const result = (await response.json().catch(() => null)) as { error?: string; item?: AnnouncementRecord | null } | null;
+    if (!response.ok || !result || ("item" in result && result.item === null)) {
+      setSaveError(result?.error || dictionary.common.error);
+      return;
     }
+    resetForm();
+    load();
   }
 
   async function remove(id: string) {
@@ -211,6 +216,7 @@ export function AnnouncementManager({ allowHero }: { allowHero: boolean }) {
         ) : null}
         {uploading ? <p className="font-black">{dictionary.common.loading}</p> : null}
         {uploadError ? <ErrorState message={uploadError} /> : null}
+        {saveError ? <ErrorState message={saveError} /> : null}
         <div className="flex gap-2">
           <button
             type="submit"
