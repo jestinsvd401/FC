@@ -29,7 +29,7 @@ import {
   type HomeIconKey,
   type HomeIconRecord,
 } from "@/lib/home-icons";
-import { sortNewsChronological } from "@/lib/news-order";
+import { selectSavedNews } from "@/lib/news-order";
 import type { AnnouncementRecord } from "@/types/support";
 
 const ICONS: Record<HomeIconKey, LucideIcon> = {
@@ -48,7 +48,7 @@ function defaultRecords(): HomeIconRecord[] {
 }
 
 export default function HomePage() {
-  const { dictionary, locale } = useLanguage();
+  const { dictionary } = useLanguage();
   const [icons, setIcons] = useState<HomeIconRecord[]>(defaultRecords);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
   const [hero, setHero] = useState<AnnouncementRecord | null>(null);
@@ -63,11 +63,11 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    void fetch(`/api/announcements?language=${locale}`)
+    void fetch("/api/announcements", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then((data: { items?: AnnouncementRecord[] }) => setAnnouncements(data.items ?? []))
       .catch(() => undefined);
-  }, [locale]);
+  }, []);
 
   useEffect(() => {
     void fetch("/api/hero")
@@ -119,7 +119,7 @@ export default function HomePage() {
     .filter((item) => item.enabled && HOME_ICON_KEYS.includes(item.iconKey))
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const visitorIcons = visible.filter((item) => item.iconKey !== "staff");
-  const cards = sortNewsChronological(announcements.filter((item) => item.published));
+  const cards = selectSavedNews(announcements);
   const heroIsImage = hero?.mediaKind === "image" && Boolean(hero.mediaUrl);
   const heroSrc = heroIsImage
     ? hero!.mediaUrl!

@@ -37,6 +37,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: true, icon: IdCard },
     { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN" || role === "ADMIN"), icon: ClipboardCheck },
     { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: LayoutDashboard },
+    { href: "/staff/news", label: dictionary.admin.news, show: admitted && role === "LANGUAGE_STAFF" },
     { href: "/admin/news", label: dictionary.admin.news, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
     { href: "/admin/media", label: dictionary.admin.media, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
   ];

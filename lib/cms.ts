@@ -14,7 +14,7 @@ import {
   type NavMenuItemRecord,
 } from "@/lib/org-nav";
 import { memoryStore, newId } from "@/lib/memory-store";
-import { sortNewsChronological } from "@/lib/news-order";
+import { selectSavedNews } from "@/lib/news-order";
 import { prisma } from "@/lib/prisma";
 import type { AnnouncementRecord, CommunityEvent, CommunityGroup } from "@/types/support";
 
@@ -87,7 +87,7 @@ function defaultIcons(): HomeIconRecord[] {
   return DEFAULT_HOME_ICONS.map((item) => ({ ...item, id: `icon-${item.iconKey}` }));
 }
 
-export async function listAnnouncements(opts?: { publishedOnly?: boolean; language?: string }) {
+export async function listAnnouncements() {
   try {
     const rows = await prisma.announcement.findMany({
       orderBy: { createdAt: "desc" },
@@ -100,31 +100,17 @@ export async function listAnnouncements(opts?: { publishedOnly?: boolean; langua
         })),
       });
       const seeded = await prisma.announcement.findMany({ orderBy: { createdAt: "desc" } });
-      return filterAnnouncements(seeded.map(mapAnnouncement), opts);
+      return selectSavedNews(seeded.map(mapAnnouncement));
     }
-    return filterAnnouncements(rows.map(mapAnnouncement), opts);
+    return selectSavedNews(rows.map(mapAnnouncement));
   } catch (error) {
     if (!isMissingDatabase(error)) console.error("listAnnouncements", error);
     const store = memoryStore();
     if (store.announcements.length === 0) {
       store.announcements = structuredClone(DEFAULT_ANNOUNCEMENTS);
     }
-    return filterAnnouncements(store.announcements, opts);
+    return selectSavedNews(store.announcements);
   }
-}
-
-function filterAnnouncements(
-  items: AnnouncementRecord[],
-  opts?: { publishedOnly?: boolean; language?: string },
-) {
-  return sortNewsChronological(
-    items.filter((item) => {
-      if (item.id === HERO_POST_ID) return false;
-      if (opts?.publishedOnly && !item.published) return false;
-      if (opts?.language && item.language !== "all" && item.language !== opts.language) return false;
-      return true;
-    }),
-  );
 }
 
 export async function saveAnnouncement(
