@@ -38,6 +38,9 @@ export interface WarpCard {
   accent?: string;
   /** Labels for the detail: slider ends, or the crosshair pill and its two badges. */
   labels?: string[];
+  /** Photo or video frame drawn as the card face. Title and footer stay on top. */
+  imageUrl?: string | null;
+  mediaKind?: "image" | "video" | null;
 }
 
 export interface WarpCarouselProps {
@@ -393,7 +396,42 @@ function sizeForCap(ctx: CanvasRenderingContext2D, weight: number, family: strin
   return (cap / asc) * 100;
 }
 
-function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
+function sourceSize(face: CanvasImageSource): { iw: number; ih: number } | null {
+  if (typeof HTMLVideoElement !== "undefined" && face instanceof HTMLVideoElement) {
+    if (face.videoWidth < 2 || face.videoHeight < 2) return null;
+    return { iw: face.videoWidth, ih: face.videoHeight };
+  }
+  if (typeof HTMLImageElement !== "undefined" && face instanceof HTMLImageElement) {
+    if (face.naturalWidth < 2 || face.naturalHeight < 2) return null;
+    return { iw: face.naturalWidth, ih: face.naturalHeight };
+  }
+  const iw = Number((face as { width?: number }).width);
+  const ih = Number((face as { height?: number }).height);
+  if (iw >= 2 && ih >= 2) return { iw, ih };
+  return null;
+}
+
+function paintCover(ctx: CanvasRenderingContext2D, w: number, h: number, face: CanvasImageSource) {
+  const size = sourceSize(face);
+  if (!size) return false;
+  const scale = Math.max(w / size.iw, h / size.ih);
+  const dw = size.iw * scale;
+  const dh = size.ih * scale;
+  try {
+    ctx.drawImage(face, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  } catch {
+    return false;
+  }
+  const overlay = ctx.createLinearGradient(0, 0, 0, h);
+  overlay.addColorStop(0, "rgba(9,9,11,0.55)");
+  overlay.addColorStop(0.42, "rgba(9,9,11,0.12)");
+  overlay.addColorStop(1, "rgba(9,9,11,0.72)");
+  ctx.fillStyle = overlay;
+  ctx.fillRect(0, 0, w, h);
+  return true;
+}
+
+function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string, face?: CanvasImageSource | null) {
   const w = cv.width;
   const h = cv.height;
   const ctx = cv.getContext("2d");
@@ -401,7 +439,8 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
   const k = w / CW;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  paintMesh(ctx, w, h, card.mesh);
+  const photo = face ? paintCover(ctx, w, h, face) : false;
+  if (!photo) paintMesh(ctx, w, h, card.mesh);
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.textBaseline = "alphabetic";
   const white: [number, number, number] = [255, 255, 255];
@@ -420,6 +459,23 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
     ctx.fillText(card.footer, 17, 298);
   }
   ctx.shadowBlur = 0;
+
+  if (photo) {
+    const datePx = sizeForCap(ctx, 300, family, 22, "8");
+    ctx.font = fontStr(700, datePx, family);
+    ctx.textAlign = "right";
+    ctx.fillStyle = rgba(white, 1);
+    ctx.shadowColor = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur = 6;
+    ctx.fillText(card.value || "", 239, 44);
+    if (card.unit) {
+      ctx.font = fontStr(700, datePx * 0.42, family);
+      ctx.fillText(card.unit, 239, 62);
+    }
+    ctx.textAlign = "left";
+    ctx.shadowBlur = 0;
+    return;
+  }
 
   // numeral
   const big = sizeForCap(ctx, 300, family, 50);
@@ -1069,7 +1125,41 @@ export function WarpCarousel({
   });
   const props = React.useRef({ onIndexChange, onSelect, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
   props.current = { onIndexChange, onSelect, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
-  const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
+  const handles = React.useRef<{ kick: () => void; draw: () => void; reloadFaces?: () => void }>({
+    kick: () => {},
+    draw: () => {},
+  });
+  const facesRef = React.useRef(new Map<string, CanvasImageSource>());
+
+  React.useEffect(() => {
+    let cancelled = false;
+    const urls = [...new Set(list.map((card) => card.imageUrl).filter((url): url is string => Boolean(url)))];
+    for (const url of urls) {
+      if (facesRef.current.has(url)) continue;
+      const kind = list.find((card) => card.imageUrl === url)?.mediaKind;
+      const done = (face: CanvasImageSource) => {
+        if (cancelled) return;
+        facesRef.current.set(url, face);
+        handles.current.reloadFaces?.();
+      };
+      if (kind === "video") {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = url;
+        video.addEventListener("loadeddata", () => done(video), { once: true });
+      } else {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => done(img);
+        img.src = url;
+      }
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [list]);
 
   const lastIndex = React.useRef(current);
   const request = React.useCallback((next: number) => {
@@ -1138,7 +1228,8 @@ export function WarpCarousel({
       const cv = document.createElement("canvas");
       cv.width = w;
       cv.height = Math.round((w * CH) / CW);
-      paintCard(cv, list[i], font);
+      const url = list[i]?.imageUrl;
+      paintCard(cv, list[i], font, url ? facesRef.current.get(url) : undefined);
       cpuCache.set(i, cv);
       while (cpuCache.size > WARP_CPU_CACHE) {
         const oldest = cpuCache.keys().next().value as number | undefined;
@@ -1313,7 +1404,14 @@ export function WarpCarousel({
     const kick = () => {
       if (!raf && !disposed && L.visible) raf = requestAnimationFrame(loop);
     };
-    handles.current = { kick, draw: () => draw(performance.now() / 1000) };
+    const reloadFaces = () => {
+      if (disposed) return;
+      cpuCache.clear();
+      resetSlots();
+      draw(performance.now() / 1000);
+      kick();
+    };
+    handles.current = { kick, draw: () => draw(performance.now() / 1000), reloadFaces };
 
     // the reference opens mid-rest, a moment before its first spin
     const t0 = performance.now() / 1000;

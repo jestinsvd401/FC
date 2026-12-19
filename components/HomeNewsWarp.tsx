@@ -5,7 +5,7 @@ import { AnnouncementMedia } from "@/components/ui/AnnouncementMedia";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { sortNewsChronological } from "@/lib/news-order";
-import type { AnnouncementRecord } from "@/types/support";
+import type { WarpFeedItem } from "@/types/support";
 
 const MESHES: string[][] = [
   ["#3f2a00", "#5c3d00", "#7a4d00", "#a16207", "#ca8a04", "#fbbf24", "#3f2a00", "#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#09090b", "#1c1917", "#292524", "#44403c", "#78716c", "#a8a29e", "#09090b", "#422006", "#78350f", "#9a3412", "#c2410c", "#ea580c", "#09090b", "#1c1917", "#292524", "#44403c", "#fbbf24", "#fde68a", "#09090b", "#18181b", "#27272a", "#3f3f46", "#f59e0b", "#fcd34d"],
@@ -21,21 +21,29 @@ function wrapTitle(title: string) {
   return `${words.slice(0, mid).join(" ")}\n${words.slice(mid).join(" ")}`;
 }
 
-function toCard(item: AnnouncementRecord, index: number): WarpCard {
+function toCard(item: WarpFeedItem, index: number): WarpCard {
   const at = new Date(item.createdAt);
   const valid = !Number.isNaN(at.getTime());
   const value = valid ? String(at.getDate()).padStart(2, "0") : "—";
   const unit = valid ? at.toLocaleString("en", { month: "short" }) : "";
+  const footer =
+    item.kind === "event"
+      ? [item.when, item.city].filter(Boolean).join(" · ").slice(0, 48)
+      : item.body.replace(/\s+/g, " ").slice(0, 48);
+  const eventLook = item.kind === "event";
+  const hasMedia = Boolean(item.mediaUrl) && (item.mediaKind === "image" || item.mediaKind === "video");
   return {
     title: wrapTitle(item.title),
     value,
     unit,
-    footer: item.body.replace(/\s+/g, " ").slice(0, 48),
+    footer,
     detail: "none",
-    numeral: ["#ffffff", "#fde68a"],
-    accent: "#fbbf24",
-    glow: "#fbbf24",
-    mesh: MESHES[index % MESHES.length],
+    numeral: eventLook ? ["#ffffff", "#99f6e4"] : ["#ffffff", "#fde68a"],
+    accent: eventLook ? "#14b8a6" : "#fbbf24",
+    glow: eventLook ? "#2dd4bf" : "#fbbf24",
+    mesh: MESHES[eventLook ? 1 + (index % 2) * 2 : (index % 2) * 2],
+    imageUrl: hasMedia ? item.mediaUrl : null,
+    mediaKind: hasMedia ? item.mediaKind : null,
   };
 }
 
@@ -43,13 +51,13 @@ export function HomeNewsWarp({
   items,
   label,
 }: {
-  items: AnnouncementRecord[];
+  items: WarpFeedItem[];
   label: string;
 }) {
   const { dictionary } = useLanguage();
   const [warp, setWarp] = useState(0.4);
   const [front, setFront] = useState(0);
-  const [open, setOpen] = useState<AnnouncementRecord | null>(null);
+  const [open, setOpen] = useState<WarpFeedItem | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -88,9 +96,15 @@ export function HomeNewsWarp({
   const posted = open
     ? new Date(open.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
     : "";
+  const eventCount = feed.filter((item) => item.kind === "event").length;
 
   return (
-    <section className="space-y-2" aria-label={label} data-news-count={feed.length}>
+    <section
+      className="space-y-2"
+      aria-label={label}
+      data-news-count={feed.length}
+      data-event-count={eventCount}
+    >
       <div className="min-h-[28rem] overflow-hidden rounded-2xl border-4 border-zinc-950">
         <WarpCarousel
           cards={cards}
@@ -107,7 +121,7 @@ export function HomeNewsWarp({
         />
       </div>
       <p className="text-center text-xs font-black text-zinc-950">
-        {dictionary.org.news} · {feed.length} · Enter / tap
+        {dictionary.admin.news} · {feed.length} · Enter / tap
       </p>
       {open ? (
         <div
@@ -125,8 +139,36 @@ export function HomeNewsWarp({
             <h2 id="news-overlay-title" className="text-2xl font-black leading-tight">
               {open.title}
             </h2>
-            {posted ? <p className="mt-1 text-sm font-bold">{posted}</p> : null}
-            <p className="mt-3 text-base font-semibold leading-snug whitespace-pre-wrap">{open.body}</p>
+            {open.kind === "event" ? (
+              <div className="mt-1 space-y-1 text-sm font-bold">
+                <p>{dictionary.org.events}</p>
+                {open.when ? (
+                  <p>
+                    {dictionary.super.when}: {open.when}
+                  </p>
+                ) : null}
+                {open.city ? (
+                  <p>
+                    {dictionary.super.city}: {open.city}
+                  </p>
+                ) : null}
+                {open.host ? (
+                  <p>
+                    {dictionary.super.host}: {open.host}
+                  </p>
+                ) : null}
+                {typeof open.spots === "number" ? (
+                  <p>
+                    {dictionary.super.spots}: {open.spots}
+                  </p>
+                ) : null}
+              </div>
+            ) : posted ? (
+              <p className="mt-1 text-sm font-bold">{posted}</p>
+            ) : null}
+            {open.kind === "news" ? (
+              <p className="mt-3 text-base font-semibold leading-snug whitespace-pre-wrap">{open.body}</p>
+            ) : null}
             <AnnouncementMedia item={open} />
             <button
               ref={closeRef}

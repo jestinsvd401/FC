@@ -158,6 +158,8 @@ export const communityEventSchema = z.object({
   city: z.string().min(2).max(120),
   host: z.string().min(2).max(120),
   spots: z.coerce.number().int().min(0).max(999),
+  mediaUrl: z.string().max(2048).nullable().optional(),
+  mediaKind: z.enum(["image", "video"]).nullable().optional(),
 });
 
 export const personCreateSchema = z.object({
