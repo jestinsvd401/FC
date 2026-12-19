@@ -20,8 +20,8 @@ export function LineFloatButton() {
       href={HELPDESK_CONTACT.lineUrl}
       target="_blank"
       rel="noopener noreferrer"
-      title="LINE"
-      aria-label="LINE"
+      title="Add on LINE — opens the app on mobile, or a QR to scan on desktop"
+      aria-label="Add Migrant Helpdesk on LINE"
       className={`fixed z-50 inline-flex size-14 items-center justify-center rounded-2xl border-4 bg-[#06C755] text-white shadow-[4px_4px_0_#09090b] sm:size-16 ${iconHoverClass} right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(5.25rem+env(safe-area-inset-bottom))]`}
     >
       <LineMark className="size-8 sm:size-9" />
