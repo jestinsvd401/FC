@@ -31,19 +31,10 @@ async function main() {
   const worker = await prisma.user.create({
     data: {
       email: "worker@example.com",
+      passwordHash,
       displayName: "Worker",
       role: Role.WORKER,
       languagePref: "id",
-      staffStatus: StaffStatus.ADMITTED,
-    },
-  });
-
-  await prisma.user.create({
-    data: {
-      email: "volunteer@example.com",
-      displayName: "Volunteer",
-      role: Role.VOLUNTEER,
-      languagePref: "zh-TW",
       staffStatus: StaffStatus.ADMITTED,
     },
   });

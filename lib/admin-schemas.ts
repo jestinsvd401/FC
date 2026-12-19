@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { ACCOUNT_ROLES, REGISTER_ROLES } from "@/lib/staff-roles";
 
 export const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(4).max(72),
+  role: z.enum(ACCOUNT_ROLES).optional(),
 });
 
 export const forgotPasswordSchema = z.object({
@@ -20,7 +22,7 @@ export const registerSchema = z.object({
   displayName: z.string().min(2).max(80),
   phone: z.string().max(40),
   organization: z.string().max(120),
-  role: z.enum(["ADMIN", "LANGUAGE_STAFF", "WORKER"]),
+  role: z.enum(REGISTER_ROLES),
   languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
   deskKind: z.enum(["COUNSELOR", "MEDICAL", "LEGAL"]),
 });
@@ -64,7 +66,7 @@ export const guidePatchSchema = guideSchema.partial().extend({
 
 export const userRoleSchema = z.object({
   id: z.string().min(1),
-  role: z.enum(["WORKER", "VOLUNTEER", "ADMIN", "SUPER_ADMIN", "LANGUAGE_STAFF"]),
+  role: z.enum(ACCOUNT_ROLES),
 });
 
 export const checkInSchema = z.object({
@@ -168,7 +170,7 @@ export const personCreateSchema = z.object({
   displayName: z.string().min(2).max(80),
   phone: z.string().max(40).optional().default(""),
   organization: z.string().max(120).optional().default(""),
-  role: z.enum(["WORKER", "VOLUNTEER", "ADMIN", "SUPER_ADMIN", "LANGUAGE_STAFF"]),
+  role: z.enum(ACCOUNT_ROLES),
   languagePref: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
   deskKind: z.enum(["COUNSELOR", "MEDICAL", "LEGAL"]).optional().default("COUNSELOR"),
   staffStatus: z.enum(["PENDING", "ADMITTED", "REJECTED"]).optional().default("ADMITTED"),

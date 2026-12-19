@@ -16,12 +16,7 @@ import type {
   CommunityGroup,
 } from "@/types/support";
 
-export type StaffRoleName =
-  | "WORKER"
-  | "VOLUNTEER"
-  | "ADMIN"
-  | "SUPER_ADMIN"
-  | "LANGUAGE_STAFF";
+export type StaffRoleName = "WORKER" | "ADMIN" | "SUPER_ADMIN" | "LANGUAGE_STAFF";
 
 export type StaffStatusName = "PENDING" | "ADMITTED" | "REJECTED";
 
@@ -181,21 +176,9 @@ export function memoryStore(): Memory {
           deskKind: "LEGAL",
         }),
         ...languageStaff,
-        staff("", {
-          id: "vol-1",
-          email: "volunteer@example.com",
-          passwordHash: null,
-          displayName: "Volunteer",
-          role: "VOLUNTEER",
-          languagePref: "zh-TW",
-          staffStatus: "ADMITTED",
-          deskKind: "COUNSELOR",
-          organization: "",
-        }),
-        staff("", {
+        staff(hashed, {
           id: "work-1",
           email: "worker@example.com",
-          passwordHash: null,
           displayName: "Worker",
           role: "WORKER",
           languagePref: "id",

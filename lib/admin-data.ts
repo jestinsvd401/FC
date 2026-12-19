@@ -1,6 +1,7 @@
 import { ChatStatus, GuideCategory, Role } from "@prisma/client";
 import { isMissingDatabase } from "@/lib/db-errors";
 import { memoryStore, newId, publicStaffUser, type StaffUser } from "@/lib/memory-store";
+import type { AccountRole } from "@/lib/staff-roles";
 export { findUserByEmail } from "@/lib/staff-data";
 import { prisma } from "@/lib/prisma";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
@@ -242,8 +243,14 @@ export async function adminListUsers(q: string, page: number, pageSize: number) 
   }
 }
 
-export async function adminSetUserRole(id: string, role: StaffUser["role"]) {
+export async function adminSetUserRole(id: string, role: AccountRole) {
   try {
+    const target = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+    if (!target) return { item: null, source: "postgres" as const };
+    if (target.role === Role.SUPER_ADMIN && role !== "SUPER_ADMIN") {
+      const supers = await prisma.user.count({ where: { role: Role.SUPER_ADMIN } });
+      if (supers <= 1) return { item: null, error: "last-super" as const, source: "postgres" as const };
+    }
     const row = await prisma.user.update({
       where: { id },
       data: { role: role as Role },
@@ -254,6 +261,10 @@ export async function adminSetUserRole(id: string, role: StaffUser["role"]) {
     if (!isMissingDatabase(error)) console.error("adminSetUserRole", error);
     const user = memoryStore().users.find((item) => item.id === id);
     if (!user) return { item: null, source: "catalog" as const };
+    if (user.role === "SUPER_ADMIN" && role !== "SUPER_ADMIN") {
+      const supers = memoryStore().users.filter((item) => item.role === "SUPER_ADMIN").length;
+      if (supers <= 1) return { item: null, error: "last-super" as const, source: "catalog" as const };
+    }
     user.role = role;
     return { item: publicStaffUser(user), source: "catalog" as const };
   }

@@ -36,7 +36,7 @@ export const NAV_ACTIONS = [
   { id: "open-report", href: "/report" },
   { id: "open-contact", href: "/contact" },
   { id: "open-emergency", href: "/emergency" },
-  { id: "register-staff", href: "/staff/register" },
+  { id: "register-staff", href: "/staff/register?role=LANGUAGE_STAFF" },
   { id: "email-helpdesk", href: "mailto:hello@migrant-helpdesk.tw" },
   { id: "call-1955", href: "tel:1955" },
 ] as const;

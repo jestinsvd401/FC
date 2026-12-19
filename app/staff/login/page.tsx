@@ -41,11 +41,12 @@ function StaffLoginForm() {
   }, [form, role]);
 
   async function onSubmit(values: FormValues) {
+    if (!selected) return;
     setError(null);
     const response = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
+      body: JSON.stringify({ ...values, role: selected.role }),
     });
     if (!response.ok) {
       setError(dictionary.staff.loginFailed);
