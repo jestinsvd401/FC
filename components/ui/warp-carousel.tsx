@@ -4,6 +4,14 @@
 // 140+ more hand-made React components at https://studios.lou15.com/?ref=21st-code
 
 import * as React from "react";
+import {
+  WARP_CPU_CACHE,
+  WARP_GPU_LAYERS,
+  WARP_VISIBLE_SLOTS,
+  buildWarpRing,
+  nearestWarpCards,
+  warpMod,
+} from "@/lib/warp-ring";
 
 /** The small graphic under each numeral. */
 export type WarpCardDetail = "slider" | "ring" | "wave" | "cross" | "none";
@@ -33,7 +41,7 @@ export interface WarpCard {
 }
 
 export interface WarpCarouselProps {
-  /** The cards on the ring, in order. The next card always enters from the right. Four is the designed count; fewer are repeated to fill the ring. */
+  /** The cards on the ring, in order. The next card always enters from the right. The stage shows four at a time; every passed card still cycles through the front. Fewer than four are repeated only to fill the stage. */
   cards?: WarpCard[];
   /** Controlled front card index. Pair it with onIndexChange. */
   index?: number;
@@ -820,24 +828,36 @@ function createGL(canvas: HTMLCanvasElement): GLState | null {
   return { gl, prog, tex, loc, layers: 0, texW: 0 };
 }
 
-function uploadCards(st: GLState, canvases: HTMLCanvasElement[]) {
+function bindArrayTex(st: GLState) {
   const { gl, tex } = st;
-  const w = canvases[0].width;
-  const h = canvases[0].height;
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
-  gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, w, h, canvases.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  canvases.forEach((cv, i) => {
-    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-  });
-  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const an = (tex as unknown as { aniso: { TEXTURE_MAX_ANISOTROPY_EXT: number } | null }).aniso;
   if (an) gl.texParameterf(gl.TEXTURE_2D_ARRAY, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-  st.layers = canvases.length;
+}
+
+function allocLayers(st: GLState, w: number, h: number, layers: number) {
+  const { gl, tex } = st;
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+  gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, w, h, layers, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  bindArrayTex(st);
+  st.layers = layers;
   st.texW = w;
+}
+
+function uploadLayer(st: GLState, slot: number, cv: HTMLCanvasElement) {
+  const { gl, tex } = st;
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+  gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot, cv.width, cv.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+}
+
+function generateMips(st: GLState) {
+  const { gl, tex } = st;
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
 }
 
 /* ------------------------------------------------------------------ */
@@ -849,8 +869,8 @@ function drawFallback(
   w: number,
   h: number,
   unit: number,
-  poses: { pose: Pose; layer: number }[],
-  canvases: HTMLCanvasElement[],
+  poses: { pose: Pose; layer: number; card: number }[],
+  getCanvas: (card: number) => HTMLCanvasElement | undefined,
   bg: string,
   glows: [number, number, number][],
 ) {
@@ -865,7 +885,7 @@ function drawFallback(
     const a = Math.min(1, amp) * 0.9;
     if (a < 0.01) continue;
     const rx = r * 1.35 * unit;
-    const col = glows[p.layer] || [127, 208, 240];
+    const col = glows[p.card] || [127, 208, 240];
     const rgb = `${col[0]}, ${col[1]}, ${col[2]}`;
     for (const yy of [h / 2 - (gH - 11) * unit, h / 2 + (gH - 12) * unit]) {
       ctx.save();
@@ -900,7 +920,7 @@ function drawFallback(
   };
   for (const it of items) {
     const [cx, zb, psi] = it.pose;
-    const cv = canvases[it.layer];
+    const cv = getCanvas(it.card);
     if (!cv) continue;
     const tpu = cv.width / CW;
     const cs = Math.cos(psi);
@@ -970,7 +990,7 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-const mod = (a: number, n: number) => ((a % n) + n) % n;
+const mod = warpMod;
 
 interface Live {
   P: number;
@@ -1014,13 +1034,10 @@ export function WarpCarousel({
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
-  const list = React.useMemo(() => {
+  const { list, realCount } = React.useMemo(() => {
     const src = cards && cards.length ? cards : WARP_CAROUSEL_CARDS;
-    const out: WarpCard[] = [];
-    while (out.length < 4) out.push(...src);
-    return out;
+    return buildWarpRing(src);
   }, [cards]);
-  const realCount = cards && cards.length ? cards.length : WARP_CAROUSEL_CARDS.length;
   const N = list.length;
   const stepN = Math.max(1, Math.round(step));
   const gap = Math.max(0.5, interval);
@@ -1096,24 +1113,61 @@ export function WarpCarousel({
     let gls: GLState | null = createGL(canvas);
     let ctx2d: CanvasRenderingContext2D | null = null;
     if (!gls) ctx2d = canvas.getContext("2d");
-    let cardCanvases: HTMLCanvasElement[] = [];
     let texW = 0;
     let raf = 0;
     let disposed = false;
     const bg = parseColor(background, [240, 240, 240]);
     const glowOverride = glow ? parseColor(glow) : null;
     const glowCols = list.map((c) => (glowOverride ? glowOverride : parseColor(c.glow || "#7fd0f0")));
+    const cpuCache = new Map<number, HTMLCanvasElement>();
+    const slotOf = new Map<number, number>();
+    const cardOf: number[] = Array(WARP_GPU_LAYERS).fill(-1);
 
-    const paintAll = (w: number) => {
-      cardCanvases = list.map((card) => {
-        const cv = document.createElement("canvas");
-        cv.width = w;
-        cv.height = Math.round((w * CH) / CW);
-        paintCard(cv, card, font);
-        return cv;
-      });
-      texW = w;
-      if (gls) uploadCards(gls, cardCanvases);
+    const resetSlots = () => {
+      slotOf.clear();
+      cardOf.fill(-1);
+    };
+
+    const paintCardCanvas = (i: number, w: number) => {
+      const hit = cpuCache.get(i);
+      if (hit && hit.width === w) {
+        cpuCache.delete(i);
+        cpuCache.set(i, hit);
+        return hit;
+      }
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = Math.round((w * CH) / CW);
+      paintCard(cv, list[i], font);
+      cpuCache.set(i, cv);
+      while (cpuCache.size > WARP_CPU_CACHE) {
+        const oldest = cpuCache.keys().next().value as number | undefined;
+        if (oldest === undefined || oldest === i) break;
+        cpuCache.delete(oldest);
+      }
+      return cv;
+    };
+
+    const ensureSlots = (needed: number[]) => {
+      if (!gls || texW < 2 || !needed.length) return;
+      const h = Math.round((texW * CH) / CW);
+      if (gls.layers !== WARP_GPU_LAYERS || gls.texW !== texW) {
+        allocLayers(gls, texW, h, WARP_GPU_LAYERS);
+        resetSlots();
+      }
+      let dirty = false;
+      for (const c of needed) {
+        if (c < 0 || slotOf.has(c)) continue;
+        let slot = cardOf.findIndex((id) => id < 0 || !needed.includes(id));
+        if (slot < 0) slot = 0;
+        const old = cardOf[slot];
+        if (old >= 0) slotOf.delete(old);
+        cardOf[slot] = c;
+        slotOf.set(c, slot);
+        uploadLayer(gls, slot, paintCardCanvas(c, texW));
+        dirty = true;
+      }
+      if (dirty) generateMips(gls);
     };
 
     let W = 0;
@@ -1129,14 +1183,26 @@ export function WarpCarousel({
       // the 720 unit stage fills the width; short, wide boxes shrink it so the cards always fit the height
       unit = Math.min(W / 560, H / 400);
       const want = Math.min(1024, Math.max(256, Math.round(CW * unit * 1.25)));
-      if (want !== texW) paintAll(want);
+      if (want !== texW) {
+        texW = want;
+        cpuCache.clear();
+        resetSlots();
+      }
     };
 
-    const poseSet = (P: number) => {
-      const ids = Array.from({ length: N }, (_, c) => ({ c, q: mod(c - P + N / 2, N) - N / 2 }))
-        .sort((a, b) => Math.abs(a.q) - Math.abs(b.q))
-        .slice(0, 4);
-      return ids.map(({ c, q }) => (Math.abs(q) > 2.05 ? { pose: [0, 0, 0] as Pose, layer: -1 } : { pose: poseAt(q), layer: c }));
+    type Drawn = { pose: Pose; layer: number; card: number };
+    const poseSet = (P: number): Drawn[] => {
+      const ids = nearestWarpCards(P, N, WARP_VISIBLE_SLOTS);
+      const shown = ids.filter(({ q }) => Math.abs(q) <= 2.05).map(({ c }) => c);
+      const ahead = N > 0 ? [mod(Math.round(P) + 1, N), mod(Math.round(P) + 2, N)] : [];
+      if (gls) ensureSlots([...shown, ...ahead]);
+      const out: Drawn[] = ids.map(({ c, q }) => {
+        if (Math.abs(q) > 2.05) return { pose: [0, 0, 0] as Pose, layer: -1, card: c };
+        const layer = gls ? (slotOf.get(c) ?? -1) : c;
+        return { pose: poseAt(q), layer, card: c };
+      });
+      while (out.length < WARP_VISIBLE_SLOTS) out.push({ pose: [0, 0, 0], layer: -1, card: -1 });
+      return out;
     };
 
     const L = live.current;
@@ -1178,14 +1244,14 @@ export function WarpCarousel({
     const poseArr = new Float32Array(32);
     const glowArr = new Float32Array(24);
     const shapeArr = new Float32Array(24);
-    const fill = (set: { pose: Pose; layer: number }[], off: number) => {
+    const fill = (set: Drawn[], off: number) => {
       set.forEach((s, i) => {
         const j = off + i;
         poseArr[j * 4] = s.pose[0];
         poseArr[j * 4 + 1] = s.pose[1];
         poseArr[j * 4 + 2] = s.pose[2];
         poseArr[j * 4 + 3] = s.layer;
-        const gc = s.layer >= 0 ? glowCols[s.layer] : [255, 255, 255]; // ls:keep (unused slot)
+        const gc = s.card >= 0 ? glowCols[s.card] : [255, 255, 255]; // ls:keep (unused slot)
         glowArr[j * 3] = gc[0] / 255;
         glowArr[j * 3 + 1] = gc[1] / 255;
         glowArr[j * 3 + 2] = gc[2] / 255;
@@ -1220,10 +1286,11 @@ export function WarpCarousel({
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else if (ctx2d) {
         const css = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
-        drawFallback(ctx2d, W, H, unit, setA, cardCanvases, css, glowCols);
+        const getCanvas = (card: number) => paintCardCanvas(card, texW);
+        drawFallback(ctx2d, W, H, unit, setA, getCanvas, css, glowCols);
         if (mix > 0) {
           ctx2d.globalAlpha = mix;
-          drawFallback(ctx2d, W, H, unit, poseSet(Pb), cardCanvases, css, glowCols);
+          drawFallback(ctx2d, W, H, unit, poseSet(Pb), getCanvas, css, glowCols);
           ctx2d.globalAlpha = 1;
         }
       }
@@ -1420,6 +1487,7 @@ export function WarpCarousel({
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
+      data-card-count={realCount}
       aria-haspopup={onSelect ? "dialog" : undefined}
       tabIndex={0}
       onPointerDown={onPointerDown}
@@ -1444,7 +1512,9 @@ export function WarpCarousel({
     >
       <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
       <div aria-live="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }}>
-        {front ? `${front.title.replace("\n", " ")}: ${front.value}${front.unit || ""}. ${front.footer || ""}` : ""}
+        {front
+          ? `${front.title.replace("\n", " ")}: ${front.value}${front.unit || ""}. ${front.footer || ""} (${mod(current, realCount) + 1} of ${realCount})`
+          : ""}
       </div>
     </div>
   );
