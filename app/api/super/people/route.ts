@@ -12,7 +12,12 @@ export async function GET(request: Request) {
   );
   if (!parsed.success) return jsonError("Validation failed", 400);
   return NextResponse.json(
-    await listPeople(parsed.data.q ?? "", parsed.data.page, parsed.data.pageSize),
+    await listPeople(
+      parsed.data.q ?? "",
+      parsed.data.page,
+      parsed.data.pageSize,
+      parsed.data.staffStatus,
+    ),
   );
 }
 

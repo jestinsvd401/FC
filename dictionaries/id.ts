@@ -434,7 +434,7 @@ const id: Dictionary = {
     documentLink: "Tautan dokumen",
     addLink: "Tambah tautan menu",
     people: "Pendaftaran dan Persetujuan",
-    peopleHint: "Setujui atau tolak admin, staf bahasa, dan pengguna. Akses di aplikasi berubah segera.",
+    peopleHint: "Pendaftaran menunggu, diterima, dan ditolak tetap di daftar ini. Akses di aplikasi berubah segera.",
     mail: "Surat",
     mailHint: "Pesan verifikasi dan lupa kata sandi ke Super Admin.",
     mailEmpty: "Belum ada surat.",

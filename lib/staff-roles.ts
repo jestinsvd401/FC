@@ -54,3 +54,9 @@ export function postLoginPath(role: string, status: string) {
   if (role === "LANGUAGE_STAFF" || role === "ADMIN") return "/staff/desk";
   return "/admin/dashboard";
 }
+
+export function admissionRowClass(status: string) {
+  if (status === "ADMITTED") return "bg-emerald-200";
+  if (status === "REJECTED") return "bg-red-200";
+  return "bg-amber-200";
+}

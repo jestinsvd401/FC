@@ -434,7 +434,7 @@ const vi: Dictionary = {
     documentLink: "Liên kết tài liệu",
     addLink: "Thêm liên kết menu",
     people: "Đăng ký và Phê duyệt",
-    peopleHint: "Duyệt hoặc từ chối quản trị, nhân sự ngôn ngữ và người dùng. Quyền truy cập đổi ngay.",
+    peopleHint: "Đơn chờ duyệt, đã duyệt và từ chối vẫn ở danh sách này. Quyền truy cập đổi ngay.",
     mail: "Thư",
     mailHint: "Thư xác minh và quên mật khẩu gửi tới Super Admin.",
     mailEmpty: "Chưa có thư.",

@@ -435,7 +435,7 @@ const tl: Dictionary = {
     documentLink: "Document link",
     addLink: "Magdagdag ng menu link",
     people: "Registration and Approval",
-    peopleHint: "I-admit o i-reject ang registered admin, language staff, at users. Agad nagbabago ang access sa app.",
+    peopleHint: "Nanatili sa listahan ang pending, admitted, at rejected. Agad nagbabago ang access sa app.",
     mail: "Mail",
     mailHint: "Verification at forgot-password na mensahe para sa Super Admin.",
     mailEmpty: "Wala pang mail.",

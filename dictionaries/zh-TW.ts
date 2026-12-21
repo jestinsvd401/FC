@@ -430,7 +430,7 @@ const zhTW: Dictionary = {
     documentLink: "文件連結",
     addLink: "新增選單連結",
     people: "註冊與審核",
-    peopleHint: "核准或拒絕註冊管理員、語系人員與使用者。核准後立即生效。",
+    peopleHint: "待審、已核准與已拒絕的申請都會留在此清單。核准後立即生效。",
     mail: "信件",
     mailHint: "寄給超級管理員的驗證與忘記密碼信件。",
     mailEmpty: "尚無信件。",

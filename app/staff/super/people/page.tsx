@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { admissionRowClass, STAFF_STATUSES, type StaffStatusName } from "@/lib/staff-roles";
 import { LOCALE_LABELS, LOCALES, type Locale } from "@/types/i18n";
 
 type Person = {
@@ -14,18 +15,29 @@ type Person = {
   displayName: string;
   role: string;
   languagePref: string;
-  staffStatus: "PENDING" | "ADMITTED" | "REJECTED";
+  staffStatus: StaffStatusName;
   organization: string;
   deskKind: string;
 };
 
+type Group = { items: Person[]; total: number };
+
 const ROLES = ["ADMIN", "LANGUAGE_STAFF", "SUPER_ADMIN"] as const;
+const PAGE_SIZE = 8;
+const EMPTY_GROUPS: Record<StaffStatusName, Group> = {
+  PENDING: { items: [], total: 0 },
+  ADMITTED: { items: [], total: 0 },
+  REJECTED: { items: [], total: 0 },
+};
 
 export default function SuperPeoplePage() {
   const { dictionary } = useLanguage();
-  const [items, setItems] = useState<Person[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [groups, setGroups] = useState(EMPTY_GROUPS);
+  const [pages, setPages] = useState<Record<StaffStatusName, number>>({
+    PENDING: 1,
+    ADMITTED: 1,
+    REJECTED: 1,
+  });
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -40,19 +52,26 @@ export default function SuperPeoplePage() {
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    const params = new URLSearchParams({ q, page: String(page), pageSize: "10" });
-    void fetch(`/api/super/people?${params}`)
-      .then((response) => {
+    void Promise.all(
+      STAFF_STATUSES.map(async (staffStatus) => {
+        const params = new URLSearchParams({
+          q,
+          page: String(pages[staffStatus]),
+          pageSize: String(PAGE_SIZE),
+          staffStatus,
+        });
+        const response = await fetch(`/api/super/people?${params}`);
         if (!response.ok) throw new Error("list");
-        return response.json() as Promise<{ items: Person[]; total: number }>;
-      })
-      .then((data) => {
-        setItems(data.items);
-        setTotal(data.total);
+        const data = (await response.json()) as { items: Person[]; total: number };
+        return [staffStatus, { items: data.items, total: data.total }] as const;
+      }),
+    )
+      .then((entries) => {
+        setGroups(Object.fromEntries(entries) as Record<StaffStatusName, Group>);
       })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, [page, q]);
+  }, [pages, q]);
 
   useEffect(() => {
     load();
@@ -109,18 +128,17 @@ export default function SuperPeoplePage() {
     load();
   }
 
-  const pages = Math.max(1, Math.ceil(total / 10));
   const statusLabel = {
     PENDING: dictionary.staff.pending,
     ADMITTED: dictionary.staff.admitted,
     REJECTED: dictionary.staff.rejected,
   };
-  const roleLabel = (role: string) => {
-    if (role === "WORKER") return dictionary.staff.userAccount;
-    if (role === "LANGUAGE_STAFF") return dictionary.staff.registeredStaff;
-    if (role === "ADMIN") return dictionary.staff.administrators;
-    if (role === "SUPER_ADMIN") return dictionary.staff.superAdmin;
-    return role;
+  const roleLabel = (value: string) => {
+    if (value === "WORKER") return dictionary.staff.userAccount;
+    if (value === "LANGUAGE_STAFF") return dictionary.staff.registeredStaff;
+    if (value === "ADMIN") return dictionary.staff.administrators;
+    if (value === "SUPER_ADMIN") return dictionary.staff.superAdmin;
+    return value;
   };
 
   return (
@@ -193,7 +211,7 @@ export default function SuperPeoplePage() {
       <input
         value={q}
         onChange={(event) => {
-          setPage(1);
+          setPages({ PENDING: 1, ADMITTED: 1, REJECTED: 1 });
           setQ(event.target.value);
         }}
         placeholder={dictionary.common.search}
@@ -201,72 +219,87 @@ export default function SuperPeoplePage() {
       />
       {loading ? <CardSkeleton /> : null}
       {error ? <ErrorState message={dictionary.common.error} onRetry={load} /> : null}
-      {!loading && !error && items.length === 0 ? <EmptyState title={dictionary.staff.queueEmpty} /> : null}
-      <ul className="space-y-2">
-        {items.map((member) => (
-          <li
-            key={member.id}
-            className={`rounded-xl border-4 border-zinc-950 p-3 ${
-              member.staffStatus === "PENDING" ? "bg-amber-200" : "bg-white"
-            }`}
-          >
-            <p className="font-black break-all">{member.displayName || member.email}</p>
-            <p className="text-sm font-bold break-all">{member.email}</p>
-            <p className="text-sm font-bold">
-              {roleLabel(member.role)} · {statusLabel[member.staffStatus]} ·{" "}
-              {member.languagePref in LOCALE_LABELS
-                ? LOCALE_LABELS[member.languagePref as Locale]
-                : member.languagePref}
-            </p>
-            {member.organization ? <p className="text-sm font-semibold">{member.organization}</p> : null}
-            <div className="mt-2 flex flex-wrap gap-2">
-              {member.role !== "SUPER_ADMIN" ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void setStatus(member.id, "ADMITTED")}
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 bg-emerald-800 px-3 text-sm font-black text-white"
-                  >
-                    {dictionary.staff.admit}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void setStatus(member.id, "REJECTED")}
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
-                  >
-                    {dictionary.staff.reject}
-                  </button>
-                </>
-              ) : null}
+      {STAFF_STATUSES.map((staffStatus) => {
+        const group = groups[staffStatus];
+        const pageCount = Math.max(1, Math.ceil(group.total / PAGE_SIZE));
+        return (
+          <section key={staffStatus} className="space-y-2">
+            <h2 className="text-2xl font-black">
+              {statusLabel[staffStatus]} ({group.total})
+            </h2>
+            {!loading && !error && group.items.length === 0 ? (
+              <EmptyState title={dictionary.staff.queueEmpty} />
+            ) : null}
+            <ul className="space-y-2">
+              {group.items.map((member) => (
+                <li
+                  key={member.id}
+                  className={`rounded-xl border-4 border-zinc-950 p-3 ${admissionRowClass(member.staffStatus)}`}
+                >
+                  <p className="font-black break-all">{member.displayName || member.email}</p>
+                  <p className="text-sm font-bold break-all">{member.email}</p>
+                  <p className="text-sm font-bold">
+                    {roleLabel(member.role)} · {statusLabel[member.staffStatus]} ·{" "}
+                    {member.languagePref in LOCALE_LABELS
+                      ? LOCALE_LABELS[member.languagePref as Locale]
+                      : member.languagePref}
+                  </p>
+                  {member.organization ? <p className="text-sm font-semibold">{member.organization}</p> : null}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {member.role !== "SUPER_ADMIN" ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void setStatus(member.id, "ADMITTED")}
+                          className="min-h-11 rounded-lg border-4 border-zinc-950 bg-emerald-800 px-3 text-sm font-black text-white"
+                        >
+                          {dictionary.staff.admit}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void setStatus(member.id, "REJECTED")}
+                          className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
+                        >
+                          {dictionary.staff.reject}
+                        </button>
+                      </>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void remove(member.id)}
+                      className="min-h-11 rounded-lg border-4 border-zinc-950 bg-zinc-950 px-3 text-sm font-black text-amber-300"
+                    >
+                      {dictionary.super.removePerson}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => void remove(member.id)}
-                className="min-h-11 rounded-lg border-4 border-zinc-950 bg-zinc-950 px-3 text-sm font-black text-amber-300"
+                disabled={pages[staffStatus] <= 1}
+                onClick={() =>
+                  setPages((value) => ({ ...value, [staffStatus]: value[staffStatus] - 1 }))
+                }
+                className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 font-black disabled:opacity-40"
               >
-                {dictionary.super.removePerson}
+                {dictionary.admin.prev}
+              </button>
+              <button
+                type="button"
+                disabled={pages[staffStatus] >= pageCount}
+                onClick={() =>
+                  setPages((value) => ({ ...value, [staffStatus]: value[staffStatus] + 1 }))
+                }
+                className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 font-black disabled:opacity-40"
+              >
+                {dictionary.admin.next}
               </button>
             </div>
-          </li>
-        ))}
-      </ul>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={page <= 1}
-          onClick={() => setPage((value) => value - 1)}
-          className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 font-black disabled:opacity-40"
-        >
-          {dictionary.admin.prev}
-        </button>
-        <button
-          type="button"
-          disabled={page >= pages}
-          onClick={() => setPage((value) => value + 1)}
-          className="min-h-12 flex-1 rounded-xl border-4 border-zinc-950 font-black disabled:opacity-40"
-        >
-          {dictionary.admin.next}
-        </button>
-      </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
