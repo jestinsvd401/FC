@@ -436,7 +436,7 @@ const en: Dictionary = {
     actionLink: "Action Link",
     documentLink: "Document link",
     addLink: "Add menu link",
-    people: "Registered Admin",
+    people: "Registration and Approval",
     peopleHint: "Approve or reject registered admins, language staff, and users. Access in the app changes immediately.",
     mail: "Mail",
     mailHint: "Verification and forgot-password messages sent to Super Admin.",

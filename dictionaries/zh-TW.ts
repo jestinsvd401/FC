@@ -429,7 +429,7 @@ const zhTW: Dictionary = {
     actionLink: "動作連結",
     documentLink: "文件連結",
     addLink: "新增選單連結",
-    people: "註冊管理員",
+    people: "註冊與審核",
     peopleHint: "核准或拒絕註冊管理員、語系人員與使用者。核准後立即生效。",
     mail: "信件",
     mailHint: "寄給超級管理員的驗證與忘記密碼信件。",
