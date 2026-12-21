@@ -65,3 +65,8 @@ export function admissionRowClass(status: string) {
 export function canAdmitApplication(status: string) {
   return status === "PENDING";
 }
+
+/** Super Admin reviews registrations. Pending applicants cannot admit themselves. */
+export function canReviewAdmissions(role: string | null | undefined) {
+  return role === "SUPER_ADMIN";
+}

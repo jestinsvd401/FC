@@ -4,6 +4,7 @@ import {
   ACCOUNT_ROLES,
   admissionRowClass,
   canAdmitApplication,
+  canReviewAdmissions,
   isAccountRole,
   isStaffRole,
   matchesLoginRole,
@@ -69,4 +70,12 @@ test("Admit is only shown for pending applications", () => {
   assert.equal(canAdmitApplication("PENDING"), true);
   assert.equal(canAdmitApplication("ADMITTED"), false);
   assert.equal(canAdmitApplication("REJECTED"), false);
+});
+
+test("only Super Admin reviews and admits pending users", () => {
+  assert.equal(canReviewAdmissions("SUPER_ADMIN"), true);
+  assert.equal(canReviewAdmissions("ADMIN"), false);
+  assert.equal(canReviewAdmissions("LANGUAGE_STAFF"), false);
+  assert.equal(canReviewAdmissions("WORKER"), false);
+  assert.equal(canReviewAdmissions(null), false);
 });
