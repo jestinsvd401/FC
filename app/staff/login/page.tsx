@@ -52,8 +52,12 @@ function StaffLoginForm() {
       setError(dictionary.staff.loginFailed);
       return;
     }
-    const data = (await response.json()) as { redirect?: string };
-    router.push(from || data.redirect || "/staff/desk");
+    const data = (await response.json()) as { redirect?: string; staffStatus?: string };
+    const dest =
+      data.staffStatus && data.staffStatus !== "ADMITTED"
+        ? data.redirect || "/staff/pending"
+        : from || data.redirect || "/staff/desk";
+    router.push(dest);
     router.refresh();
   }
 

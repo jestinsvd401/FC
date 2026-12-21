@@ -115,6 +115,13 @@ export default function SuperPeoplePage() {
     ADMITTED: dictionary.staff.admitted,
     REJECTED: dictionary.staff.rejected,
   };
+  const roleLabel = (role: string) => {
+    if (role === "WORKER") return dictionary.staff.userAccount;
+    if (role === "LANGUAGE_STAFF") return dictionary.staff.registeredStaff;
+    if (role === "ADMIN") return dictionary.staff.administrators;
+    if (role === "SUPER_ADMIN") return dictionary.staff.superAdmin;
+    return role;
+  };
 
   return (
     <div className="space-y-4">
@@ -206,7 +213,7 @@ export default function SuperPeoplePage() {
             <p className="font-black break-all">{member.displayName || member.email}</p>
             <p className="text-sm font-bold break-all">{member.email}</p>
             <p className="text-sm font-bold">
-              {member.role} · {statusLabel[member.staffStatus]} ·{" "}
+              {roleLabel(member.role)} · {statusLabel[member.staffStatus]} ·{" "}
               {member.languagePref in LOCALE_LABELS
                 ? LOCALE_LABELS[member.languagePref as Locale]
                 : member.languagePref}

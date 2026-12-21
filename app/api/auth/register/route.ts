@@ -11,19 +11,17 @@ export async function POST(request: Request) {
   if ("error" in result) {
     return jsonError("Email already registered", 409);
   }
-  if (result.item.role !== "WORKER") {
-    await notifyStaffVerification(
-      {
-        email: result.item.email,
-        displayName: result.item.displayName,
-        role: result.item.role,
-        languagePref: result.item.languagePref,
-        deskKind: result.item.deskKind,
-        phone: result.item.phone,
-        organization: result.item.organization,
-      },
-      request,
-    );
-  }
+  await notifyStaffVerification(
+    {
+      email: result.item.email,
+      displayName: result.item.displayName,
+      role: result.item.role,
+      languagePref: result.item.languagePref,
+      deskKind: result.item.deskKind,
+      phone: result.item.phone,
+      organization: result.item.organization,
+    },
+    request,
+  );
   return NextResponse.json({ ok: true, item: result.item, source: result.source }, { status: 201 });
 }

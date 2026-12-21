@@ -10,6 +10,7 @@ import { DESK_KINDS, mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
 import type { Dictionary } from "@/types/i18n";
 import type { ChatHistoryItem, CheckInRecord } from "@/types/support";
+import { AdmissionStatus } from "@/components/staff/AdmissionStatus";
 import { UserActivityHistory } from "@/components/account/UserActivityHistory";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { iconHoverClass } from "@/lib/icon-hover";
@@ -36,6 +37,7 @@ export default function UserAccountPage() {
   const { dictionary, locale } = useLanguage();
   const router = useRouter();
   const [name, setName] = useState("");
+  const [staffStatus, setStaffStatus] = useState<string | null>(null);
   const [language, setLanguage] = useState(locale);
   const [items, setItems] = useState<ChatHistoryItem[] | null>(null);
   const [checkIns, setCheckIns] = useState<CheckInRecord[]>([]);
@@ -44,8 +46,9 @@ export default function UserAccountPage() {
   useEffect(() => {
     void fetch("/api/auth/me")
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: { item?: { displayName: string; languagePref?: string } } | null) => {
+      .then((data: { item?: { displayName: string; languagePref?: string; staffStatus?: string } } | null) => {
         setName(data?.item?.displayName ?? "");
+        setStaffStatus(data?.item?.staffStatus ?? null);
         if (isLocale(data?.item?.languagePref)) setLanguage(data.item.languagePref);
       })
       .catch(() => undefined);
@@ -96,6 +99,7 @@ export default function UserAccountPage() {
       <p className="font-semibold">
         {name ? `${name} · ${dictionary.staff.userAccountHint}` : dictionary.staff.userAccountHint}
       </p>
+      <AdmissionStatus status={staffStatus} />
       <h2 className="text-2xl font-black">{dictionary.staff.servicesTitle}</h2>
       {options === null ? <CardSkeleton /> : null}
       <section className="grid gap-3 sm:grid-cols-2">

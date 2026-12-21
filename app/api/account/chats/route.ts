@@ -10,6 +10,7 @@ export async function GET() {
   if (denied) return denied;
   const session = await getSession();
   if (session.role !== "WORKER" || !session.email) return jsonError("Users only", 403);
+  if (session.status !== "ADMITTED") return jsonError("Awaiting admission", 403);
   const user = await findStaffByEmail(session.email);
   if (!user) return jsonError("Not found", 404);
   const visitorKey = (await cookies()).get("mh_visitor")?.value ?? null;
