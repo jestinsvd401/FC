@@ -89,6 +89,9 @@ export type Dictionary = {
     weatherError: string;
     weatherRetry: string;
     weatherLoading: string;
+    weatherSourceTime: string;
+    weatherFetchedTime: string;
+    weatherRefreshing: string;
   };
   pages: {
     comingSoon: string;

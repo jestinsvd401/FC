@@ -87,6 +87,9 @@ const en: Dictionary = {
     weatherError: "Could not load weather. Check your connection and try again.",
     weatherRetry: "Retry",
     weatherLoading: "Loading weather…",
+    weatherSourceTime: "Source time",
+    weatherFetchedTime: "Last updated",
+    weatherRefreshing: "Refreshing…",
   },
   pages: {
     comingSoon: "This section is being prepared. Use Home for quick access.",

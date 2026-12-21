@@ -7,6 +7,8 @@ export const OPEN_METEO_CURRENT =
   "temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m";
 export const DEFAULT_WEATHER_PLACE_ID = "taipei";
 export const OPEN_METEO_TIMEZONE = "Asia/Taipei";
+export const DISPLAY_TIMEZONE = "Asia/Taipei";
+export const WEATHER_REFRESH_MS = 15 * 60 * 1000;
 
 export type WeatherCountry = "TW" | "VN" | "ID" | "TH" | "PH";
 
@@ -395,4 +397,72 @@ export function formatWeatherValue(value: number, unit: string, digits = 1): str
     digits === 0 || Number.isInteger(value) ? String(Math.round(value)) : value.toFixed(digits);
   if (unit.startsWith("°") || unit === "%") return `${rounded}${unit}`;
   return `${rounded} ${unit}`;
+}
+
+function timeZoneOffsetMs(date: Date, timeZone: string): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour12: false,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  const asUtc = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour) % 24,
+    Number(parts.minute),
+    Number(parts.second),
+  );
+  return asUtc - date.getTime();
+}
+
+/** Parse Open-Meteo's timezone-naive `current.time` (e.g. 2026-12-21T11:45) in `timeZone`. */
+export function dateFromOpenMeteoTime(observedAt: string, timeZone: string): Date | null {
+  const match = observedAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!match) return null;
+  const utcGuess = Date.UTC(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    Number(match[4]),
+    Number(match[5]),
+    Number(match[6] ?? 0),
+  );
+  let date = new Date(utcGuess);
+  date = new Date(utcGuess - timeZoneOffsetMs(date, timeZone));
+  return new Date(utcGuess - timeZoneOffsetMs(date, timeZone));
+}
+
+export function formatClock(date: Date, timeZone = DISPLAY_TIMEZONE, locale = "en"): string {
+  return new Intl.DateTimeFormat(locale === "zh-TW" ? "zh-TW" : locale, {
+    timeZone,
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZoneName: "short",
+  }).format(date);
+}
+
+export function formatObservedClock(
+  observedAt: string | null,
+  sourceTimezone: string,
+  locale = "en",
+  displayTimezone = DISPLAY_TIMEZONE,
+): string | null {
+  if (!observedAt) return null;
+  const date = dateFromOpenMeteoTime(observedAt, sourceTimezone);
+  if (!date) return `${observedAt.replace("T", " ")} ${sourceTimezone}`;
+  return formatClock(date, displayTimezone, locale);
 }

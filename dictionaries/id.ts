@@ -87,6 +87,9 @@ const id: Dictionary = {
     weatherError: "Tidak dapat memuat cuaca. Periksa koneksi dan coba lagi.",
     weatherRetry: "Coba lagi",
     weatherLoading: "Memuat cuaca…",
+    weatherSourceTime: "Waktu sumber",
+    weatherFetchedTime: "Terakhir diperbarui",
+    weatherRefreshing: "Memperbarui…",
   },
   pages: {
     comingSoon: "Bagian ini sedang disiapkan. Gunakan Beranda untuk akses cepat.",

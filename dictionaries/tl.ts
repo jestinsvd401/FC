@@ -87,6 +87,9 @@ const tl: Dictionary = {
     weatherError: "Hindi ma-load ang panahon. Tingnan ang koneksyon at subukan ulit.",
     weatherRetry: "Subukan ulit",
     weatherLoading: "Nilo-load ang panahon…",
+    weatherSourceTime: "Oras ng source",
+    weatherFetchedTime: "Huling na-update",
+    weatherRefreshing: "Ina-update…",
   },
   pages: {
     comingSoon: "Inihahanda pa ang seksyong ito. Gamitin ang Home para sa mabilisang access.",
