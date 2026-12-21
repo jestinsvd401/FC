@@ -92,6 +92,22 @@ export type Dictionary = {
     weatherSourceTime: string;
     weatherFetchedTime: string;
     weatherRefreshing: string;
+    exchangeTitle: string;
+    exchangeHint: string;
+    exchangeCoverage: string;
+    exchangeAmount: string;
+    exchangeFrom: string;
+    exchangeTo: string;
+    exchangeSwap: string;
+    exchangeResult: string;
+    exchangeRatesTitle: string;
+    exchangeQuote: string;
+    exchangeError: string;
+    exchangeRetry: string;
+    exchangeLoading: string;
+    exchangeSourceTime: string;
+    exchangeFetchedTime: string;
+    exchangeRefreshing: string;
   };
   pages: {
     comingSoon: string;
