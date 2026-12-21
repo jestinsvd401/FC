@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { User } from "lucide-react";
 import { UserActivityHistory } from "@/components/account/UserActivityHistory";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
@@ -32,8 +33,9 @@ export default function UserHistoryPage() {
       <p className="text-lg font-semibold leading-snug">{dictionary.staff.activityHistoryHint}</p>
       <Link
         href="/account"
-        className={`inline-flex min-h-14 items-center justify-center rounded-xl border-4 bg-amber-300 px-4 text-lg font-black text-zinc-950 ${iconHoverClass}`}
+        className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-amber-300 px-4 text-lg font-black text-zinc-950 ${iconHoverClass}`}
       >
+        <User className="size-5" strokeWidth={2.5} aria-hidden />
         {dictionary.staff.userAccount}
       </Link>
       {items === null ? <CardSkeleton /> : null}

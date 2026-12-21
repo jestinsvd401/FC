@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardCheck, IdCard, LayoutDashboard, LogOut } from "lucide-react";
+import {
+  ClipboardCheck,
+  History,
+  IdCard,
+  Images,
+  LayoutDashboard,
+  LogOut,
+  Newspaper,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
@@ -30,16 +40,26 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
   }
 
   const admitted = status === "ADMITTED";
-  const links = [
-    { href: "/account", label: dictionary.staff.userAccount, show: role === "WORKER" && admitted },
-    { href: "/account/history", label: dictionary.staff.activityHistory, show: role === "WORKER" && admitted },
-    { href: "/staff", label: dictionary.staff.officeTitle, show: role !== "WORKER" && admitted },
+  const links: { href: string; label: string; show: boolean; icon: LucideIcon }[] = [
+    { href: "/account", label: dictionary.staff.userAccount, show: role === "WORKER" && admitted, icon: User },
+    { href: "/account/history", label: dictionary.staff.activityHistory, show: role === "WORKER" && admitted, icon: History },
+    { href: "/staff", label: dictionary.staff.officeTitle, show: role !== "WORKER" && admitted, icon: LayoutDashboard },
     { href: "/staff/profile", label: dictionary.staff.updateProfile, show: admitted, icon: IdCard },
-    { href: "/staff/desk", label: dictionary.staff.deskTitle, show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN" || role === "ADMIN"), icon: ClipboardCheck },
-    { href: "/admin/dashboard", label: dictionary.admin.dashboard, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: LayoutDashboard },
-    { href: "/staff/news", label: dictionary.admin.news, show: admitted && role === "LANGUAGE_STAFF" },
-    { href: "/admin/news", label: dictionary.admin.news, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
-    { href: "/admin/media", label: dictionary.admin.media, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN") },
+    {
+      href: "/staff/desk",
+      label: dictionary.staff.deskTitle,
+      show: admitted && (role === "LANGUAGE_STAFF" || role === "SUPER_ADMIN" || role === "ADMIN"),
+      icon: ClipboardCheck,
+    },
+    {
+      href: "/admin/dashboard",
+      label: dictionary.admin.dashboard,
+      show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"),
+      icon: LayoutDashboard,
+    },
+    { href: "/staff/news", label: dictionary.admin.news, show: admitted && role === "LANGUAGE_STAFF", icon: Newspaper },
+    { href: "/admin/news", label: dictionary.admin.news, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: Newspaper },
+    { href: "/admin/media", label: dictionary.admin.media, show: admitted && (role === "ADMIN" || role === "SUPER_ADMIN"), icon: Images },
   ];
 
   return (
@@ -51,14 +71,16 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
             link.href === "/staff/super"
               ? pathname.startsWith("/staff/super")
               : pathname === link.href;
+          const Icon = link.icon;
           return (
             <Link
               key={link.href}
               href={link.href}
-              className={`inline-flex min-h-12 items-center rounded-xl border-4 px-3 py-2 text-sm font-black ${iconHoverClass} ${
+              className={`group inline-flex min-h-12 items-center gap-2 rounded-xl border-4 px-3 py-2 text-sm font-black ${iconHoverClass} ${
                 active ? "bg-zinc-950 text-amber-300" : "bg-white hover:bg-amber-200"
               }`}
             >
+              <Icon className="size-5" strokeWidth={2.5} aria-hidden />
               {link.label}
             </Link>
           );
@@ -67,7 +89,7 @@ export function StaffNav({ role, status }: { role?: string | null; status?: stri
       <button
         type="button"
         onClick={() => void logout()}
-        className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
+        className={`group inline-flex min-h-12 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
       >
         <LogOut className="size-5" strokeWidth={2.5} aria-hidden />
         {dictionary.admin.logout}

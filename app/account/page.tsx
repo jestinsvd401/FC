@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, HeartPulse, MessageCircle, Scale } from "lucide-react";
+import { Globe, HeartPulse, History, Home, IdCard, LogOut, MessageCircle, Scale } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -147,27 +147,31 @@ export default function UserAccountPage() {
       <div className="grid gap-2 sm:grid-cols-2">
         <Link
           href="/account/history"
-          className={`inline-flex min-h-14 items-center justify-center rounded-xl border-4 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
+          className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
         >
+          <History className="size-5" strokeWidth={2.5} aria-hidden />
           {dictionary.staff.activityHistory}
         </Link>
         <Link
           href="/"
-          className="inline-flex min-h-14 items-center justify-center rounded-xl border-4 border-zinc-950 bg-amber-300 text-lg font-black"
+          className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-amber-300 text-lg font-black ${iconHoverClass}`}
         >
+          <Home className="size-5" strokeWidth={2.5} aria-hidden />
           {dictionary.nav.home}
         </Link>
         <Link
           href="/staff/profile"
-          className="inline-flex min-h-14 items-center justify-center rounded-xl border-4 border-zinc-950 bg-white text-lg font-black"
+          className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-white text-lg font-black ${iconHoverClass}`}
         >
+          <IdCard className="size-5" strokeWidth={2.5} aria-hidden />
           {dictionary.staff.updateProfile}
         </Link>
         <button
           type="button"
           onClick={() => void logout()}
-          className="inline-flex min-h-14 items-center justify-center rounded-xl border-4 border-zinc-950 bg-red-600 text-lg font-black text-white sm:col-span-2"
+          className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-red-600 text-lg font-black text-white sm:col-span-2 ${iconHoverClass}`}
         >
+          <LogOut className="size-5" strokeWidth={2.5} aria-hidden />
           {dictionary.admin.logout}
         </button>
       </div>

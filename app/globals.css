@@ -90,8 +90,10 @@ body {
   button:hover .lucide:not(.mh-icon-chevron),
   label:hover .lucide:not(.mh-icon-chevron),
   article:hover .lucide:not(.mh-icon-chevron),
+  select:hover .lucide:not(.mh-icon-chevron),
   .group:hover .lucide:not(.mh-icon-chevron),
-  .icon-hover:hover .lucide:not(.mh-icon-chevron) {
+  .icon-hover:hover .lucide:not(.mh-icon-chevron),
+  .lucide:not(.mh-icon-chevron):hover {
     transform: translateY(-2px) scale(1.12);
     filter: drop-shadow(3px 3px 0 #09090b);
     outline: 2px solid #fbbf24;

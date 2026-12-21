@@ -8,31 +8,35 @@ export function ItemIconActions({
   deleteLabel,
   onEdit,
   onDelete,
+  className = "mt-2 flex flex-wrap gap-2",
 }: {
-  editLabel: string;
+  editLabel?: string;
   deleteLabel: string;
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete: () => void;
+  className?: string;
 }) {
   return (
-    <div className="mt-2 flex flex-wrap gap-2">
-      <button
-        type="button"
-        data-action="edit"
-        aria-label={editLabel}
-        title={editLabel}
-        className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border-4 bg-white px-3 text-sm font-black text-zinc-950 ${iconHoverClass}`}
-        onClick={onEdit}
-      >
-        <Pencil className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
-        <span>{editLabel}</span>
-      </button>
+    <div className={className}>
+      {onEdit && editLabel ? (
+        <button
+          type="button"
+          data-action="edit"
+          aria-label={editLabel}
+          title={editLabel}
+          className={`group inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border-4 bg-white px-3 text-sm font-black text-zinc-950 ${iconHoverClass}`}
+          onClick={onEdit}
+        >
+          <Pencil className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
+          <span>{editLabel}</span>
+        </button>
+      ) : null}
       <button
         type="button"
         data-action="delete"
         aria-label={deleteLabel}
         title={deleteLabel}
-        className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border-4 bg-red-700 px-3 text-sm font-black text-white hover:bg-red-600 ${iconHoverClass}`}
+        className={`group inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border-4 bg-red-700 px-3 text-sm font-black text-white hover:bg-red-600 ${iconHoverClass}`}
         onClick={onDelete}
       >
         <Trash2 className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />

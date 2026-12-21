@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { guideSchema } from "@/lib/admin-schemas";
+import { ItemIconActions } from "@/components/staff/ItemIconActions";
 import type { GuideRecord } from "@/types/catalog";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -114,31 +115,21 @@ export default function AdminGuidesPage() {
             <p className="font-black break-words">
               {item.language} · {item.category} · {item.title}
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 font-black"
-                onClick={() => {
-                  setEditing(item.id);
-                  setMediaUrl(item.imageUrl ?? "");
-                  form.reset({
-                    category: item.category,
-                    language: item.language,
-                    title: item.title,
-                    content: item.content,
-                  });
-                }}
-              >
-                {dictionary.admin.edit}
-              </button>
-              <button
-                type="button"
-                className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-600 px-3 font-black text-white"
-                onClick={() => void fetch(`/api/admin/guides?id=${item.id}`, { method: "DELETE" }).then(load)}
-              >
-                {dictionary.admin.delete}
-              </button>
-            </div>
+            <ItemIconActions
+              editLabel={dictionary.admin.edit}
+              deleteLabel={dictionary.admin.delete}
+              onEdit={() => {
+                setEditing(item.id);
+                setMediaUrl(item.imageUrl ?? "");
+                form.reset({
+                  category: item.category,
+                  language: item.language,
+                  title: item.title,
+                  content: item.content,
+                });
+              }}
+              onDelete={() => void fetch(`/api/admin/guides?id=${item.id}`, { method: "DELETE" }).then(load)}
+            />
           </li>
         ))}
       </ul>

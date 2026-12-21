@@ -79,7 +79,7 @@ export default function SuperAdminHubPage() {
             <Link
               key={card.href}
               href={card.href}
-              className={`flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 px-4 py-3 shadow-[4px_4px_0_#09090b] ${iconHoverClass} ${card.tone}`}
+              className={`group flex min-h-[5.5rem] items-center gap-3 rounded-2xl border-4 px-4 py-3 shadow-[4px_4px_0_#09090b] ${iconHoverClass} ${card.tone}`}
             >
               <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl border-2 bg-white text-zinc-950 ${iconHoverClass}`}>
                 <Icon className="size-7" strokeWidth={2.5} aria-hidden />

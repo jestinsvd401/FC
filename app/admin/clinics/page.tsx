@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { ItemIconActions } from "@/components/staff/ItemIconActions";
 import type { ClinicRecord } from "@/types/catalog";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -121,31 +122,21 @@ export default function AdminClinicsPage() {
           <li key={item.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
             <p className="font-black break-words">{item.name}</p>
             <p className="text-sm font-semibold break-words">{item.address}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 font-black"
-                onClick={() => {
-                  setEditing(item.id);
-                  form.reset({
-                    name: item.name,
-                    address: item.address,
-                    phone: item.phone,
-                    hasInterpreter: item.hasInterpreter,
-                    languagesSupported: item.languagesSupported.join(","),
-                  });
-                }}
-              >
-                {dictionary.admin.edit}
-              </button>
-              <button
-                type="button"
-                className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-600 px-3 font-black text-white"
-                onClick={() => void remove(item.id)}
-              >
-                {dictionary.admin.delete}
-              </button>
-            </div>
+            <ItemIconActions
+              editLabel={dictionary.admin.edit}
+              deleteLabel={dictionary.admin.delete}
+              onEdit={() => {
+                setEditing(item.id);
+                form.reset({
+                  name: item.name,
+                  address: item.address,
+                  phone: item.phone,
+                  hasInterpreter: item.hasInterpreter,
+                  languagesSupported: item.languagesSupported.join(","),
+                });
+              }}
+              onDelete={() => void remove(item.id)}
+            />
           </li>
         ))}
       </ul>

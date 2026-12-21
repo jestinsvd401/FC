@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { CheckInResultCard } from "@/components/check-in/CheckInResultCard";
 import { mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -90,8 +91,9 @@ export function UserActivityHistory({
                 </ul>
                 <Link
                   href={href}
-                  className={`inline-flex min-h-14 w-full items-center justify-center rounded-xl border-4 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
+                  className={`group inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-4 bg-zinc-950 px-4 text-lg font-black text-amber-300 ${iconHoverClass}`}
                 >
+                  <MessageCircle className="size-5" strokeWidth={2.5} aria-hidden />
                   {dictionary.staff.continueChat}
                 </Link>
               </li>

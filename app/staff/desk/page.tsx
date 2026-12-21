@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Check, MessageCircle, Send, UserPlus } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { iconHoverClass } from "@/lib/icon-hover";
 import { isPendingStaffApplication, isPrivateStaffThread } from "@/lib/chat-rules";
 import { mapDeskKind } from "@/lib/desk";
 import type { ChatHistoryItem, ChatMessageRecord, ChatSessionRecord } from "@/types/support";
@@ -169,19 +171,24 @@ export default function LanguageDeskPage() {
             <button
               type="button"
               onClick={() => void openSession(session)}
-              className="min-h-14 w-full rounded-xl border-4 border-zinc-950 bg-white px-3 text-left font-black"
+              className={`group flex min-h-14 w-full items-center gap-3 rounded-xl border-4 bg-white px-3 text-left font-black ${iconHoverClass}`}
             >
-              {session.serviceKind} · {session.language} · {session.status}
-              {session.workerName || session.workerEmail ? (
-                <span className="mt-1 block truncate text-sm font-semibold text-zinc-700">
-                  {session.workerName || session.workerEmail}
-                </span>
-              ) : null}
-              {session.messages?.length ? (
-                <span className="mt-1 block truncate text-sm font-semibold text-zinc-700">
-                  {session.messages[session.messages.length - 1]?.body}
-                </span>
-              ) : null}
+              <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl border-2 bg-zinc-950 text-amber-300 ${iconHoverClass}`}>
+                <MessageCircle className="size-5" strokeWidth={2.5} aria-hidden />
+              </span>
+              <span className="min-w-0">
+                {session.serviceKind} · {session.language} · {session.status}
+                {session.workerName || session.workerEmail ? (
+                  <span className="mt-1 block truncate text-sm font-semibold text-zinc-700">
+                    {session.workerName || session.workerEmail}
+                  </span>
+                ) : null}
+                {session.messages?.length ? (
+                  <span className="mt-1 block truncate text-sm font-semibold text-zinc-700">
+                    {session.messages[session.messages.length - 1]?.body}
+                  </span>
+                ) : null}
+              </span>
             </button>
           </li>
         ))}
@@ -201,8 +208,9 @@ export default function LanguageDeskPage() {
               type="button"
               onClick={() => void acceptApplication()}
               disabled={accepting}
-              className="min-h-14 w-full rounded-xl border-4 border-zinc-950 bg-zinc-950 px-4 font-black text-amber-300 disabled:opacity-50"
+              className={`group inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-4 bg-zinc-950 px-4 font-black text-amber-300 disabled:opacity-50 ${iconHoverClass}`}
             >
+              <Check className="size-5" strokeWidth={2.5} aria-hidden />
               {dictionary.staff.acceptApplication}
             </button>
           ) : null}
@@ -243,8 +251,9 @@ export default function LanguageDeskPage() {
                     type="button"
                     onClick={() => void connectStaff()}
                     disabled={!staffId || connecting}
-                    className="min-h-14 rounded-xl border-4 border-zinc-950 bg-zinc-950 px-4 font-black text-amber-300 disabled:opacity-50"
+                    className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-zinc-950 px-4 font-black text-amber-300 disabled:opacity-50 ${iconHoverClass}`}
                   >
+                    <UserPlus className="size-5" strokeWidth={2.5} aria-hidden />
                     {dictionary.staff.connectStaff}
                   </button>
                 </div>
@@ -273,8 +282,9 @@ export default function LanguageDeskPage() {
               <button
                 type="button"
                 onClick={() => void send()}
-                className="min-h-14 rounded-xl border-4 border-zinc-950 bg-zinc-950 px-4 font-black text-amber-300"
+                className={`group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border-4 bg-zinc-950 px-4 font-black text-amber-300 ${iconHoverClass}`}
               >
+                <Send className="size-5" strokeWidth={2.5} aria-hidden />
                 {dictionary.chat.send}
               </button>
             </div>
