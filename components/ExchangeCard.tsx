@@ -15,21 +15,45 @@ import {
   EXCHANGE_CURRENCIES,
   EXCHANGE_REFRESH_MS,
   FRANKFURTER_URL,
+  OPEN_ER_URL,
   convertAmount,
+  displayCurrencyCode,
   formatMoney,
   formatRate,
-  formatSourceDate,
   isExchangeCode,
+  mergeFrankfurterRates,
   parseFrankfurterLatest,
+  parseOpenErLatest,
   rateForQuote,
   type ExchangeCode,
   type ExchangeSnapshot,
   type FrankfurterLatest,
+  type OpenErLatest,
 } from "@/lib/exchange";
 import { formatClock } from "@/lib/weather";
 
 type Status = "loading" | "ready" | "error";
 type LoadMode = "replace" | "refresh";
+
+async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
+  const response = await fetch(url, { cache: "no-store", signal });
+  if (!response.ok) throw new Error(`${url} ${response.status}`);
+  return response.json();
+}
+
+async function loadSnapshot(signal?: AbortSignal): Promise<ExchangeSnapshot> {
+  const [openErOutcome, frankOutcome] = await Promise.allSettled([
+    fetchJson(OPEN_ER_URL, signal),
+    fetchJson(FRANKFURTER_URL, signal),
+  ]);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  if (openErOutcome.status === "rejected") throw openErOutcome.reason;
+  const parsed = parseOpenErLatest(openErOutcome.value as OpenErLatest);
+  if (!parsed) throw new Error("Incomplete Open ER payload");
+  if (frankOutcome.status !== "fulfilled") return parsed;
+  const frankParsed = parseFrankfurterLatest(frankOutcome.value as FrankfurterLatest);
+  return frankParsed ? mergeFrankfurterRates(parsed, frankParsed) : parsed;
+}
 
 export function ExchangeCard() {
   const { dictionary, locale } = useLanguage();
@@ -52,16 +76,10 @@ export function ExchangeCard() {
     } else {
       setRefreshing(true);
     }
-    void fetch(FRANKFURTER_URL, { cache: "no-store", signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Frankfurter ${response.status}`);
-        return response.json();
-      })
-      .then((payload: unknown) => {
+    void loadSnapshot(signal)
+      .then((next) => {
         if (signal?.aborted) return;
-        const parsed = parseFrankfurterLatest(payload as FrankfurterLatest);
-        if (!parsed) throw new Error("Incomplete Frankfurter payload");
-        setSnapshot(parsed);
+        setSnapshot(next);
         setFetchedAt(new Date());
         setRefreshing(false);
         setStatus("ready");
@@ -95,11 +113,9 @@ export function ExchangeCard() {
       ? convertAmount(amount, fromCode, toCode, snapshot.rates)
       : null;
   const showSkeleton = status === "loading" && !snapshot;
-  const sourceClock = snapshot?.sourceDate
-    ? formatSourceDate(snapshot.sourceDate, locale)
-    : snapshot?.sourceUpdatedAt
-      ? formatClock(snapshot.sourceUpdatedAt, DISPLAY_TIMEZONE, locale)
-      : null;
+  const sourceClock = snapshot?.sourceUpdatedAt
+    ? formatClock(snapshot.sourceUpdatedAt, DISPLAY_TIMEZONE, locale)
+    : null;
   const fetchedClock = fetchedAt ? formatClock(fetchedAt, DISPLAY_TIMEZONE, locale) : null;
   const busy = status === "loading" || refreshing;
   const dailyRates = useMemo(() => {
@@ -108,9 +124,9 @@ export function ExchangeCard() {
       .map((item) => {
         const rate = rateForQuote(quoteCode, item.code, snapshot.rates);
         if (rate === null) return null;
-        return { code: item.code, name: item.names[locale], rate };
+        return { code: item.code, label: item.label, name: item.names[locale], rate };
       })
-      .filter((item): item is { code: ExchangeCode; name: string; rate: number } => item !== null);
+      .filter((item): item is { code: ExchangeCode; label: string; name: string; rate: number } => item !== null);
   }, [locale, quoteCode, snapshot]);
 
   function onCurrencyChange(
@@ -207,7 +223,7 @@ export function ExchangeCard() {
                 <span className="block text-sm font-bold uppercase tracking-wide opacity-95">
                   {copy.exchangeResult}
                 </span>
-                {converted === null ? "—" : `${formatMoney(converted, locale)} ${toCode}`}
+                {converted === null ? "—" : `${formatMoney(converted, locale)} ${displayCurrencyCode(toCode)}`}
               </p>
             </div>
 
@@ -225,7 +241,7 @@ export function ExchangeCard() {
                   >
                     {EXCHANGE_CURRENCIES.map((item) => (
                       <option key={item.code} value={item.code}>
-                        {item.code}
+                        {item.label}
                       </option>
                     ))}
                   </select>
@@ -238,7 +254,7 @@ export function ExchangeCard() {
                     className="flex min-h-11 items-center justify-between gap-2 text-sm font-bold"
                   >
                     <span className="min-w-0 truncate">
-                      1 {quoteCode} → {item.code}
+                      1 {displayCurrencyCode(quoteCode)} → {item.label}
                     </span>
                     <span className="shrink-0 font-black">{formatRate(item.rate, locale)}</span>
                   </li>
@@ -293,7 +309,7 @@ function CurrencySelect({
       >
         {EXCHANGE_CURRENCIES.map((item) => (
           <option key={item.code} value={item.code}>
-            {item.code} · {item.names[locale]}
+            {item.label} · {item.names[locale]}
           </option>
         ))}
       </select>
