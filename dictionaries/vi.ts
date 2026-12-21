@@ -410,6 +410,18 @@ const vi: Dictionary = {
     tracesHint: "Mọi chat giữa quản trị đã đăng ký, nhân sự và người dùng, gồm cả hai bên và tin nhắn.",
     inboxEmpty: "Chưa có cuộc trò chuyện.",
     deskKind: "Loại hỗ trợ",
+    connectStaff: "Kết nối với nhân viên đã đăng ký",
+    connectStaffHint:
+      "Kết nối người dùng này với nhân viên đã được chấp nhận. Sau đó chỉ nhân viên đó, người dùng và Super Admin mới đọc được tin nhắn.",
+    pickStaff: "Chọn nhân viên đã đăng ký",
+    connectedPrivate: "Đã kết nối. Tin nhắn chỉ nhân viên đó, người dùng và Super Admin xem được.",
+    noStaffToConnect: "Chưa có nhân viên đã đăng ký được chấp nhận.",
+    applyStaff: "Đăng ký với nhân viên đã đăng ký",
+    applyStaffHint:
+      "Gửi đơn tới nhân viên đã đăng ký, không qua Admin. Bất kỳ nhân viên đã duyệt đều có thể chấp nhận. Sau đó chỉ nhân viên đó, bạn và Super Admin xem được.",
+    applicationPending: "Đơn đang chờ. Chờ nhân viên đã đăng ký chấp nhận.",
+    acceptApplication: "Chấp nhận đơn",
+    noStaffToApply: "Chưa có nhân viên đã đăng ký được chấp nhận.",
   },
   super: {
     hubTitle: "Trung tâm Super Admin",

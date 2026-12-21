@@ -1,12 +1,21 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { isDeskKind } from "@/lib/desk";
+import { isPendingStaffApplication, isPrivateStaffThread } from "@/lib/chat-rules";
+import { isDeskKind, mapDeskKind } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
 import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
+
+type DirectoryStaff = {
+  id: string;
+  displayName: string;
+  email?: string;
+  languagePref: string;
+  deskKind: string;
+};
 
 function ChatInner() {
   const { dictionary, locale, setLocale } = useLanguage();
@@ -20,6 +29,9 @@ function ChatInner() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [registered, setRegistered] = useState(false);
+  const [staffOptions, setStaffOptions] = useState<DirectoryStaff[]>([]);
+  const [staffId, setStaffId] = useState("");
+  const [applying, setApplying] = useState(false);
 
   useEffect(() => {
     setLocale(language);
@@ -32,6 +44,12 @@ function ChatInner() {
       .then(async (data: { item?: { role?: string } } | null) => {
         if (data?.item?.role !== "WORKER") return;
         setRegistered(true);
+        void fetch("/api/staff/directory")
+          .then((response) => (response.ok ? response.json() : null))
+          .then((payload: { items?: DirectoryStaff[] } | null) => {
+            if (!cancelled) setStaffOptions(payload?.items ?? []);
+          })
+          .catch(() => undefined);
         setBusy(true);
         try {
           const created = await fetch("/api/chat/sessions", {
@@ -39,7 +57,13 @@ function ChatInner() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ language, kind }),
           }).then((response) => response.json() as Promise<{ session: ChatSessionRecord }>);
-          if (!cancelled && created.session) setSession(created.session);
+          if (!cancelled && created.session) {
+            setSession((current) =>
+              current && (isPendingStaffApplication(current) || isPrivateStaffThread(current))
+                ? current
+                : created.session,
+            );
+          }
         } finally {
           if (!cancelled) setBusy(false);
         }
@@ -83,6 +107,24 @@ function ChatInner() {
     }
   }
 
+  async function applyToStaff() {
+    if (!staffId) return;
+    setApplying(true);
+    try {
+      const created = await fetch("/api/chat/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language, kind, staffId }),
+      }).then((response) => response.json() as Promise<{ session?: ChatSessionRecord }>);
+      if (created.session) {
+        setSession(created.session);
+        setMessages([]);
+      }
+    } finally {
+      setApplying(false);
+    }
+  }
+
   async function send() {
     if (!session || !draft.trim()) return;
     const text = draft.trim();
@@ -99,7 +141,16 @@ function ChatInner() {
   }
 
   const connected = session?.status === "ACTIVE" && session.linkageOk;
+  const pendingApply = session ? isPendingStaffApplication(session) : false;
   const canMessage = Boolean(session);
+  const matchingStaff = useMemo(() => {
+    const rank = (person: DirectoryStaff) => {
+      const desk = mapDeskKind(person.deskKind) === kind ? 0 : 1;
+      const lang = person.languagePref === language ? 0 : 1;
+      return desk * 2 + lang;
+    };
+    return [...staffOptions].sort((a, b) => rank(a) - rank(b) || a.displayName.localeCompare(b.displayName));
+  }, [staffOptions, kind, language]);
 
   return (
     <div className="space-y-5">
@@ -116,6 +167,52 @@ function ChatInner() {
         · {language}
       </p>
 
+      {registered ? (
+        <div className="space-y-2 rounded-2xl border-4 border-zinc-950 bg-amber-100 p-3">
+          <p className="font-black">{dictionary.staff.applyStaff}</p>
+          <p className="text-sm font-semibold">{dictionary.staff.applyStaffHint}</p>
+          {matchingStaff.length === 0 ? (
+            <p className="font-bold">{dictionary.staff.noStaffToApply}</p>
+          ) : (
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <label className="sr-only" htmlFor="apply-staff">
+                {dictionary.staff.pickStaff}
+              </label>
+              <select
+                id="apply-staff"
+                value={staffId}
+                onChange={(event) => setStaffId(event.target.value)}
+                className="min-h-14 flex-1 rounded-xl border-4 border-zinc-950 bg-white px-3 text-lg font-semibold"
+              >
+                <option value="">{dictionary.staff.pickStaff}</option>
+                {matchingStaff.map((person) => {
+                  const desk = mapDeskKind(person.deskKind);
+                  const kindLabel =
+                    desk === "MEDICAL"
+                      ? dictionary.visit.medical
+                      : desk === "LEGAL"
+                        ? dictionary.visit.legal
+                        : dictionary.visit.counselor;
+                  return (
+                    <option key={person.id} value={person.id}>
+                      {person.displayName || person.email} · {person.languagePref} · {kindLabel}
+                    </option>
+                  );
+                })}
+              </select>
+              <button
+                type="button"
+                onClick={() => void applyToStaff()}
+                disabled={!staffId || applying}
+                className="min-h-14 rounded-xl border-4 border-zinc-950 bg-zinc-950 px-4 font-black text-amber-300 disabled:opacity-50"
+              >
+                {dictionary.staff.applyStaff}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
+
       {!session ? (
         <button
           type="button"
@@ -131,9 +228,11 @@ function ChatInner() {
             {connected ? dictionary.chat.connected : dictionary.chat.pending}
           </p>
           <p className="font-semibold">
-            {connected
-              ? `${dictionary.chat.linkedTo} ${session.volunteerAlias}`
-              : dictionary.chat.waiting}
+            {pendingApply
+              ? dictionary.staff.applicationPending
+              : connected
+                ? `${dictionary.chat.linkedTo} ${session.volunteerAlias}`
+                : dictionary.chat.waiting}
           </p>
           <ul className="text-sm font-bold">
             <li>

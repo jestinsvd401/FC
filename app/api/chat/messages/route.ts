@@ -4,7 +4,7 @@ import { getSession } from "@/lib/admin-auth";
 import { jsonError, readJson } from "@/lib/http";
 import { isStaffRole } from "@/lib/staff-roles";
 import { findStaffByEmail } from "@/lib/staff-data";
-import { loadAccessibleChat } from "@/lib/chat-access";
+import { canReplyAsStaff, loadAccessibleChat } from "@/lib/chat-access";
 import { addMessage, listMessages } from "@/lib/support-data";
 
 export async function GET(request: Request) {
@@ -37,10 +37,7 @@ export async function POST(request: Request) {
     if (isStaff) {
       const staff = auth.email ? await findStaffByEmail(auth.email) : null;
       if (!staff) return jsonError("Staff only", 401);
-      const assigned =
-        loaded.session.assigneeId === staff.id || loaded.session.volunteerId === staff.id;
-      const superAdmin = staff.role === "SUPER_ADMIN";
-      if (!assigned && !superAdmin) {
+      if (!(await canReplyAsStaff(loaded.session))) {
         return jsonError("Not linked to this conversation", 403);
       }
       const staffMessage = await addMessage(parsed.data.sessionId, parsed.data.body.trim(), "staff");

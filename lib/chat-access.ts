@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { getSession } from "@/lib/admin-auth";
+import { canSendStaffReply, canViewChat, type ChatViewer } from "@/lib/chat-rules";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { getChatSession } from "@/lib/support-data";
 import type { ChatSessionRecord } from "@/types/support";
@@ -9,22 +10,28 @@ function visitorEmail(visitorKey: string) {
   return `anon.${safe}@helpdesk.local`;
 }
 
-export async function canAccessChat(session: ChatSessionRecord) {
+async function currentViewer(): Promise<ChatViewer> {
   const auth = await getSession();
-  if (auth.role === "SUPER_ADMIN" && auth.status === "ADMITTED") return true;
+  const viewer: ChatViewer = { role: auth.role, status: auth.status, userId: null, visitorWorkerId: null };
   if (auth.email) {
     const user = await findStaffByEmail(auth.email);
-    if (!user) return false;
-    if (auth.role === "WORKER" && session.workerId === user.id) return true;
-    if (auth.status === "ADMITTED" && (auth.role === "ADMIN" || auth.role === "LANGUAGE_STAFF")) {
-      return session.assigneeId === user.id || session.volunteerId === user.id;
-    }
+    if (user) viewer.userId = user.id;
   }
   const jar = await cookies();
   const visitorKey = jar.get("mh_visitor")?.value;
-  if (!visitorKey) return false;
-  const anon = await findStaffByEmail(visitorEmail(visitorKey));
-  return Boolean(anon && session.workerId === anon.id);
+  if (visitorKey) {
+    const anon = await findStaffByEmail(visitorEmail(visitorKey));
+    viewer.visitorWorkerId = anon?.id ?? null;
+  }
+  return viewer;
+}
+
+export async function canAccessChat(session: ChatSessionRecord) {
+  return canViewChat(session, await currentViewer());
+}
+
+export async function canReplyAsStaff(session: ChatSessionRecord) {
+  return canSendStaffReply(session, await currentViewer());
 }
 
 export async function loadAccessibleChat(id: string) {
