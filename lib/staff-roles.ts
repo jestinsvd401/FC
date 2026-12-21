@@ -60,3 +60,8 @@ export function admissionRowClass(status: string) {
   if (status === "REJECTED") return "bg-red-200";
   return "bg-amber-200";
 }
+
+/** Admit is only for pending applications. Admitted and rejected rows hide it. */
+export function canAdmitApplication(status: string) {
+  return status === "PENDING";
+}

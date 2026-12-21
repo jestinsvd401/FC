@@ -6,7 +6,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { admissionRowClass, STAFF_STATUSES, type StaffStatusName } from "@/lib/staff-roles";
+import { admissionRowClass, canAdmitApplication, STAFF_STATUSES, type StaffStatusName } from "@/lib/staff-roles";
 import { LOCALE_LABELS, LOCALES, type Locale } from "@/types/i18n";
 
 type Person = {
@@ -248,13 +248,15 @@ export default function SuperPeoplePage() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     {member.role !== "SUPER_ADMIN" ? (
                       <>
-                        <button
-                          type="button"
-                          onClick={() => void setStatus(member.id, "ADMITTED")}
-                          className="min-h-11 rounded-lg border-4 border-zinc-950 bg-emerald-800 px-3 text-sm font-black text-white"
-                        >
-                          {dictionary.staff.admit}
-                        </button>
+                        {canAdmitApplication(member.staffStatus) ? (
+                          <button
+                            type="button"
+                            onClick={() => void setStatus(member.id, "ADMITTED")}
+                            className="min-h-11 rounded-lg border-4 border-zinc-950 bg-emerald-800 px-3 text-sm font-black text-white"
+                          >
+                            {dictionary.staff.admit}
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={() => void setStatus(member.id, "REJECTED")}
