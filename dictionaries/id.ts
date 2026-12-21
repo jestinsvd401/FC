@@ -410,6 +410,18 @@ const id: Dictionary = {
     tracesHint: "Semua chat antara admin terdaftar, staf, dan pengguna, termasuk kedua belah pihak dan pesan.",
     inboxEmpty: "Belum ada percakapan.",
     deskKind: "Jenis bantuan",
+    connectStaff: "Hubungkan dengan staf terdaftar",
+    connectStaffHint:
+      "Hubungkan pengguna ini dengan staf terdaftar yang sudah diterima. Setelah itu, hanya staf itu, pengguna, dan Super Admin yang dapat membaca pesan.",
+    pickStaff: "Pilih staf terdaftar",
+    connectedPrivate: "Terhubung. Pesan bersifat pribadi untuk staf itu, pengguna, dan Super Admin.",
+    noStaffToConnect: "Belum ada staf terdaftar yang diterima.",
+    applyStaff: "Ajukan ke staf terdaftar",
+    applyStaffHint:
+      "Kirim pengajuan ke staf terdaftar tanpa Admin. Staf yang sudah diterima boleh menerima. Setelah itu chat hanya untuk staf itu, Anda, dan Super Admin.",
+    applicationPending: "Pengajuan menunggu. Menunggu staf terdaftar menerima.",
+    acceptApplication: "Terima pengajuan",
+    noStaffToApply: "Belum ada staf terdaftar yang diterima.",
   },
   super: {
     hubTitle: "Pusat Super Admin",

@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { chatActivateSchema, chatCreateSchema } from "@/lib/admin-schemas";
-import { getSession, requireRegisteredStaff } from "@/lib/admin-auth";
+import { getSession, requireAdmin, requireRegisteredStaff } from "@/lib/admin-auth";
+import { isPendingStaffApplication } from "@/lib/chat-rules";
 import { jsonError, readJson } from "@/lib/http";
 import { isDeskKind } from "@/lib/desk";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { loadAccessibleChat } from "@/lib/chat-access";
-import { activateChatSession, createChatSession } from "@/lib/support-data";
+import {
+  acceptStaffApplication,
+  activateChatSession,
+  connectChatToStaff,
+  createChatSession,
+  createStaffApplication,
+} from "@/lib/support-data";
 import { visitorKeyFromCookie } from "@/lib/visitor";
 
 export async function GET(request: Request) {
@@ -33,6 +40,21 @@ export async function POST(request: Request) {
       const user = await findStaffByEmail(auth.email);
       workerId = user?.id;
     }
+    if (parsed.data.staffId) {
+      if (auth.role !== "WORKER" || auth.status !== "ADMITTED" || !workerId) {
+        return jsonError("Users only", 403);
+      }
+      const result = await createStaffApplication(
+        parsed.data.language,
+        parsed.data.kind,
+        parsed.data.staffId,
+        workerId,
+      );
+      if ("error" in result) {
+        return jsonError(result.error === "staff" ? "Registered staff not found" : "User not found", 404);
+      }
+      return NextResponse.json(result);
+    }
     const visitorKey = parsed.data.visitorKey || (await visitorKeyFromCookie());
     return NextResponse.json(
       await createChatSession(parsed.data.language, parsed.data.kind, visitorKey, workerId),
@@ -45,19 +67,48 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const denied = await requireRegisteredStaff();
-    if (denied) return denied;
     const parsed = await readJson(request, chatActivateSchema);
     if ("error" in parsed) return parsed.error;
     const session = await getSession();
     if (!session.email) return jsonError("Staff only", 401);
     const staff = await findStaffByEmail(session.email);
-    if (!staff || !isDeskKind(staff.deskKind ?? "COUNSELOR")) {
+    if (!staff) return jsonError("Staff only", 401);
+
+    if (parsed.data.staffId) {
+      const denied = await requireAdmin();
+      if (denied) return denied;
+      const result = await connectChatToStaff(parsed.data.id, parsed.data.staffId, {
+        id: staff.id,
+        role: staff.role,
+      });
+      if ("error" in result) {
+        if (result.error === "missing") return jsonError("Not found", 404);
+        if (result.error === "staff") return jsonError("Registered staff not found", 404);
+        return jsonError("Forbidden", 403);
+      }
+      return NextResponse.json(result);
+    }
+
+    const denied = await requireRegisteredStaff();
+    if (denied) return denied;
+    if (!isDeskKind(staff.deskKind ?? "COUNSELOR")) {
       return jsonError("Staff only", 403);
     }
     const loaded = await loadAccessibleChat(parsed.data.id);
     if ("error" in loaded) {
       return jsonError(loaded.error === "missing" ? "Not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
+    }
+    if (staff.role === "LANGUAGE_STAFF" && loaded.session && isPendingStaffApplication(loaded.session)) {
+      const accepted = await acceptStaffApplication(parsed.data.id, {
+        ...staff,
+        deskKind: staff.deskKind ?? "COUNSELOR",
+      });
+      if ("error" in accepted) {
+        if (accepted.error === "missing") return jsonError("Not found", 404);
+        if (accepted.error === "not-pending") return jsonError("Not a pending application", 400);
+        return jsonError("Forbidden", 403);
+      }
+      return NextResponse.json(accepted);
     }
     return NextResponse.json(await activateChatSession(parsed.data.id, { ...staff, deskKind: staff.deskKind ?? "COUNSELOR" }));
   } catch (error) {

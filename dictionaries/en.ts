@@ -412,6 +412,18 @@ const en: Dictionary = {
     tracesHint: "All chats among registered admins, staff, and users, with messages and both sides of the conversation.",
     inboxEmpty: "No conversations yet.",
     deskKind: "Help type",
+    connectStaff: "Connect with registered staff",
+    connectStaffHint:
+      "Connect this user with admitted registered staff. After that, only that staff, the user, and Super Admin can read the messages.",
+    pickStaff: "Choose registered staff",
+    connectedPrivate: "Connected. Messages are private to that staff, the user, and Super Admin.",
+    noStaffToConnect: "No admitted registered staff yet.",
+    applyStaff: "Apply to registered staff",
+    applyStaffHint:
+      "Send an application to registered staff without going through Admin. Any admitted staff can accept. After that, the chat is private to that staff, you, and Super Admin.",
+    applicationPending: "Application pending. Waiting for registered staff to accept.",
+    acceptApplication: "Accept application",
+    noStaffToApply: "No admitted registered staff yet.",
   },
   super: {
     hubTitle: "Super Admin hub",

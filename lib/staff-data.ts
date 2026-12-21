@@ -129,6 +129,24 @@ export async function updateOwnProfile(
   }
 }
 
+export async function listAdmittedLanguageStaff() {
+  try {
+    const items = await prisma.user.findMany({
+      where: { role: Role.LANGUAGE_STAFF, staffStatus: StaffStatus.ADMITTED },
+      orderBy: [{ languagePref: "asc" }, { displayName: "asc" }, { email: "asc" }],
+      select: publicSelect,
+    });
+    return { items, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("listAdmittedLanguageStaff", error);
+    const items = memoryStore()
+      .users.filter((user) => user.role === "LANGUAGE_STAFF" && user.staffStatus === "ADMITTED")
+      .sort((a, b) => `${a.languagePref} ${a.displayName}`.localeCompare(`${b.languagePref} ${b.displayName}`))
+      .map(publicStaffUser);
+    return { items, source: "catalog" as const };
+  }
+}
+
 export async function listStaffMembers(q: string, page: number, pageSize: number) {
   const query = q.trim().toLowerCase();
   const staffWhere = {

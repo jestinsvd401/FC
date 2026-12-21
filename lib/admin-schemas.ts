@@ -84,10 +84,12 @@ export const chatCreateSchema = z.object({
   language: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
   kind: z.enum(["COUNSELOR", "MEDICAL", "LEGAL"]),
   visitorKey: z.string().min(8).max(80).optional(),
+  staffId: z.string().min(1).optional(),
 });
 
 export const chatActivateSchema = z.object({
   id: z.string().min(1),
+  staffId: z.string().min(1).optional(),
 });
 
 export const chatMessageSchema = z.object({

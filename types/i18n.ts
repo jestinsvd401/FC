@@ -407,6 +407,16 @@ export type Dictionary = {
     tracesHint: string;
     inboxEmpty: string;
     deskKind: string;
+    connectStaff: string;
+    connectStaffHint: string;
+    pickStaff: string;
+    connectedPrivate: string;
+    noStaffToConnect: string;
+    applyStaff: string;
+    applyStaffHint: string;
+    applicationPending: string;
+    acceptApplication: string;
+    noStaffToApply: string;
   };
   super: {
     hubTitle: string;

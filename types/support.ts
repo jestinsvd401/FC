@@ -42,6 +42,7 @@ export type ChatSessionRecord = {
   staffEmail?: string | null;
   staffName?: string | null;
   staffRole?: string | null;
+  volunteerRole?: string | null;
   workerEmail?: string | null;
   workerName?: string | null;
   workerRole?: string | null;

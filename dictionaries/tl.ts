@@ -411,6 +411,18 @@ const tl: Dictionary = {
     tracesHint: "Lahat ng chat ng registered admin, staff, at users, kasama ang magkabilang panig at messages.",
     inboxEmpty: "Wala pang usapan.",
     deskKind: "Uri ng tulong",
+    connectStaff: "Ikonekta sa rehistradong staff",
+    connectStaffHint:
+      "Ikonekta ang user na ito sa admitted na rehistradong staff. Pagkatapos, tanging ang staff na iyon, ang user, at Super Admin ang makakabasa ng mga mensahe.",
+    pickStaff: "Pumili ng rehistradong staff",
+    connectedPrivate: "Nakakonekta. Pribado ang mga mensahe sa staff na iyon, sa user, at sa Super Admin.",
+    noStaffToConnect: "Wala pang admitted na rehistradong staff.",
+    applyStaff: "Mag-apply sa rehistradong staff",
+    applyStaffHint:
+      "Magpadala ng application sa rehistradong staff nang hindi sa Admin. Kahit aling admitted staff ay puwedeng tumanggap. Pagkatapos, pribado ang chat sa staff na iyon, sa iyo, at sa Super Admin.",
+    applicationPending: "Nakabinbin ang application. Hinihintay ang rehistradong staff.",
+    acceptApplication: "Tanggapin ang application",
+    noStaffToApply: "Wala pang admitted na rehistradong staff.",
   },
   super: {
     hubTitle: "Super Admin hub",
