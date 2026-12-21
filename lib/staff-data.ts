@@ -180,12 +180,18 @@ function isPublicAccountEmail(email: string) {
   return !email.startsWith("anon.") && !email.endsWith("@helpdesk.local");
 }
 
-export async function listPeople(q: string, page: number, pageSize: number) {
+export async function listPeople(
+  q: string,
+  page: number,
+  pageSize: number,
+  staffStatus?: StaffStatusName,
+) {
   const query = q.trim().toLowerCase();
   const peopleRoles = PEOPLE_ROLES.map((role) => role as Role);
   const where = {
     role: { in: peopleRoles },
     NOT: { email: { endsWith: "@helpdesk.local" } },
+    ...(staffStatus ? { staffStatus: toStatus(staffStatus) } : {}),
     ...(query
       ? {
           OR: [
@@ -211,10 +217,11 @@ export async function listPeople(q: string, page: number, pageSize: number) {
     if (!isMissingDatabase(error)) console.error("listPeople", error);
     const rank = (status: string) => (status === "PENDING" ? 0 : status === "REJECTED" ? 1 : 2);
     const filtered = memoryStore()
-      .users.filter(
+      .users      .filter(
         (user) =>
           isPublicAccountEmail(user.email) &&
-          isAccountRole(user.role),
+          isAccountRole(user.role) &&
+          (!staffStatus || user.staffStatus === staffStatus),
       )
       .filter((user) => `${user.email} ${user.displayName}`.toLowerCase().includes(query))
       .sort((a, b) => rank(a.staffStatus) - rank(b.staffStatus))

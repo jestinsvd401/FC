@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ACCOUNT_ROLES,
+  admissionRowClass,
   isAccountRole,
   isStaffRole,
   matchesLoginRole,
@@ -9,6 +10,7 @@ import {
   postLoginPath,
   REGISTER_ROLES,
   registrationStaffStatus,
+  STAFF_STATUSES,
 } from "@/lib/staff-roles";
 
 test("registered accounts are Super Admin, Admin, Staff, and Users", () => {
@@ -53,4 +55,11 @@ test("Super Admin people list includes Users and excludes Volunteer", () => {
   assert.deepEqual(PEOPLE_ROLES, ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER"]);
   assert.equal(PEOPLE_ROLES.includes("WORKER"), true);
   assert.equal((PEOPLE_ROLES as readonly string[]).includes("VOLUNTEER"), false);
+});
+
+test("approval rows keep distinct colors for pending, admitted, and rejected", () => {
+  assert.deepEqual(STAFF_STATUSES, ["PENDING", "ADMITTED", "REJECTED"]);
+  assert.equal(admissionRowClass("PENDING"), "bg-amber-200");
+  assert.equal(admissionRowClass("ADMITTED"), "bg-emerald-200");
+  assert.equal(admissionRowClass("REJECTED"), "bg-red-200");
 });

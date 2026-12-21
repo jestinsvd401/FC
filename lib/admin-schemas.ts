@@ -182,4 +182,5 @@ export const listQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(50).default(8),
   category: z.enum(["HEALTH", "SAFETY", "HOME_COUNTRY"]).optional(),
   language: z.string().max(12).optional(),
+  staffStatus: z.enum(["PENDING", "ADMITTED", "REJECTED"]).optional(),
 });

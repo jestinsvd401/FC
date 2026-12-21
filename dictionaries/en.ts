@@ -437,7 +437,7 @@ const en: Dictionary = {
     documentLink: "Document link",
     addLink: "Add menu link",
     people: "Registration and Approval",
-    peopleHint: "Approve or reject registered admins, language staff, and users. Access in the app changes immediately.",
+    peopleHint: "Pending, admitted, and rejected applications stay on this list. Access in the app changes immediately.",
     mail: "Mail",
     mailHint: "Verification and forgot-password messages sent to Super Admin.",
     mailEmpty: "No mail yet.",
