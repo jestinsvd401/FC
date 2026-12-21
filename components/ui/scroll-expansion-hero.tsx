@@ -205,7 +205,7 @@ export function ScrollExpandMedia({
             />
           </div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-start">
+          <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center justify-start">
             <div className="relative flex min-h-[26rem] w-full flex-col items-center justify-center py-6 sm:min-h-[32rem]">
               <div
                 className="absolute top-1/2 left-1/2 z-0 -translate-x-1/2 -translate-y-1/2 rounded-2xl"
