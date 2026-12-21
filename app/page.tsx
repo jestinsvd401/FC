@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
 import { HomeNewsWarp } from "@/components/HomeNewsWarp";
+import { ExchangeCard } from "@/components/ExchangeCard";
 import { WeatherCard } from "@/components/WeatherCard";
 import { ScrollExpandMedia } from "@/components/ui/scroll-expansion-hero";
 import {
@@ -149,7 +150,7 @@ export default function HomePage() {
       centerCopy={HERO_BODY}
       scrollToExpand="Scroll to expand"
     >
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="mx-auto w-full min-w-0 max-w-3xl space-y-6">
         <section className="grid gap-4" aria-label="Quick access">
           {visitorIcons.map((item) => (
             <DashboardCard
@@ -168,7 +169,13 @@ export default function HomePage() {
           <HomeNewsWarp items={cards} label={dictionary.admin.news} />
         ) : null}
 
-        <WeatherCard />
+        <div
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 [&_>_*]:min-w-0"
+          data-testid="home-live-cards"
+        >
+          <WeatherCard />
+          <ExchangeCard />
+        </div>
       </div>
     </ScrollExpandMedia>
   );
