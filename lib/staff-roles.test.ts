@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   ACCOUNT_ROLES,
   admissionRowClass,
+  canAdmitApplication,
   isAccountRole,
   isStaffRole,
   matchesLoginRole,
@@ -62,4 +63,10 @@ test("approval rows keep distinct colors for pending, admitted, and rejected", (
   assert.equal(admissionRowClass("PENDING"), "bg-amber-200");
   assert.equal(admissionRowClass("ADMITTED"), "bg-emerald-200");
   assert.equal(admissionRowClass("REJECTED"), "bg-red-200");
+});
+
+test("Admit is only shown for pending applications", () => {
+  assert.equal(canAdmitApplication("PENDING"), true);
+  assert.equal(canAdmitApplication("ADMITTED"), false);
+  assert.equal(canAdmitApplication("REJECTED"), false);
 });
