@@ -88,9 +88,9 @@ export async function notifyStaffVerification(input: {
     kind: "VERIFY",
     relatedEmail: input.email,
     actionUrl,
-    subject: `Verify staff registration: ${input.email}`,
+    subject: `Verify registration: ${input.email}`,
     body: [
-      "A new staff account needs Super Admin verification.",
+      "A new account needs Super Admin verification.",
       `Name: ${input.displayName}`,
       `Email: ${input.email}`,
       `Role: ${input.role}`,

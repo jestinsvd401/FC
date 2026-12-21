@@ -5,8 +5,10 @@ import {
   isAccountRole,
   isStaffRole,
   matchesLoginRole,
+  PEOPLE_ROLES,
   postLoginPath,
   REGISTER_ROLES,
+  registrationStaffStatus,
 } from "@/lib/staff-roles";
 
 test("registered accounts are Super Admin, Admin, Staff, and Users", () => {
@@ -28,10 +30,27 @@ test("login category must match the account role", () => {
   assert.equal(matchesLoginRole("WORKER", "VOLUNTEER"), false);
 });
 
-test("post-login paths keep staff routes and send users to their account", () => {
+test("post-login paths keep Super Admin on the hub and send pending applicants to wait", () => {
   assert.equal(postLoginPath("SUPER_ADMIN", "ADMITTED"), "/staff/super");
+  assert.equal(postLoginPath("SUPER_ADMIN", "PENDING"), "/staff/super");
   assert.equal(postLoginPath("ADMIN", "ADMITTED"), "/staff/desk");
   assert.equal(postLoginPath("LANGUAGE_STAFF", "ADMITTED"), "/staff/desk");
   assert.equal(postLoginPath("WORKER", "ADMITTED"), "/account");
   assert.equal(postLoginPath("ADMIN", "PENDING"), "/staff/pending");
+  assert.equal(postLoginPath("LANGUAGE_STAFF", "REJECTED"), "/staff/pending");
+  assert.equal(postLoginPath("WORKER", "PENDING"), "/staff/pending");
+  assert.equal(postLoginPath("WORKER", "REJECTED"), "/staff/pending");
+});
+
+test("self-registration is pending; Super Admin stays admitted", () => {
+  assert.equal(registrationStaffStatus("ADMIN"), "PENDING");
+  assert.equal(registrationStaffStatus("LANGUAGE_STAFF"), "PENDING");
+  assert.equal(registrationStaffStatus("WORKER"), "PENDING");
+  assert.equal(registrationStaffStatus("SUPER_ADMIN"), "ADMITTED");
+});
+
+test("Super Admin people list includes Users and excludes Volunteer", () => {
+  assert.deepEqual(PEOPLE_ROLES, ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER"]);
+  assert.equal(PEOPLE_ROLES.includes("WORKER"), true);
+  assert.equal((PEOPLE_ROLES as readonly string[]).includes("VOLUNTEER"), false);
 });

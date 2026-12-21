@@ -3,7 +3,7 @@ import type { DeskKindName } from "@/lib/desk";
 import { isMissingDatabase } from "@/lib/db-errors";
 import { hashPassword } from "@/lib/password";
 import { memoryStore, newId, publicStaffUser, type StaffRoleName, type StaffStatusName, type StaffUser } from "@/lib/memory-store";
-import type { AccountRole } from "@/lib/staff-roles";
+import { isAccountRole, PEOPLE_ROLES, registrationStaffStatus, type AccountRole } from "@/lib/staff-roles";
 import { prisma } from "@/lib/prisma";
 
 const publicSelect = {
@@ -61,7 +61,7 @@ export async function createStaffAccount(input: {
   const existing = await findStaffByEmail(email);
   if (existing) return { error: "exists" as const };
   const passwordHash = hashPassword(input.password);
-  const staffStatus = input.role === "WORKER" ? ("ADMITTED" as const) : ("PENDING" as const);
+  const staffStatus = registrationStaffStatus(input.role);
   const data = {
     email,
     passwordHash,
@@ -78,7 +78,7 @@ export async function createStaffAccount(input: {
       data: {
         ...data,
         role: toRole(data.role),
-        staffStatus: staffStatus === "ADMITTED" ? StaffStatus.ADMITTED : StaffStatus.PENDING,
+        staffStatus: toStatus(staffStatus),
         deskKind: data.deskKind as DeskKind,
       },
       select: publicSelect,
@@ -182,8 +182,9 @@ function isPublicAccountEmail(email: string) {
 
 export async function listPeople(q: string, page: number, pageSize: number) {
   const query = q.trim().toLowerCase();
+  const peopleRoles = PEOPLE_ROLES.map((role) => role as Role);
   const where = {
-    role: { in: [Role.ADMIN, Role.LANGUAGE_STAFF, Role.SUPER_ADMIN] },
+    role: { in: peopleRoles },
     NOT: { email: { endsWith: "@helpdesk.local" } },
     ...(query
       ? {
@@ -213,7 +214,7 @@ export async function listPeople(q: string, page: number, pageSize: number) {
       .users.filter(
         (user) =>
           isPublicAccountEmail(user.email) &&
-          (user.role === "ADMIN" || user.role === "LANGUAGE_STAFF" || user.role === "SUPER_ADMIN"),
+          isAccountRole(user.role),
       )
       .filter((user) => `${user.email} ${user.displayName}`.toLowerCase().includes(query))
       .sort((a, b) => rank(a.staffStatus) - rank(b.staffStatus))
@@ -303,6 +304,9 @@ export async function deletePerson(id: string, actorEmail: string | null) {
 
 export async function setStaffAdmission(id: string, staffStatus: StaffStatusName) {
   try {
+    const current = await prisma.user.findUnique({ where: { id }, select: publicSelect });
+    if (!current) return { item: null, source: "postgres" as const };
+    if (current.role === Role.SUPER_ADMIN) return { item: current, source: "postgres" as const };
     const item = await prisma.user.update({
       where: { id },
       data: { staffStatus: toStatus(staffStatus) },
@@ -313,6 +317,7 @@ export async function setStaffAdmission(id: string, staffStatus: StaffStatusName
     if (!isMissingDatabase(error)) console.error("setStaffAdmission", error);
     const user = memoryStore().users.find((item) => item.id === id);
     if (!user) return { item: null, source: "catalog" as const };
+    if (user.role === "SUPER_ADMIN") return { item: publicStaffUser(user), source: "catalog" as const };
     user.staffStatus = staffStatus;
     return { item: publicStaffUser(user), source: "catalog" as const };
   }

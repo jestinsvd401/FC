@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { AdmissionStatus } from "@/components/staff/AdmissionStatus";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { LOCALES, LOCALE_LABELS } from "@/types/i18n";
@@ -65,9 +66,8 @@ export default function StaffProfilePage() {
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-black">{dictionary.staff.updateProfile}</h1>
-      <p className="font-black">
-        {profile.role} · {profile.staffStatus}
-      </p>
+      <p className="font-black">{profile.role}</p>
+      <AdmissionStatus status={profile.staffStatus} />
       {error ? <ErrorState message={error} /> : null}
       {saved ? <p className="font-black text-emerald-800">{dictionary.staff.profileSaved}</p> : null}
       <label className="block text-sm font-black">

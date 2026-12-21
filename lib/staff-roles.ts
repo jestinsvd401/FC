@@ -5,6 +5,11 @@ export const STAFF_ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF"] as const;
 export const DESK_ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN"] as const;
 export const REGISTER_ROLES = ["ADMIN", "LANGUAGE_STAFF", "WORKER"] as const;
 export const ACCOUNT_ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER"] as const;
+/** Roles Super Admin reviews on /staff/super/people. Volunteer stays unlisted. */
+export const PEOPLE_ROLES = ACCOUNT_ROLES;
+export const STAFF_STATUSES = ["PENDING", "ADMITTED", "REJECTED"] as const;
+
+export type StaffStatusName = (typeof STAFF_STATUSES)[number];
 
 export type StaffRoleName = (typeof STAFF_ROLES)[number];
 export type RegisterRole = (typeof REGISTER_ROLES)[number];
@@ -32,10 +37,20 @@ export function isLocale(value: string | null | undefined): value is Locale {
   return LOCALES.includes(value as Locale);
 }
 
+export function isAdmitted(status: string | null | undefined) {
+  return status === "ADMITTED";
+}
+
+/** Self-register Administrator, Staff, and User start pending. Super Admin stays admitted. */
+export function registrationStaffStatus(role: string): StaffStatusName {
+  if (role === "SUPER_ADMIN") return "ADMITTED";
+  return "PENDING";
+}
+
 export function postLoginPath(role: string, status: string) {
-  if (role === "WORKER") return "/account";
-  if (status !== "ADMITTED") return "/staff/pending";
   if (role === "SUPER_ADMIN") return "/staff/super";
+  if (status !== "ADMITTED") return "/staff/pending";
+  if (role === "WORKER") return "/account";
   if (role === "LANGUAGE_STAFF" || role === "ADMIN") return "/staff/desk";
   return "/admin/dashboard";
 }

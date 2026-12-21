@@ -61,6 +61,9 @@ export async function middleware(request: NextRequest) {
     if (role === "LANGUAGE_STAFF") {
       return sync(NextResponse.redirect(new URL(status === "ADMITTED" ? "/staff/desk" : "/staff/pending", request.url)));
     }
+    if (status !== "ADMITTED") {
+      return sync(NextResponse.redirect(new URL("/staff/pending", request.url)));
+    }
     return sync(NextResponse.next());
   }
 
@@ -69,6 +72,10 @@ export async function middleware(request: NextRequest) {
       return sync(NextResponse.next());
     }
     if (role === "WORKER") {
+      if (pathname === "/staff/pending") return sync(NextResponse.next());
+      if (status !== "ADMITTED") {
+        return sync(NextResponse.redirect(new URL("/staff/pending", request.url)));
+      }
       if (pathname === "/staff/profile") return sync(NextResponse.next());
       return sync(NextResponse.redirect(new URL("/account", request.url)));
     }
@@ -107,7 +114,7 @@ export async function middleware(request: NextRequest) {
     return sync(NextResponse.redirect(new URL("/admin/dashboard", request.url)));
   }
   if (!isDeskAdminRole(role) || status !== "ADMITTED") {
-    if (isStaffRole(role) && status && status !== "ADMITTED") {
+    if (isAccountRole(role) && status && status !== "ADMITTED") {
       return sync(NextResponse.redirect(new URL("/staff/pending", request.url)));
     }
     const login = new URL("/staff/login", request.url);

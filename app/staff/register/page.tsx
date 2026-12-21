@@ -68,15 +68,13 @@ function StaffRegisterForm() {
       return;
     }
     setOk(true);
-    router.push(requestedRole === "WORKER" ? "/staff/login?role=WORKER&from=/account" : "/staff/login?from=/staff/pending");
+    router.push(`/staff/login?role=${requestedRole}&from=/staff/pending`);
   }
 
   return (
     <div className="space-y-4">
       <h1 className="text-3xl font-black">{dictionary.staff.signUpTitle}</h1>
-      <p className="font-semibold">
-        {requestedRole === "WORKER" ? dictionary.staff.userAccountHint : dictionary.staff.signUpHint}
-      </p>
+      <p className="font-semibold">{dictionary.staff.signUpHint}</p>
       <p className="rounded-xl border-4 border-zinc-950 bg-amber-200 px-3 py-2 font-black">
         {requestedRole === "LANGUAGE_STAFF"
           ? `${dictionary.staff.registeredStaff}: ${LOCALE_LABELS[requestedLang]}`
