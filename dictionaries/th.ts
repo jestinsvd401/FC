@@ -87,6 +87,9 @@ const th: Dictionary = {
     weatherError: "โหลดสภาพอากาศไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     weatherRetry: "ลองอีกครั้ง",
     weatherLoading: "กำลังโหลดสภาพอากาศ…",
+    weatherSourceTime: "เวลาต้นทาง",
+    weatherFetchedTime: "อัปเดตล่าสุด",
+    weatherRefreshing: "กำลังอัปเดต…",
   },
   pages: {
     comingSoon: "กำลังจัดทำส่วนนี้ ใช้หน้าแรกเพื่อเข้าถึงอย่างรวดเร็ว",

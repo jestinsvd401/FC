@@ -87,6 +87,9 @@ const vi: Dictionary = {
     weatherError: "Không tải được thời tiết. Kiểm tra kết nối và thử lại.",
     weatherRetry: "Thử lại",
     weatherLoading: "Đang tải thời tiết…",
+    weatherSourceTime: "Thời gian nguồn",
+    weatherFetchedTime: "Cập nhật lúc",
+    weatherRefreshing: "Đang cập nhật…",
   },
   pages: {
     comingSoon: "Phần này đang được chuẩn bị. Dùng Trang chủ để truy cập nhanh.",

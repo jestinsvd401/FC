@@ -1,14 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { CloudSun, Droplets, Thermometer, Wind } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 import {
   DEFAULT_WEATHER_PLACE_ID,
+  DISPLAY_TIMEZONE,
   WEATHER_COUNTRY_ORDER,
+  WEATHER_REFRESH_MS,
   buildOpenMeteoUrl,
+  formatClock,
+  formatObservedClock,
   formatWeatherValue,
   getWeatherPlace,
   parseCurrentWeather,
@@ -19,6 +23,7 @@ import {
 } from "@/lib/weather";
 
 type Status = "loading" | "ready" | "error";
+type LoadMode = "replace" | "refresh";
 
 export function WeatherCard() {
   const { dictionary, locale } = useLanguage();
@@ -26,6 +31,10 @@ export function WeatherCard() {
   const [placeId, setPlaceId] = useState(DEFAULT_WEATHER_PLACE_ID);
   const [status, setStatus] = useState<Status>("loading");
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const placeIdRef = useRef(placeId);
+  placeIdRef.current = placeId;
   const place = getWeatherPlace(placeId);
   const countryLabels: Record<WeatherCountry, string> = {
     TW: copy.weatherCountryTaiwan,
@@ -35,43 +44,70 @@ export function WeatherCard() {
     PH: copy.weatherCountryPhilippines,
   };
 
-  const load = useCallback((nextPlaceId: string, signal?: AbortSignal) => {
+  const load = useCallback((nextPlaceId: string, mode: LoadMode, signal?: AbortSignal) => {
     const nextPlace = getWeatherPlace(nextPlaceId);
-    setStatus("loading");
-    setWeather(null);
+    if (mode === "replace") {
+      setStatus("loading");
+      setRefreshing(false);
+      setWeather(null);
+      setFetchedAt(null);
+    } else {
+      setRefreshing(true);
+    }
     void fetch(buildOpenMeteoUrl(nextPlace), { cache: "no-store", signal })
       .then((response) => {
         if (!response.ok) throw new Error(`Open-Meteo ${response.status}`);
         return response.json();
       })
       .then((payload: unknown) => {
+        if (signal?.aborted || placeIdRef.current !== nextPlaceId) return;
         const parsed = parseCurrentWeather(payload as OpenMeteoForecast, nextPlace.timezone);
         if (!parsed) throw new Error("Incomplete Open-Meteo payload");
         setWeather(parsed);
+        setFetchedAt(new Date());
+        setRefreshing(false);
         setStatus("ready");
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
-        setWeather(null);
+        if (placeIdRef.current !== nextPlaceId) return;
+        setRefreshing(false);
         setStatus("error");
+        if (mode === "replace") {
+          setWeather(null);
+          setFetchedAt(null);
+        }
       });
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    load(placeId, controller.signal);
-    return () => controller.abort();
+    load(placeId, "replace", controller.signal);
+    const timer = window.setInterval(() => {
+      load(placeId, "refresh");
+    }, WEATHER_REFRESH_MS);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+    };
   }, [load, placeId]);
 
   function onPlaceChange(event: ChangeEvent<HTMLSelectElement>) {
     setPlaceId(event.target.value);
   }
 
+  const showSkeleton = status === "loading" && !weather;
+  const sourceClock = weather
+    ? formatObservedClock(weather.observedAt, weather.timezone || place.timezone, locale)
+    : null;
+  const fetchedClock = fetchedAt ? formatClock(fetchedAt, DISPLAY_TIMEZONE, locale) : null;
+  const busy = status === "loading" || refreshing;
+
   return (
     <section aria-label={copy.weatherTitle} data-testid="weather-card">
       <article
         className={`group rounded-2xl border-4 bg-sky-800 p-4 text-white shadow-[4px_4px_0_#09090b] ${iconHoverClass}`}
-        aria-busy={status === "loading"}
+        aria-busy={busy}
         data-place-id={place.id}
       >
         <header className="mb-4 flex items-center gap-3">
@@ -108,12 +144,16 @@ export function WeatherCard() {
         </label>
 
         {status === "error" ? (
-          <ErrorState
-            message={copy.weatherError}
-            onRetry={() => load(placeId)}
-            retryLabel={copy.weatherRetry}
-          />
-        ) : status === "loading" ? (
+          <div className="mb-4">
+            <ErrorState
+              message={copy.weatherError}
+              onRetry={() => load(placeId, weather ? "refresh" : "replace")}
+              retryLabel={copy.weatherRetry}
+            />
+          </div>
+        ) : null}
+
+        {showSkeleton ? (
           <div className="grid grid-cols-2 gap-3" data-testid="weather-loading">
             <span className="sr-only">{copy.weatherLoading}</span>
             {Array.from({ length: 4 }).map((_, index) => (
@@ -148,15 +188,24 @@ export function WeatherCard() {
           </div>
         ) : null}
 
-        {weather?.observedAt ? (
-          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-sky-100">
-            {place.names[locale]} · {weather.observedAt} · {weather.timezone || place.timezone}
-          </p>
-        ) : (
-          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-sky-100">
+        <div className="mt-3 space-y-1 text-xs font-bold uppercase tracking-wide text-sky-100">
+          {refreshing && weather ? (
+            <p data-testid="weather-refreshing">{copy.weatherRefreshing}</p>
+          ) : null}
+          <p>
             {place.names[locale]} · {place.timezone}
           </p>
-        )}
+          {sourceClock ? (
+            <p data-testid="weather-source-time">
+              {copy.weatherSourceTime}: {sourceClock}
+            </p>
+          ) : null}
+          {fetchedClock ? (
+            <p data-testid="weather-fetched-time">
+              {copy.weatherFetchedTime}: {fetchedClock}
+            </p>
+          ) : null}
+        </div>
       </article>
     </section>
   );

@@ -87,6 +87,9 @@ const zhTW: Dictionary = {
     weatherError: "無法載入天氣。請檢查連線後再試。",
     weatherRetry: "重試",
     weatherLoading: "正在載入天氣…",
+    weatherSourceTime: "觀測時間",
+    weatherFetchedTime: "更新時間",
+    weatherRefreshing: "更新中…",
   },
   pages: {
     comingSoon: "此頁面建置中。請先回到首頁使用快捷入口。",

@@ -3,13 +3,18 @@ import { test } from "node:test";
 import {
   DEFAULT_WEATHER_PLACE,
   DEFAULT_WEATHER_PLACE_ID,
+  DISPLAY_TIMEZONE,
   OPEN_METEO_CURRENT,
   OPEN_METEO_TIMEZONE,
   TAIPEI_LATITUDE,
   TAIPEI_LONGITUDE,
   WEATHER_COUNTRY_ORDER,
   WEATHER_PLACES,
+  WEATHER_REFRESH_MS,
   buildOpenMeteoUrl,
+  dateFromOpenMeteoTime,
+  formatClock,
+  formatObservedClock,
   formatWeatherValue,
   getWeatherPlace,
   parseCurrentWeather,
@@ -89,4 +94,18 @@ test("formatWeatherValue keeps degree units tight", () => {
   assert.equal(formatWeatherValue(18.4, "°C"), "18.4°C");
   assert.equal(formatWeatherValue(71, "%"), "71%");
   assert.equal(formatWeatherValue(12.6, "km/h"), "12.6 km/h");
+});
+
+test("weather auto-refresh is 15 minutes and clocks display in Asia/Taipei", () => {
+  assert.equal(WEATHER_REFRESH_MS, 15 * 60 * 1000);
+  assert.equal(DISPLAY_TIMEZONE, "Asia/Taipei");
+  const taipeiNoon = dateFromOpenMeteoTime("2026-12-21T12:00", "Asia/Taipei");
+  assert.ok(taipeiNoon);
+  assert.equal(taipeiNoon.toISOString(), "2026-12-21T04:00:00.000Z");
+  const bangkokMorning = dateFromOpenMeteoTime("2026-12-21T10:45", "Asia/Bangkok");
+  assert.ok(bangkokMorning);
+  const asTaipei = formatObservedClock("2026-12-21T10:45", "Asia/Bangkok", "en");
+  assert.ok(asTaipei);
+  assert.match(asTaipei, /11:45/);
+  assert.match(formatClock(new Date("2026-12-21T03:52:00.000Z"), DISPLAY_TIMEZONE, "en"), /11:52/);
 });
