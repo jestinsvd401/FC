@@ -74,6 +74,21 @@ export type Dictionary = {
     healthNavigationHint: string;
     workplaceSafety: string;
     workplaceSafetyHint: string;
+    weatherTitle: string;
+    weatherHint: string;
+    weatherLocation: string;
+    weatherCountryTaiwan: string;
+    weatherCountryVietnam: string;
+    weatherCountryIndonesia: string;
+    weatherCountryThailand: string;
+    weatherCountryPhilippines: string;
+    temperature: string;
+    humidity: string;
+    feelsLike: string;
+    wind: string;
+    weatherError: string;
+    weatherRetry: string;
+    weatherLoading: string;
   };
   pages: {
     comingSoon: string;

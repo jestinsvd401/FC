@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { DashboardCard } from "@/components/DashboardCard";
 import { HomeNewsWarp } from "@/components/HomeNewsWarp";
+import { WeatherCard } from "@/components/WeatherCard";
 import { ScrollExpandMedia } from "@/components/ui/scroll-expansion-hero";
 import {
   DEFAULT_HERO_POSTER,
@@ -166,6 +167,8 @@ export default function HomePage() {
         {cards.length > 0 ? (
           <HomeNewsWarp items={cards} label={dictionary.admin.news} />
         ) : null}
+
+        <WeatherCard />
       </div>
     </ScrollExpandMedia>
   );
