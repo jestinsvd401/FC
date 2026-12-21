@@ -3,12 +3,18 @@
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { LOCALES, LOCALE_LABELS } from "@/types/i18n";
 
-export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+export function LanguageSwitcher({
+  compact = false,
+  labeled = false,
+}: {
+  compact?: boolean;
+  labeled?: boolean;
+}) {
   const { locale, setLocale, dictionary } = useLanguage();
 
   return (
     <label className={`flex items-center ${compact ? "min-h-12" : "min-h-12 gap-2"}`}>
-      <span className="sr-only">{dictionary.language}</span>
+      <span className={labeled ? "shrink-0 text-sm font-black" : "sr-only"}>{dictionary.language}</span>
       <select
         value={locale}
         onChange={(event) => setLocale(event.target.value as typeof locale)}
