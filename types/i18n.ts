@@ -108,6 +108,26 @@ export type Dictionary = {
     exchangeSourceTime: string;
     exchangeFetchedTime: string;
     exchangeRefreshing: string;
+    healthCentersTitle: string;
+    healthCentersHint: string;
+    healthCentersCoverage: string;
+    healthCentersCity: string;
+    healthCentersKind: string;
+    healthCentersKindCenter: string;
+    healthCentersKindHospital: string;
+    healthCentersKindClinic: string;
+    healthCentersKindAll: string;
+    healthCentersSearch: string;
+    healthCentersCall: string;
+    healthCentersMap: string;
+    healthCentersEmpty: string;
+    healthCentersError: string;
+    healthCentersRetry: string;
+    healthCentersLoading: string;
+    healthCentersShowing: string;
+    healthCentersSourceTime: string;
+    healthCentersFetchedTime: string;
+    healthCentersRefreshing: string;
   };
   pages: {
     comingSoon: string;

@@ -104,7 +104,7 @@ export function WeatherCard() {
   const busy = status === "loading" || refreshing;
 
   return (
-    <section aria-label={copy.weatherTitle} data-testid="weather-card">
+    <section aria-label={copy.weatherTitle} data-testid="weather-card" className="min-w-0">
       <article
         className={`group rounded-2xl border-4 bg-sky-800 p-4 text-white shadow-[4px_4px_0_#09090b] ${iconHoverClass}`}
         aria-busy={busy}

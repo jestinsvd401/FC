@@ -14,6 +14,7 @@ import {
 import { DashboardCard } from "@/components/DashboardCard";
 import { HomeNewsWarp } from "@/components/HomeNewsWarp";
 import { ExchangeCard } from "@/components/ExchangeCard";
+import { HealthCentersCard } from "@/components/HealthCentersCard";
 import { WeatherCard } from "@/components/WeatherCard";
 import { ScrollExpandMedia } from "@/components/ui/scroll-expansion-hero";
 import {
@@ -168,13 +169,16 @@ export default function HomePage() {
         {cards.length > 0 ? (
           <HomeNewsWarp items={cards} label={dictionary.admin.news} />
         ) : null}
+      </div>
 
+      <div className="mx-auto mt-6 w-full min-w-0 max-w-6xl">
         <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 [&_>_*]:min-w-0"
+          className="grid grid-cols-1 gap-4 md:grid-cols-3 [&_>_*]:min-w-0"
           data-testid="home-live-cards"
         >
           <WeatherCard />
           <ExchangeCard />
+          <HealthCentersCard />
         </div>
       </div>
     </ScrollExpandMedia>
