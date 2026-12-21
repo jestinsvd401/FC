@@ -2,21 +2,33 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import {
+  Bell,
+  Images,
+  Inbox,
+  Layers,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  PanelsTopLeft,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 
-const LINKS = [
-  { href: "/staff/super", key: "hub" as const },
-  { href: "/staff/super/announcements", key: "announcements" as const },
-  { href: "/admin/media", key: "media" as const },
-  { href: "/staff/super/content", key: "content" as const },
-  { href: "/staff/super/home-icons", key: "homeIcons" as const },
-  { href: "/staff/super/nav", key: "navMenu" as const },
-  { href: "/staff/super/people", key: "people" as const },
-  { href: "/staff/super/mail", key: "mail" as const },
-  { href: "/staff/super/chats", key: "traces" as const },
+const LINKS: { href: string; key: "hub" | "announcements" | "media" | "content" | "homeIcons" | "navMenu" | "people" | "mail" | "traces"; icon: LucideIcon }[] = [
+  { href: "/staff/super", key: "hub", icon: LayoutGrid },
+  { href: "/staff/super/announcements", key: "announcements", icon: Bell },
+  { href: "/admin/media", key: "media", icon: Images },
+  { href: "/staff/super/content", key: "content", icon: Layers },
+  { href: "/staff/super/home-icons", key: "homeIcons", icon: PanelsTopLeft },
+  { href: "/staff/super/nav", key: "navMenu", icon: Menu },
+  { href: "/staff/super/people", key: "people", icon: Users },
+  { href: "/staff/super/mail", key: "mail", icon: Inbox },
+  { href: "/staff/super/chats", key: "traces", icon: MessageSquareText },
 ];
 
 export function SuperHubNav() {
@@ -43,14 +55,16 @@ export function SuperHubNav() {
             : link.key === "traces"
               ? dictionary.staff.traces
               : dictionary.super[link.key];
+        const Icon = link.icon;
         return (
           <Link
             key={link.href}
             href={link.href}
-            className={`inline-flex min-h-11 items-center rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
+            className={`group inline-flex min-h-11 items-center gap-2 rounded-xl border-4 px-3 text-sm font-black ${iconHoverClass} ${
               active ? "bg-zinc-950 text-amber-300" : "bg-amber-300 text-zinc-950 hover:bg-amber-200"
             }`}
           >
+            <Icon className="size-4" strokeWidth={2.5} aria-hidden />
             {label}
           </Link>
         );
@@ -59,7 +73,7 @@ export function SuperHubNav() {
       <button
         type="button"
         onClick={() => void logout()}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
+        className={`group inline-flex min-h-11 items-center gap-2 rounded-xl border-4 bg-red-600 px-3 text-sm font-black text-white hover:bg-red-500 ${iconHoverClass}`}
       >
         <LogOut className="size-4" strokeWidth={2.5} aria-hidden />
         {dictionary.admin.logout}

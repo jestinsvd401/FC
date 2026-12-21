@@ -220,7 +220,7 @@ export function AnnouncementManager({ allowHero }: { allowHero: boolean }) {
         <div className="flex gap-2">
           <button
             type="submit"
-            className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-4 border-zinc-950 bg-zinc-950 font-black text-amber-300 ${iconHoverClass}`}
+            className={`group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-4 bg-zinc-950 font-black text-amber-300 ${iconHoverClass}`}
           >
             <Save className="size-5" strokeWidth={2.5} aria-hidden />
             {editing ? dictionary.admin.save : dictionary.admin.add}

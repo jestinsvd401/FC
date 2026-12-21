@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { ItemIconActions } from "@/components/staff/ItemIconActions";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -151,14 +152,14 @@ export default function AdminMediaPage() {
                   {dictionary.admin.setHero}
                 </button>
               ) : null}
-              <button
-                type="button"
-                disabled={busy}
-                className="min-h-11 rounded-xl border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
-                onClick={() => void remove(item.id)}
-              >
-                {dictionary.admin.delete}
-              </button>
+              <ItemIconActions
+                className="contents"
+                deleteLabel={dictionary.admin.delete}
+                onDelete={() => {
+                  if (busy) return;
+                  void remove(item.id);
+                }}
+              />
             </div>
           </li>
         ))}

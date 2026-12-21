@@ -214,31 +214,21 @@ export default function SuperContentPage() {
               <li key={item.id} className="rounded-xl border-4 border-zinc-950 bg-white p-3">
                 <p className="font-black">{item.name}</p>
                 <p className="text-sm font-semibold">{item.address}</p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 text-sm font-black"
-                    onClick={() => {
-                      setClinicEdit(item.id);
-                      setClinicForm({
-                        name: item.name,
-                        address: item.address,
-                        phone: item.phone,
-                        languagesSupported: item.languagesSupported.join(","),
-                        hasInterpreter: item.hasInterpreter,
-                      });
-                    }}
-                  >
-                    {dictionary.admin.edit}
-                  </button>
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
-                    onClick={() => void fetch(`/api/admin/clinics?id=${item.id}`, { method: "DELETE" }).then(load)}
-                  >
-                    {dictionary.admin.delete}
-                  </button>
-                </div>
+                <ItemIconActions
+                  editLabel={dictionary.admin.edit}
+                  deleteLabel={dictionary.admin.delete}
+                  onEdit={() => {
+                    setClinicEdit(item.id);
+                    setClinicForm({
+                      name: item.name,
+                      address: item.address,
+                      phone: item.phone,
+                      languagesSupported: item.languagesSupported.join(","),
+                      hasInterpreter: item.hasInterpreter,
+                    });
+                  }}
+                  onDelete={() => void fetch(`/api/admin/clinics?id=${item.id}`, { method: "DELETE" }).then(load)}
+                />
               </li>
             ))}
           </ul>
@@ -270,30 +260,20 @@ export default function SuperContentPage() {
                 <p className="font-black">
                   {item.category} · {item.language} · {item.title}
                 </p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 text-sm font-black"
-                    onClick={() => {
-                      setGuideEdit(item.id);
-                      setGuideForm({
-                        category: item.category,
-                        language: item.language,
-                        title: item.title,
-                        content: item.content,
-                      });
-                    }}
-                  >
-                    {dictionary.admin.edit}
-                  </button>
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
-                    onClick={() => void fetch(`/api/admin/guides?id=${item.id}`, { method: "DELETE" }).then(load)}
-                  >
-                    {dictionary.admin.delete}
-                  </button>
-                </div>
+                <ItemIconActions
+                  editLabel={dictionary.admin.edit}
+                  deleteLabel={dictionary.admin.delete}
+                  onEdit={() => {
+                    setGuideEdit(item.id);
+                    setGuideForm({
+                      category: item.category,
+                      language: item.language,
+                      title: item.title,
+                      content: item.content,
+                    });
+                  }}
+                  onDelete={() => void fetch(`/api/admin/guides?id=${item.id}`, { method: "DELETE" }).then(load)}
+                />
               </li>
             ))}
           </ul>
@@ -320,31 +300,21 @@ export default function SuperContentPage() {
                 <p className="text-sm font-semibold">
                   {item.city} · {item.interest}
                 </p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 px-3 text-sm font-black"
-                    onClick={() => {
-                      setGroupEdit(item.id);
-                      setGroupForm({
-                        name: item.name,
-                        city: item.city,
-                        interest: item.interest,
-                        memberCount: item.memberCount,
-                        vettedBy: item.vettedBy,
-                      });
-                    }}
-                  >
-                    {dictionary.admin.edit}
-                  </button>
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg border-4 border-zinc-950 bg-red-700 px-3 text-sm font-black text-white"
-                    onClick={() => void fetch(`/api/super/community?kind=group&id=${item.id}`, { method: "DELETE" }).then(load)}
-                  >
-                    {dictionary.admin.delete}
-                  </button>
-                </div>
+                <ItemIconActions
+                  editLabel={dictionary.admin.edit}
+                  deleteLabel={dictionary.admin.delete}
+                  onEdit={() => {
+                    setGroupEdit(item.id);
+                    setGroupForm({
+                      name: item.name,
+                      city: item.city,
+                      interest: item.interest,
+                      memberCount: item.memberCount,
+                      vettedBy: item.vettedBy,
+                    });
+                  }}
+                  onDelete={() => void fetch(`/api/super/community?kind=group&id=${item.id}`, { method: "DELETE" }).then(load)}
+                />
               </li>
             ))}
           </ul>
