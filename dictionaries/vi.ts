@@ -433,7 +433,7 @@ const vi: Dictionary = {
     actionLink: "Liên kết hành động",
     documentLink: "Liên kết tài liệu",
     addLink: "Thêm liên kết menu",
-    people: "Quản trị đã đăng ký",
+    people: "Đăng ký và Phê duyệt",
     peopleHint: "Duyệt hoặc từ chối quản trị, nhân sự ngôn ngữ và người dùng. Quyền truy cập đổi ngay.",
     mail: "Thư",
     mailHint: "Thư xác minh và quên mật khẩu gửi tới Super Admin.",

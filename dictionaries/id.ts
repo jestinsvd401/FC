@@ -433,7 +433,7 @@ const id: Dictionary = {
     actionLink: "Tautan aksi",
     documentLink: "Tautan dokumen",
     addLink: "Tambah tautan menu",
-    people: "Admin terdaftar",
+    people: "Pendaftaran dan Persetujuan",
     peopleHint: "Setujui atau tolak admin, staf bahasa, dan pengguna. Akses di aplikasi berubah segera.",
     mail: "Surat",
     mailHint: "Pesan verifikasi dan lupa kata sandi ke Super Admin.",
