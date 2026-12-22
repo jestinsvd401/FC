@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { ArrowLeftRight, Banknote } from "lucide-react";
+import { LiveKpiCard } from "@/components/LiveKpiCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { Locale } from "@/types/i18n";
@@ -142,129 +143,16 @@ export function ExchangeCard() {
   }
 
   return (
-    <section aria-label={copy.exchangeTitle} data-testid="exchange-card" className="min-w-0">
-      <article
-        className={`group rounded-2xl border-4 bg-emerald-800 p-4 text-white shadow-[4px_4px_0_#09090b] ${iconHoverClass}`}
-        aria-busy={busy}
-      >
-        <header className="mb-4 flex items-center gap-3">
-          <span
-            className={`flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 bg-white text-emerald-800 ${iconHoverClass}`}
-          >
-            <Banknote className="size-8" strokeWidth={2.5} aria-hidden />
-          </span>
-          <div className="min-w-0 text-left">
-            <h2 className="text-xl font-black leading-tight">{copy.exchangeTitle}</h2>
-            <p className="mt-1 text-sm font-semibold leading-snug opacity-95">{copy.exchangeHint}</p>
-            <p className="mt-1 text-xs font-bold leading-snug text-emerald-100">{copy.exchangeCoverage}</p>
-          </div>
-        </header>
-
-        {status === "error" ? (
-          <div className="mb-4">
-            <ErrorState
-              message={copy.exchangeError}
-              onRetry={() => load(snapshot ? "refresh" : "replace")}
-              retryLabel={copy.exchangeRetry}
-            />
-          </div>
-        ) : null}
-
-        {showSkeleton ? (
-          <div className="space-y-3" data-testid="exchange-loading">
-            <span className="sr-only">{copy.exchangeLoading}</span>
-            <div className="min-h-[5.5rem] animate-pulse rounded-2xl border-2 border-white/40 bg-emerald-700/80" />
-            <div className="min-h-[8rem] animate-pulse rounded-2xl border-2 border-white/40 bg-emerald-700/80" />
-          </div>
-        ) : snapshot ? (
-          <>
-            <div className="space-y-3">
-              <label className="block">
-                <span className="mb-2 block text-sm font-black">{copy.exchangeAmount}</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={amountText}
-                  onChange={(event) => setAmountText(event.target.value)}
-                  data-testid="exchange-amount"
-                  aria-label={copy.exchangeAmount}
-                  className={`min-h-12 w-full rounded-xl border-4 bg-white px-3 text-base font-black text-zinc-950 ${iconHoverClass}`}
-                />
-              </label>
-              <div className="flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
-                <CurrencySelect
-                  label={copy.exchangeFrom}
-                  value={fromCode}
-                  testId="exchange-from"
-                  onChange={(event) => onCurrencyChange(setFromCode, event)}
-                  locale={locale}
-                />
-                <button
-                  type="button"
-                  onClick={swapCurrencies}
-                  data-testid="exchange-swap"
-                  aria-label={copy.exchangeSwap}
-                  className={`mx-auto flex size-12 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-emerald-800 sm:mx-0 sm:mb-0.5 ${iconHoverClass}`}
-                >
-                  <ArrowLeftRight className="size-5" strokeWidth={2.5} aria-hidden />
-                </button>
-                <CurrencySelect
-                  label={copy.exchangeTo}
-                  value={toCode}
-                  testId="exchange-to"
-                  onChange={(event) => onCurrencyChange(setToCode, event)}
-                  locale={locale}
-                />
-              </div>
-              <p
-                className="min-h-12 rounded-2xl border-2 border-white/70 bg-emerald-950/40 px-3 py-3 text-2xl font-black leading-tight"
-                data-testid="exchange-result"
-              >
-                <span className="block text-sm font-bold uppercase tracking-wide opacity-95">
-                  {copy.exchangeResult}
-                </span>
-                {converted === null ? "—" : `${formatMoney(converted, locale)} ${displayCurrencyCode(toCode)}`}
-              </p>
-            </div>
-
-            <div className="mt-4" data-testid="exchange-rates">
-              <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-                <h3 className="text-sm font-black">{copy.exchangeRatesTitle}</h3>
-                <label className="flex min-w-0 items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wide">{copy.exchangeQuote}</span>
-                  <select
-                    value={quoteCode}
-                    onChange={(event) => onCurrencyChange(setQuoteCode, event)}
-                    data-testid="exchange-quote"
-                    aria-label={copy.exchangeQuote}
-                    className={`min-h-12 rounded-xl border-4 bg-white px-2 text-sm font-black text-zinc-950 ${iconHoverClass}`}
-                  >
-                    {EXCHANGE_CURRENCIES.map((item) => (
-                      <option key={item.code} value={item.code}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <ul className="max-h-72 space-y-1 overflow-y-auto overscroll-contain rounded-2xl border-2 border-white/70 bg-emerald-950/40 p-3">
-                {dailyRates.map((item) => (
-                  <li
-                    key={item.code}
-                    className="flex min-h-11 items-center justify-between gap-2 text-sm font-bold"
-                  >
-                    <span className="min-w-0 truncate">
-                      1 {displayCurrencyCode(quoteCode)} → {item.label}
-                    </span>
-                    <span className="shrink-0 font-black">{formatRate(item.rate, locale)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        ) : null}
-
-        <div className="mt-3 space-y-1 text-xs font-bold uppercase tracking-wide text-emerald-100">
+    <LiveKpiCard
+      tone="exchange"
+      testId="exchange-card"
+      icon={Banknote}
+      title={copy.exchangeTitle}
+      hint={copy.exchangeHint}
+      extra={copy.exchangeCoverage}
+      busy={busy}
+      footer={
+        <>
           {refreshing && snapshot ? (
             <p data-testid="exchange-refreshing">{copy.exchangeRefreshing}</p>
           ) : null}
@@ -278,9 +166,115 @@ export function ExchangeCard() {
               {copy.exchangeFetchedTime}: {fetchedClock}
             </p>
           ) : null}
+        </>
+      }
+    >
+      {status === "error" ? (
+        <div className="mb-4">
+          <ErrorState
+            message={copy.exchangeError}
+            onRetry={() => load(snapshot ? "refresh" : "replace")}
+            retryLabel={copy.exchangeRetry}
+          />
         </div>
-      </article>
-    </section>
+      ) : null}
+
+      {showSkeleton ? (
+        <div className="space-y-3" data-testid="exchange-loading">
+          <span className="sr-only">{copy.exchangeLoading}</span>
+          <div className="min-h-[5.5rem] animate-pulse rounded-2xl border-2 border-white/40 bg-emerald-700/80" />
+          <div className="min-h-[8rem] animate-pulse rounded-2xl border-2 border-white/40 bg-emerald-700/80" />
+        </div>
+      ) : snapshot ? (
+        <>
+          <div className="space-y-3">
+            <label className="block">
+              <span className="mb-2 block text-sm font-black">{copy.exchangeAmount}</span>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={amountText}
+                onChange={(event) => setAmountText(event.target.value)}
+                data-testid="exchange-amount"
+                aria-label={copy.exchangeAmount}
+                className={`min-h-12 w-full rounded-xl border-4 bg-white px-3 text-base font-black text-zinc-950 ${iconHoverClass}`}
+              />
+            </label>
+            <div className="flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
+              <CurrencySelect
+                label={copy.exchangeFrom}
+                value={fromCode}
+                testId="exchange-from"
+                onChange={(event) => onCurrencyChange(setFromCode, event)}
+                locale={locale}
+              />
+              <button
+                type="button"
+                onClick={swapCurrencies}
+                data-testid="exchange-swap"
+                aria-label={copy.exchangeSwap}
+                className={`mx-auto flex size-12 shrink-0 items-center justify-center rounded-xl border-4 bg-white text-emerald-800 sm:mx-0 sm:mb-0.5 ${iconHoverClass}`}
+              >
+                <ArrowLeftRight className="size-5" strokeWidth={2.5} aria-hidden />
+              </button>
+              <CurrencySelect
+                label={copy.exchangeTo}
+                value={toCode}
+                testId="exchange-to"
+                onChange={(event) => onCurrencyChange(setToCode, event)}
+                locale={locale}
+              />
+            </div>
+            <p
+              className="min-h-12 rounded-2xl border-2 border-white/70 bg-emerald-950/40 px-3 py-3 text-2xl font-black leading-tight"
+              data-testid="exchange-result"
+            >
+              <span className="mh-kpi-label block text-sm font-bold uppercase tracking-wide opacity-95">
+                {copy.exchangeResult}
+              </span>
+              <span className="mh-kpi-value">
+                {converted === null ? "—" : `${formatMoney(converted, locale)} ${displayCurrencyCode(toCode)}`}
+              </span>
+            </p>
+          </div>
+
+          <div className="mt-4 min-h-0 flex-1" data-testid="exchange-rates">
+            <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
+              <h3 className="text-sm font-black">{copy.exchangeRatesTitle}</h3>
+              <label className="flex min-w-0 items-center gap-2">
+                <span className="text-xs font-black uppercase tracking-wide">{copy.exchangeQuote}</span>
+                <select
+                  value={quoteCode}
+                  onChange={(event) => onCurrencyChange(setQuoteCode, event)}
+                  data-testid="exchange-quote"
+                  aria-label={copy.exchangeQuote}
+                  className={`min-h-12 rounded-xl border-4 bg-white px-2 text-sm font-black text-zinc-950 ${iconHoverClass}`}
+                >
+                  {EXCHANGE_CURRENCIES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <ul className="max-h-72 space-y-1 overflow-y-auto overscroll-contain rounded-2xl border-2 border-white/70 bg-emerald-950/40 p-3">
+              {dailyRates.map((item) => (
+                <li
+                  key={item.code}
+                  className="flex min-h-11 items-center justify-between gap-2 text-sm font-bold"
+                >
+                  <span className="mh-kpi-label min-w-0 truncate">
+                    1 {displayCurrencyCode(quoteCode)} → {item.label}
+                  </span>
+                  <span className="mh-kpi-value shrink-0 font-black">{formatRate(item.rate, locale)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      ) : null}
+    </LiveKpiCard>
   );
 }
 

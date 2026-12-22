@@ -173,7 +173,7 @@ export default function HomePage() {
 
       <div className="mx-auto mt-6 w-full min-w-0 max-w-6xl">
         <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-3 [&_>_*]:min-w-0"
+          className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3 [&>*]:h-full [&>*]:min-w-0"
           data-testid="home-live-cards"
         >
           <WeatherCard />
