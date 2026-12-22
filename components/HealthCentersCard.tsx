@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { Hospital, MapPin, PhoneCall } from "lucide-react";
-import { KpiCopyButton } from "@/components/KpiCopyButton";
 import { LiveKpiCard } from "@/components/LiveKpiCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -239,14 +238,6 @@ export function HealthCentersCard() {
                   {kindLabels[item.kind]}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <KpiCopyButton
-                    layout="icon"
-                    text={[item.name, item.address].filter(Boolean).join("\n")}
-                    label={`${dictionary.common.copy} ${item.name}`}
-                    copiedLabel={dictionary.common.copied}
-                    testId="health-copy-item"
-                    className={`min-h-12 min-w-12 rounded-xl border-4 bg-white px-3 text-rose-800 ${iconHoverClass}`}
-                  />
                   {item.telHref ? (
                     <a
                       href={item.telHref}

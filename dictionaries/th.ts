@@ -137,8 +137,6 @@ const th: Dictionary = {
     noResults: "ไม่พบคลินิกที่ตรงเงื่อนไข",
     allLanguages: "ทุกภาษา",
     call: "โทร",
-    copy: "คัดลอก",
-    copied: "คัดลอกแล้ว",
   },
   health: {
     nhiTitle: "สิทธิ NHI",

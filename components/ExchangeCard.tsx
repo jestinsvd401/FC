@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { ArrowLeftRight, Banknote } from "lucide-react";
-import { KpiCopyButton } from "@/components/KpiCopyButton";
 import { LiveKpiCard } from "@/components/LiveKpiCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -226,22 +225,17 @@ export function ExchangeCard() {
                 locale={locale}
               />
             </div>
-            <KpiCopyButton
-              text={
-                converted === null ? "" : `${formatMoney(converted, locale)} ${displayCurrencyCode(toCode)}`
-              }
-              label={`${dictionary.common.copy} ${copy.exchangeResult}`}
-              copiedLabel={dictionary.common.copied}
-              testId="exchange-copy-result"
-              className="min-h-12 w-full rounded-2xl border-2 border-white/70 bg-emerald-950/40 px-3 py-3 pr-8 text-left text-2xl font-black leading-tight"
+            <p
+              className="min-h-12 rounded-2xl border-2 border-white/70 bg-emerald-950/40 px-3 py-3 text-2xl font-black leading-tight"
+              data-testid="exchange-result"
             >
               <span className="mh-kpi-label block text-sm font-bold uppercase tracking-wide opacity-95">
                 {copy.exchangeResult}
               </span>
-              <span className="mh-kpi-value pr-6" data-testid="exchange-result">
+              <span className="mh-kpi-value">
                 {converted === null ? "—" : `${formatMoney(converted, locale)} ${displayCurrencyCode(toCode)}`}
               </span>
-            </KpiCopyButton>
+            </p>
           </div>
 
           <div className="mt-4 min-h-0 flex-1" data-testid="exchange-rates">
@@ -265,25 +259,17 @@ export function ExchangeCard() {
               </label>
             </div>
             <ul className="max-h-72 space-y-1 overflow-y-auto overscroll-contain rounded-2xl border-2 border-white/70 bg-emerald-950/40 p-3">
-              {dailyRates.map((item) => {
-                const pair = `1 ${displayCurrencyCode(quoteCode)} → ${item.label}`;
-                const rateText = formatRate(item.rate, locale);
-                return (
-                  <li key={item.code}>
-                    <KpiCopyButton
-                      layout="row"
-                      text={`${pair} ${rateText}`}
-                      label={`${dictionary.common.copy} ${pair}`}
-                      copiedLabel={dictionary.common.copied}
-                      testId={`exchange-copy-rate-${item.code}`}
-                      className="min-h-11 justify-between text-left text-sm font-bold"
-                    >
-                      <span className="mh-kpi-label min-w-0 truncate">{pair}</span>
-                      <span className="mh-kpi-value shrink-0 font-black">{rateText}</span>
-                    </KpiCopyButton>
-                  </li>
-                );
-              })}
+              {dailyRates.map((item) => (
+                <li
+                  key={item.code}
+                  className="flex min-h-11 items-center justify-between gap-2 text-sm font-bold"
+                >
+                  <span className="mh-kpi-label min-w-0 truncate">
+                    1 {displayCurrencyCode(quoteCode)} → {item.label}
+                  </span>
+                  <span className="mh-kpi-value shrink-0 font-black">{formatRate(item.rate, locale)}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </>

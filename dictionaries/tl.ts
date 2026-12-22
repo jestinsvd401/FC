@@ -137,8 +137,6 @@ const tl: Dictionary = {
     noResults: "Walang klinikang tumugma.",
     allLanguages: "Lahat ng wika",
     call: "Tumawag",
-    copy: "Kopyahin",
-    copied: "Nakopya",
   },
   health: {
     nhiTitle: "NHI coverage",
