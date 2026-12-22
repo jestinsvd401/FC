@@ -137,8 +137,6 @@ const vi: Dictionary = {
     noResults: "Không có phòng khám phù hợp.",
     allLanguages: "Mọi ngôn ngữ",
     call: "Gọi",
-    copy: "Sao chép",
-    copied: "Đã sao chép",
   },
   health: {
     nhiTitle: "Bảo hiểm NHI",
