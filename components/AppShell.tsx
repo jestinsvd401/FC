@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         className={
           isHome
-            ? "w-full min-w-0 flex-1 overflow-x-clip pb-[max(1rem,env(safe-area-inset-bottom))]"
+            ? "w-full min-w-0 flex-1 overflow-x-clip pb-0"
             : `mx-auto w-full min-w-0 max-w-3xl flex-1 overflow-x-clip px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4${
                 isAdmin ? "" : " pr-20 sm:pr-4"
               }${isSuper ? " relative z-10" : ""}`
@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       {isAdmin ? null : (
         <div className="pb-24">
-          <SiteFooter />
+          <SiteFooter className={isHome ? "mt-3" : "mt-8"} />
         </div>
       )}
       {isAdmin ? null : <BottomNav />}
