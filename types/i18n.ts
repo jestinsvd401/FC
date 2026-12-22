@@ -139,6 +139,8 @@ export type Dictionary = {
     noResults: string;
     allLanguages: string;
     call: string;
+    copy: string;
+    copied: string;
   };
   health: {
     nhiTitle: string;

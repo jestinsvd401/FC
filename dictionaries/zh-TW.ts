@@ -137,6 +137,8 @@ const zhTW: Dictionary = {
     noResults: "沒有符合條件的診所。",
     allLanguages: "所有語言",
     call: "撥打",
+    copy: "複製",
+    copied: "已複製",
   },
   health: {
     nhiTitle: "健保說明",

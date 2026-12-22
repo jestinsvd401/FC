@@ -316,7 +316,7 @@ export function ScrollExpandMedia({
 
             <motion.section
               className={`flex w-full flex-col px-3 sm:px-4 md:px-8 ${
-                showContent ? "py-8" : "pointer-events-none max-h-0 overflow-hidden py-0"
+                showContent ? "pt-8 pb-3" : "pointer-events-none max-h-0 overflow-hidden py-0"
               }`}
               initial={{ opacity: 0 }}
               animate={{ opacity: showContent ? 1 : 0 }}
