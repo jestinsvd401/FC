@@ -137,6 +137,8 @@ const en: Dictionary = {
     noResults: "No clinics match these filters.",
     allLanguages: "All languages",
     call: "Call",
+    copy: "Copy",
+    copied: "Copied",
   },
   health: {
     nhiTitle: "NHI coverage",

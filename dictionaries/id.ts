@@ -137,6 +137,8 @@ const id: Dictionary = {
     noResults: "Tidak ada klinik yang cocok.",
     allLanguages: "Semua bahasa",
     call: "Telepon",
+    copy: "Salin",
+    copied: "Tersalin",
   },
   health: {
     nhiTitle: "Jaminan NHI",

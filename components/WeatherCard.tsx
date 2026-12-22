@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { CloudSun, Droplets, Thermometer, Wind } from "lucide-react";
+import { KpiCopyButton } from "@/components/KpiCopyButton";
 import { LiveKpiCard } from "@/components/LiveKpiCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -181,21 +182,33 @@ export function WeatherCard() {
             icon={Thermometer}
             label={copy.temperature}
             value={formatWeatherValue(weather.temperature, weather.temperatureUnit)}
+            copyLabel={dictionary.common.copy}
+            copiedLabel={dictionary.common.copied}
+            testId="weather-copy-temperature"
           />
           <Metric
             icon={Droplets}
             label={copy.humidity}
             value={formatWeatherValue(weather.humidity, weather.humidityUnit, 0)}
+            copyLabel={dictionary.common.copy}
+            copiedLabel={dictionary.common.copied}
+            testId="weather-copy-humidity"
           />
           <Metric
             icon={Thermometer}
             label={copy.feelsLike}
             value={formatWeatherValue(weather.apparentTemperature, weather.apparentUnit)}
+            copyLabel={dictionary.common.copy}
+            copiedLabel={dictionary.common.copied}
+            testId="weather-copy-feels-like"
           />
           <Metric
             icon={Wind}
             label={copy.wind}
             value={formatWeatherValue(weather.windSpeed, weather.windUnit)}
+            copyLabel={dictionary.common.copy}
+            copiedLabel={dictionary.common.copied}
+            testId="weather-copy-wind"
           />
         </div>
       ) : null}
@@ -207,18 +220,30 @@ function Metric({
   icon: Icon,
   label,
   value,
+  copyLabel,
+  copiedLabel,
+  testId,
 }: {
   icon: typeof Thermometer;
   label: string;
   value: string;
+  copyLabel: string;
+  copiedLabel: string;
+  testId: string;
 }) {
   return (
-    <div className="min-h-[5.5rem] rounded-2xl border-2 border-white/70 bg-sky-950/40 px-3 py-3">
-      <p className="mh-kpi-label flex items-center gap-2 text-sm font-bold leading-snug opacity-95">
+    <KpiCopyButton
+      text={value}
+      label={`${copyLabel} ${label}`}
+      copiedLabel={copiedLabel}
+      testId={testId}
+      className="min-h-[5.5rem] rounded-2xl border-2 border-white/70 bg-sky-950/40 px-3 py-3 text-left"
+    >
+      <span className="mh-kpi-label flex items-center gap-2 pr-7 text-sm font-bold leading-snug opacity-95">
         <Icon className="size-5 shrink-0" strokeWidth={2.5} aria-hidden />
         {label}
-      </p>
-      <p className="mh-kpi-value mt-1 text-2xl font-black leading-tight">{value}</p>
-    </div>
+      </span>
+      <span className="mh-kpi-value mt-1 text-2xl font-black leading-tight">{value}</span>
+    </KpiCopyButton>
   );
 }
