@@ -14,29 +14,31 @@ from pptx.oxml import parse_xml
 W = Inches(13.333)
 H = Inches(7.5)
 
-NAVY = RGBColor(0x0B, 0x1F, 0x3A)
-NAVY_MID = RGBColor(0x14, 0x32, 0x56)
-NAVY_SOFT = RGBColor(0x1E, 0x3F, 0x66)
-GOLD = RGBColor(0xC4, 0xA3, 0x5A)
-GOLD_DEEP = RGBColor(0xA0, 0x7D, 0x32)
-CREAM = RGBColor(0xF7, 0xF4, 0xEC)
-IVORY = RGBColor(0xFB, 0xF9, 0xF4)
+# Rose and green blend
+NAVY = RGBColor(0x1E, 0x3D, 0x32)       # deep forest, used for dark slides
+NAVY_MID = RGBColor(0x2A, 0x52, 0x44)   # mid forest for cards on dark slides
+NAVY_SOFT = RGBColor(0x3D, 0x6B, 0x58)  # sage line / border
+GOLD = RGBColor(0xD4, 0x7A, 0x88)       # rose accent
+GOLD_DEEP = RGBColor(0xB0, 0x55, 0x66)  # deeper rose for labels
+CREAM = RGBColor(0xF8, 0xF1, 0xF0)
+IVORY = RGBColor(0xFB, 0xF6, 0xF4)      # blush ivory background
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-INK = RGBColor(0x1C, 0x28, 0x38)
-SLATE = RGBColor(0x3D, 0x4C, 0x5F)
-MUTED = RGBColor(0x6B, 0x78, 0x88)
-TEAL = RGBColor(0x1A, 0x6B, 0x7A)
-TEAL_SOFT = RGBColor(0xE4, 0xF1, 0xF3)
+INK = RGBColor(0x24, 0x35, 0x2C)        # green-black body text
+SLATE = RGBColor(0x4A, 0x5C, 0x52)
+MUTED = RGBColor(0x6E, 0x7F, 0x74)
+TEAL = RGBColor(0x2F, 0x6F, 0x56)       # sage green accent
+TEAL_SOFT = RGBColor(0xE3, 0xF0, 0xE6)
 CARD = RGBColor(0xFF, 0xFF, 0xFF)
-LINE = RGBColor(0xE2, 0xDB, 0xCC)
-PUSH_BG = RGBColor(0xE8, 0xF0, 0xF8)
-PULL_BG = RGBColor(0xE7, 0xF3, 0xF4)
-INTENT_BG = RGBColor(0xD9, 0xE8, 0xF6)
-RELOC_BG = RGBColor(0xF8, 0xE4, 0xCC)
-FACIL_BG = RGBColor(0xE4, 0xF0, 0xD8)
-WORK_BG = RGBColor(0xEB, 0xE4, 0xF5)
-MED_BG = RGBColor(0xE8, 0xE0, 0xF4)
-OUT_BG = RGBColor(0xE3, 0xF0, 0xE4)
+LINE = RGBColor(0xE6, 0xD4, 0xD2)
+PUSH_BG = RGBColor(0xF6, 0xE4, 0xE7)    # rose
+PULL_BG = RGBColor(0xE3, 0xF0, 0xE6)    # green
+INTENT_BG = RGBColor(0xF0, 0xE8, 0xEA)  # rose-green blend
+RELOC_BG = RGBColor(0xF3, 0xD5, 0xDA)   # deeper rose
+FACIL_BG = RGBColor(0xD7, 0xEB, 0xDC)   # deeper green
+WORK_BG = RGBColor(0xEB, 0xE6, 0xE4)    # blended neutral
+MED_BG = RGBColor(0xF4, 0xE0, 0xE4)     # rose mediator
+OUT_BG = RGBColor(0xDC, 0xED, 0xE0)     # green outcome
+LIGHT_ON_DARK = RGBColor(0xF6, 0xE8, 0xE6)
 
 FONT = "Calibri"
 FONT_SERIF = "Georgia"
@@ -67,7 +69,7 @@ def set_run(run, text, font, size, color, bold=False, italic=False):
         el.set("typeface", font if tag != "ea" else FONT_CJK)
 
 
-def add_text_box(slide, l, t, w, h, text, font=FONT, size=18, color=INK,
+def add_text_box(slide, l, t, w, h, text, font=FONT, size=20, color=INK,
                  bold=False, italic=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
                  wrap=True):
     box = slide.shapes.add_textbox(l, t, w, h)
@@ -92,7 +94,7 @@ def add_text_box(slide, l, t, w, h, text, font=FONT, size=18, color=INK,
     return box
 
 
-def add_para(tf, text, font=FONT, size=16, color=INK, bold=False, italic=False,
+def add_para(tf, text, font=FONT, size=18, color=INK, bold=False, italic=False,
              align=PP_ALIGN.LEFT, space_before=0, space_after=6, level=0):
     if tf.paragraphs[0].text == "" and len(tf.paragraphs) == 1 and not tf.paragraphs[0].runs:
         p = tf.paragraphs[0]
@@ -107,7 +109,7 @@ def add_para(tf, text, font=FONT, size=16, color=INK, bold=False, italic=False,
     return p
 
 
-def add_mixed_para(tf, parts, align=PP_ALIGN.LEFT, space_before=0, space_after=6, size=15):
+def add_mixed_para(tf, parts, align=PP_ALIGN.LEFT, space_before=0, space_after=6, size=17):
     """parts: list of (text, bold, color or None, italic)."""
     if tf.paragraphs[0].text == "" and len(tf.paragraphs) == 1 and not tf.paragraphs[0].runs:
         p = tf.paragraphs[0]
@@ -152,7 +154,7 @@ def rrect(slide, l, t, w, h, fill, line=None, line_w_pt=0, radius=0.08):
     return sh
 
 
-def shape_text(shape, text, font=FONT, size=14, color=INK, bold=False, italic=False,
+def shape_text(shape, text, font=FONT, size=16, color=INK, bold=False, italic=False,
                align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE):
     tf = shape.text_frame
     tf.word_wrap = True
@@ -211,32 +213,32 @@ def add_transition(slide, kind="push"):
 
 
 def footer(slide, page, total=17, dark=False):
-    color = RGBColor(0xC9, 0xD3, 0xDE) if dark else MUTED
-    line_color = RGBColor(0x2A, 0x45, 0x68) if dark else LINE
+    color = RGBColor(0xE8, 0xD4, 0xD6) if dark else MUTED
+    line_color = RGBColor(0x3A, 0x5C, 0x4C) if dark else LINE
     rect(slide, Inches(0.55), Inches(7.18), Inches(12.23), Inches(0.01), line_color)
     add_text_box(
-        slide, Inches(0.55), Inches(7.22), Inches(9.2), Inches(0.24),
+        slide, Inches(0.55), Inches(7.20), Inches(9.2), Inches(0.28),
         "Hounding the Silicon Horizons  ·  Jestin George Vazhayil  ·  23 December 2026",
-        FONT, 10, color, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.MIDDLE,
+        FONT, 12, color, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.MIDDLE,
     )
     add_text_box(
-        slide, Inches(10.4), Inches(7.22), Inches(2.38), Inches(0.24),
+        slide, Inches(10.4), Inches(7.20), Inches(2.38), Inches(0.28),
         f"{page}  /  {total}",
-        FONT, 10, color, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE,
+        FONT, 12, color, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE,
     )
 
 
 def kicker(slide, text, l=Inches(0.6), t=Inches(0.28)):
     add_text_box(slide, l, t, Inches(8), Inches(0.28), text.upper(),
-                 FONT, 11, GOLD_DEEP, bold=True)
+                 FONT, 13, GOLD_DEEP, bold=True)
 
 
-def title(slide, text, l=Inches(0.6), t=Inches(0.52), w=Inches(12.1), size=30):
-    add_text_box(slide, l, t, w, Inches(0.52), text, FONT_SERIF, size, NAVY, bold=True)
-    rect(slide, l, t + Inches(0.54), Inches(1.35), Inches(0.045), GOLD)
+def title(slide, text, l=Inches(0.6), t=Inches(0.50), w=Inches(12.1), size=34):
+    add_text_box(slide, l, t, w, Inches(0.58), text, FONT_SERIF, size, NAVY, bold=True)
+    rect(slide, l, t + Inches(0.60), Inches(1.45), Inches(0.05), GOLD)
 
 
-def content_chrome(slide, page, kicker_text, title_text, title_size=30):
+def content_chrome(slide, page, kicker_text, title_text, title_size=34):
     set_background(slide, IVORY)
     rect(slide, Inches(0), Inches(0), Inches(0.12), H, NAVY)
     rect(slide, Inches(0), Inches(0), W, Inches(0.08), GOLD)
@@ -267,18 +269,18 @@ def build():
     rect(s, Inches(0), Inches(0), Inches(0.18), H, GOLD)
     rect(s, Inches(0), Inches(7.28), W, Inches(0.22), GOLD)
     add_text_box(s, Inches(0.7), Inches(0.42), Inches(8), Inches(0.3),
-                 "MASTER'S THESIS  ·  23 DECEMBER 2026", FONT, 13, GOLD, bold=True)
+                 "MASTER'S THESIS  ·  23 DECEMBER 2026", FONT, 15, GOLD, bold=True)
     add_text_box(s, Inches(0.7), Inches(1.55), Inches(12), Inches(0.9),
-                 "Thesis Presentation", FONT_SERIF, 48, WHITE, bold=True)
+                 "Thesis Presentation", FONT_SERIF, 52, WHITE, bold=True)
     rect(s, Inches(0.72), Inches(2.55), Inches(2.1), Inches(0.055), GOLD)
     add_text_box(s, Inches(0.7), Inches(2.85), Inches(11.5), Inches(1.15),
-                 "Hounding the Silicon Horizons", FONT_SERIF, 28, GOLD)
+                 "Hounding the Silicon Horizons", FONT_SERIF, 31, GOLD)
     add_text_box(s, Inches(0.7), Inches(3.50), Inches(11.6), Inches(0.4),
                  "A Study on Indian Diaspora STEM Talents in Taiwan",
-                 FONT, 18, RGBColor(0xD5, 0xDE, 0xE8))
+                 FONT, 20, LIGHT_ON_DARK)
     add_text_box(s, Inches(0.7), Inches(3.92), Inches(11.6), Inches(0.4),
                  "Drivers, Integration and Career Mobility",
-                 FONT, 18, RGBColor(0xD5, 0xDE, 0xE8))
+                 FONT, 20, LIGHT_ON_DARK)
 
     # Info cards
     cards = [
@@ -291,9 +293,9 @@ def build():
         card = rrect(s, Inches(x), Inches(5.15), Inches(3.7), Inches(1.35), NAVY_MID, radius=0.08)
         add_shadow(card, "22000")
         add_text_box(s, Inches(x + 0.22), Inches(5.32), Inches(3.3), Inches(0.3),
-                     label.upper(), FONT, 11, GOLD, bold=True)
+                     label.upper(), FONT, 13, GOLD, bold=True)
         add_text_box(s, Inches(x + 0.22), Inches(5.68), Inches(3.3), Inches(0.55),
-                     value, FONT, 18, WHITE, bold=True)
+                     value, FONT, 20, WHITE, bold=True)
         x += 4.0
     add_transition(s, "fade")
 
@@ -304,7 +306,7 @@ def build():
     add_shadow(panel)
     rect(s, Inches(0.6), Inches(1.45), Inches(0.12), Inches(5.4), GOLD)
     add_text_box(s, Inches(1.05), Inches(1.85), Inches(11.3), Inches(0.3),
-                 "ENGLISH TITLE", FONT, 12, GOLD_DEEP, bold=True)
+                 "ENGLISH TITLE", FONT, 14, GOLD_DEEP, bold=True)
     box = s.shapes.add_textbox(Inches(1.05), Inches(2.25), Inches(11.3), Inches(1.85))
     tf = box.text_frame
     tf.word_wrap = True
@@ -313,14 +315,14 @@ def build():
     run = p.add_run()
     set_run(run,
             "Hounding the Silicon Horizons: A Study on Indian Diaspora STEM Talents in Taiwan; Drivers, Integration and Career Mobility",
-            FONT_SERIF, 26, NAVY, True)
+            FONT_SERIF, 29, NAVY, True)
     rect(s, Inches(1.05), Inches(4.30), Inches(11.2), Inches(0.015), LINE)
     add_text_box(s, Inches(1.05), Inches(4.55), Inches(11.3), Inches(0.3),
-                 "CHINESE TITLE", FONT, 12, GOLD_DEEP, bold=True)
+                 "CHINESE TITLE", FONT, 14, GOLD_DEEP, bold=True)
     add_text_box(
         s, Inches(1.05), Inches(4.95), Inches(11.3), Inches(1.35),
         "追逐矽谷視野：在台印度僑科技 (STEM)人才之研究—驅動力、融入與職涯流動性",
-        FONT_CJK, 22, NAVY_MID,
+        FONT_CJK, 25, NAVY_MID,
     )
     add_transition(s)
 
@@ -351,12 +353,12 @@ def build():
         add_shadow(chip, "12000")
         rect(s, Inches(x), Inches(y + 0.18), Inches(0.08), Inches(0.42), GOLD)
         add_text_box(s, Inches(x + 0.24), Inches(y), Inches(w - 0.36), Inches(0.78),
-                     word, FONT, 16, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+                     word, FONT, 18, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
     note = rrect(s, Inches(0.6), Inches(5.6), Inches(12.15), Inches(1.3), TEAL_SOFT, radius=0.06)
     add_text_box(
         s, Inches(0.9), Inches(5.78), Inches(11.6), Inches(0.95),
         "STEM refers to Science, Technology, Engineering and Mathematics. These terms frame the study from macro migration drivers to organizational capability and individual retention.",
-        FONT, 16, TEAL, anchor=MSO_ANCHOR.MIDDLE,
+        FONT, 18, TEAL, anchor=MSO_ANCHOR.MIDDLE,
     )
     add_transition(s)
 
@@ -365,9 +367,9 @@ def build():
     set_background(s, NAVY)
     rect(s, Inches(0), Inches(0), Inches(0.18), H, GOLD)
     add_text_box(s, Inches(0.75), Inches(0.45), Inches(10), Inches(0.3),
-                 "CHAPTER 01", FONT, 13, GOLD, bold=True)
+                 "CHAPTER 01", FONT, 15, GOLD, bold=True)
     add_text_box(s, Inches(0.75), Inches(0.85), Inches(11.5), Inches(0.7),
-                 "Introduction", FONT_SERIF, 40, WHITE, bold=True)
+                 "Introduction", FONT_SERIF, 44, WHITE, bold=True)
     rect(s, Inches(0.78), Inches(1.65), Inches(1.6), Inches(0.05), GOLD)
     items = [
         ("1.1", "Research Background"),
@@ -384,9 +386,9 @@ def build():
         y = 2.15 + row * 1.45
         card = rrect(s, Inches(x), Inches(y), Inches(5.85), Inches(1.25), NAVY_MID, radius=0.08)
         add_text_box(s, Inches(x + 0.28), Inches(y + 0.22), Inches(1.2), Inches(0.8),
-                     num, FONT_SERIF, 26, GOLD, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+                     num, FONT_SERIF, 29, GOLD, bold=True, anchor=MSO_ANCHOR.MIDDLE)
         add_text_box(s, Inches(x + 1.55), Inches(y + 0.22), Inches(4.0), Inches(0.8),
-                     label, FONT, 20, WHITE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+                     label, FONT, 22, WHITE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
     footer(s, 4, dark=True)
     add_transition(s)
 
@@ -405,35 +407,35 @@ def build():
         add_shadow(card, "14000")
         rect(s, Inches(x), Inches(1.45), Inches(3.02), Inches(0.08), GOLD)
         add_text_box(s, Inches(x + 0.16), Inches(1.68), Inches(2.7), Inches(0.7),
-                     num, FONT_SERIF, 26, NAVY, bold=True)
+                     num, FONT_SERIF, 29, NAVY, bold=True)
         add_text_box(s, Inches(x + 0.16), Inches(2.42), Inches(2.7), Inches(0.95),
-                     label, FONT, 13, SLATE)
+                     label, FONT, 15, SLATE)
     left = rrect(s, Inches(0.6), Inches(3.8), Inches(6.15), Inches(3.1), WHITE, LINE, 1.0, 0.06)
     add_shadow(left, "12000")
     add_text_box(s, Inches(0.85), Inches(3.98), Inches(5.7), Inches(0.35),
-                 "BRAIN DRAIN", FONT, 12, GOLD_DEEP, bold=True)
+                 "BRAIN DRAIN", FONT, 14, GOLD_DEEP, bold=True)
     box = s.shapes.add_textbox(Inches(0.85), Inches(4.38), Inches(5.7), Inches(2.3))
     tf = box.text_frame
     tf.word_wrap = True
     add_mixed_para(tf, [
         ("India is losing domestic talent, especially in STEM, and is not able to absorb the large talent pool.", False, INK, False),
-    ], size=15, space_after=10)
+    ], size=17, space_after=10)
     add_mixed_para(tf, [
         ("America: ", True, NAVY, False),
         ("more than 14% of science and engineering faculty in North American universities are Indian. STEM fields account for 10% to 20%.", False, INK, False),
-    ], size=15)
+    ], size=17)
     right = rrect(s, Inches(6.95), Inches(3.8), Inches(5.8), Inches(3.1), NAVY, radius=0.06)
     add_text_box(s, Inches(7.2), Inches(3.98), Inches(5.35), Inches(0.35),
-                 "INDIAN STUDENTS IN TAIWAN", FONT, 12, GOLD, bold=True)
+                 "INDIAN STUDENTS IN TAIWAN", FONT, 14, GOLD, bold=True)
     add_text_box(s, Inches(7.2), Inches(4.45), Inches(5.35), Inches(0.55),
-                 "1,495", FONT_SERIF, 32, WHITE, bold=True)
+                 "1,495", FONT_SERIF, 34, WHITE, bold=True)
     add_text_box(s, Inches(7.2), Inches(5.05), Inches(5.35), Inches(0.45),
-                 "Indian students enrolled in Taiwanese universities in 2025.", FONT, 14, RGBColor(0xD5, 0xDE, 0xE8))
+                 "Indian students enrolled in Taiwanese universities in 2025.", FONT, 16, LIGHT_ON_DARK)
     add_text_box(s, Inches(7.2), Inches(5.55), Inches(5.35), Inches(0.5),
-                 "3,000", FONT_SERIF, 28, GOLD, bold=True)
+                 "3,000", FONT_SERIF, 31, GOLD, bold=True)
     add_text_box(s, Inches(7.2), Inches(6.1), Inches(5.35), Inches(0.6),
                  "of 100,000 foreign students in Taiwan in 2026 are Indian (Taipei Economic and Cultural Center in India).",
-                 FONT, 13, RGBColor(0xD5, 0xDE, 0xE8))
+                 FONT, 15, LIGHT_ON_DARK)
     add_transition(s)
 
     # ---------- 6 Background narrative ----------
@@ -452,11 +454,11 @@ def build():
         card = rrect(s, Inches(0.6), Inches(y), Inches(12.15), Inches(1.65), WHITE, LINE, 1.0, 0.06)
         add_shadow(card, "12000")
         badge = rrect(s, Inches(0.85), Inches(y + 0.42), Inches(0.85), Inches(0.8), NAVY, radius=0.12)
-        shape_text(badge, num, FONT_SERIF, 18, GOLD, True)
+        shape_text(badge, num, FONT_SERIF, 20, GOLD, True)
         add_text_box(s, Inches(1.95), Inches(y + 0.22), Inches(10.4), Inches(0.4),
-                     head, FONT, 18, NAVY, bold=True)
+                     head, FONT, 20, NAVY, bold=True)
         add_text_box(s, Inches(1.95), Inches(y + 0.68), Inches(10.4), Inches(0.78),
-                     body, FONT, 15, SLATE)
+                     body, FONT, 17, SLATE)
     add_transition(s)
 
     # ---------- 7 Gap ----------
@@ -476,9 +478,9 @@ def build():
         add_shadow(card, "12000")
         rect(s, Inches(0.6), Inches(y), Inches(0.12), Inches(1.7), GOLD if i < 2 else TEAL)
         add_text_box(s, Inches(1.0), Inches(y + 0.18), Inches(11.4), Inches(0.38),
-                     head, FONT, 18, NAVY, bold=True)
+                     head, FONT, 20, NAVY, bold=True)
         add_text_box(s, Inches(1.0), Inches(y + 0.6), Inches(11.4), Inches(0.95),
-                     body, FONT, 15, SLATE)
+                     body, FONT, 17, SLATE)
     add_transition(s)
 
     # ---------- 8 Focus ----------
@@ -487,7 +489,7 @@ def build():
     add_text_box(
         s, Inches(0.6), Inches(1.35), Inches(12.15), Inches(0.7),
         "This research brings four linked questions into view, from the decision to leave India to career outcomes after arrival in Taiwan.",
-        FONT, 16, SLATE,
+        FONT, 18, SLATE,
     )
     focuses = [
         ("01", "Push and Pull Factors", "The drivers behind the exodus of Indian STEM talent."),
@@ -503,16 +505,16 @@ def build():
         card = rrect(s, Inches(x), Inches(y), Inches(6.1), Inches(2.1), WHITE, LINE, 1.0, 0.07)
         add_shadow(card, "14000")
         add_text_box(s, Inches(x + 0.28), Inches(y + 0.25), Inches(1.2), Inches(0.45),
-                     num, FONT_SERIF, 22, GOLD_DEEP, bold=True)
+                     num, FONT_SERIF, 25, GOLD_DEEP, bold=True)
         add_text_box(s, Inches(x + 0.28), Inches(y + 0.78), Inches(5.55), Inches(0.4),
-                     head, FONT, 18, NAVY, bold=True)
+                     head, FONT, 20, NAVY, bold=True)
         add_text_box(s, Inches(x + 0.28), Inches(y + 1.22), Inches(5.55), Inches(0.65),
-                     body, FONT, 14, SLATE)
+                     body, FONT, 16, SLATE)
     add_transition(s)
 
     # ---------- 9 Questions ----------
     s = new_slide(prs)
-    content_chrome(s, 9, "Chapter 1  ·  Introduction", "Research Questions — 3 Levels", 28)
+    content_chrome(s, 9, "Chapter 1  ·  Introduction", "Research Questions — 3 Levels", 31)
     questions = [
         ("01", "Macro level",
          "What are the Push and Pull Factors, and Moderating Factors of Indian STEM migration?",
@@ -529,13 +531,13 @@ def build():
         card = rrect(s, Inches(0.6), Inches(y), Inches(12.15), Inches(1.72), WHITE, LINE, 1.0, 0.06)
         add_shadow(card, "12000")
         badge = rrect(s, Inches(0.82), Inches(y + 0.42), Inches(0.9), Inches(0.85), NAVY, radius=0.12)
-        shape_text(badge, num, FONT_SERIF, 18, GOLD, True)
+        shape_text(badge, num, FONT_SERIF, 20, GOLD, True)
         add_text_box(s, Inches(1.95), Inches(y + 0.14), Inches(10.5), Inches(0.28),
-                     level.upper(), FONT, 11, GOLD_DEEP, bold=True)
+                     level.upper(), FONT, 13, GOLD_DEEP, bold=True)
         add_text_box(s, Inches(1.95), Inches(y + 0.42), Inches(10.5), Inches(0.38),
-                     q, FONT, 16, NAVY, bold=True)
+                     q, FONT, 18, NAVY, bold=True)
         add_text_box(s, Inches(1.95), Inches(y + 0.86), Inches(10.5), Inches(0.7),
-                     detail, FONT, 13, SLATE)
+                     detail, FONT, 15, SLATE)
     add_transition(s)
 
     # ---------- 10 Objectives ----------
@@ -553,11 +555,11 @@ def build():
         card = rrect(s, Inches(0.6), Inches(y), Inches(12.15), Inches(0.98), WHITE, LINE, 1.0, 0.08)
         add_shadow(card, "10000")
         badge = rrect(s, Inches(0.82), Inches(y + 0.18), Inches(0.64), Inches(0.62), NAVY, radius=0.15)
-        shape_text(badge, num, FONT_SERIF, 18, GOLD, True)
+        shape_text(badge, num, FONT_SERIF, 20, GOLD, True)
         add_text_box(s, Inches(1.7), Inches(y + 0.14), Inches(2.2), Inches(0.7),
-                     verb, FONT, 18, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+                     verb, FONT, 20, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
         add_text_box(s, Inches(4.0), Inches(y + 0.14), Inches(8.4), Inches(0.7),
-                     text, FONT, 16, SLATE, anchor=MSO_ANCHOR.MIDDLE)
+                     text, FONT, 18, SLATE, anchor=MSO_ANCHOR.MIDDLE)
     add_transition(s)
 
     # ---------- 11 Significance ----------
@@ -566,44 +568,44 @@ def build():
     banner = rrect(s, Inches(0.6), Inches(1.4), Inches(12.15), Inches(0.85), NAVY, radius=0.06)
     add_text_box(s, Inches(0.85), Inches(1.4), Inches(11.7), Inches(0.85),
                  "This research will provide strategic value for both Taiwan and India.",
-                 FONT, 18, WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+                 FONT, 20, WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     left = rrect(s, Inches(0.6), Inches(2.45), Inches(6.0), Inches(4.4), WHITE, LINE, 1.0, 0.05)
     add_shadow(left, "14000")
     rect(s, Inches(0.6), Inches(2.45), Inches(6.0), Inches(0.1), TEAL)
     add_text_box(s, Inches(0.9), Inches(2.75), Inches(5.45), Inches(0.35),
-                 "FOR TAIWAN", FONT, 13, TEAL, bold=True)
+                 "FOR TAIWAN", FONT, 15, TEAL, bold=True)
     add_text_box(s, Inches(0.9), Inches(3.15), Inches(5.45), Inches(0.7),
-                 "Policy makers and corporate officials", FONT_SERIF, 20, NAVY, bold=True)
+                 "Policy makers and corporate officials", FONT_SERIF, 22, NAVY, bold=True)
     box = s.shapes.add_textbox(Inches(0.9), Inches(3.95), Inches(5.45), Inches(2.6))
     tf = box.text_frame
     tf.word_wrap = True
     add_para(tf, "The results give sufficient data to evaluate Indian STEM talent migration and ways to sustain the growing semiconductor industry.",
-             size=15, color=SLATE, space_after=12)
+             size=17, color=SLATE, space_after=12)
     add_para(tf, "They also support better policies to absorb high-quality Indian STEM talent without risking national security.",
-             size=15, color=SLATE)
+             size=17, color=SLATE)
     right = rrect(s, Inches(6.8), Inches(2.45), Inches(5.95), Inches(4.4), WHITE, LINE, 1.0, 0.05)
     add_shadow(right, "14000")
     rect(s, Inches(6.8), Inches(2.45), Inches(5.95), Inches(0.1), GOLD)
     add_text_box(s, Inches(7.1), Inches(2.75), Inches(5.4), Inches(0.35),
-                 "FOR INDIA", FONT, 13, GOLD_DEEP, bold=True)
+                 "FOR INDIA", FONT, 15, GOLD_DEEP, bold=True)
     add_text_box(s, Inches(7.1), Inches(3.15), Inches(5.4), Inches(0.7),
-                 "Policy makers and strategists", FONT_SERIF, 20, NAVY, bold=True)
+                 "Policy makers and strategists", FONT_SERIF, 22, NAVY, bold=True)
     box = s.shapes.add_textbox(Inches(7.1), Inches(3.95), Inches(5.4), Inches(2.6))
     tf = box.text_frame
     tf.word_wrap = True
     add_para(tf, "The study quantifies unmapped domestic costs such as infrastructural underdevelopment, R&D deficits, and the compensation ceiling, acting as a structural tax.",
-             size=15, color=SLATE, space_after=12)
+             size=17, color=SLATE, space_after=12)
     add_para(tf, "It also helps Indian policy makers leverage cross-border knowledge transfer.",
-             size=15, color=SLATE)
+             size=17, color=SLATE)
     add_transition(s)
 
     # ---------- 12 Chapter 2 ----------
     s = new_slide(prs)
-    content_chrome(s, 12, "Chapter 2", "Literature Review and Hypothesis Development", 26)
+    content_chrome(s, 12, "Chapter 2", "Literature Review and Hypothesis Development", 29)
     add_text_box(
         s, Inches(0.6), Inches(1.35), Inches(12.15), Inches(0.7),
         "Chapter 2 provides a glimpse of the political economy of Indian STEM migration to Taiwan, then grounds five hypotheses in established management and organizational theories.",
-        FONT, 16, SLATE,
+        FONT, 18, SLATE,
     )
     theories = [
         ("Push and Pull Mooring", "Lee, 1966", "Psychological Contract and migration intention."),
@@ -622,11 +624,11 @@ def build():
         add_shadow(card, "12000")
         rect(s, Inches(x), Inches(y), Inches(4.02), Inches(0.08), GOLD)
         add_text_box(s, Inches(x + 0.22), Inches(y + 0.28), Inches(3.58), Inches(0.55),
-                     name, FONT, 16, NAVY, bold=True)
+                     name, FONT, 18, NAVY, bold=True)
         add_text_box(s, Inches(x + 0.22), Inches(y + 0.85), Inches(3.58), Inches(0.3),
-                     cite, FONT, 12, GOLD_DEEP, italic=True)
+                     cite, FONT, 14, GOLD_DEEP, italic=True)
         add_text_box(s, Inches(x + 0.22), Inches(y + 1.22), Inches(3.58), Inches(0.7),
-                     desc, FONT, 13, SLATE)
+                     desc, FONT, 15, SLATE)
     add_transition(s)
 
     # ---------- 13 Hypotheses ----------
@@ -649,11 +651,11 @@ def build():
         card = rrect(s, Inches(0.55), Inches(y), Inches(12.25), Inches(1.02), WHITE, LINE, 1.0, 0.08)
         add_shadow(card, "10000")
         badge = rrect(s, Inches(0.72), Inches(y + 0.2), Inches(0.78), Inches(0.62), NAVY, radius=0.12)
-        shape_text(badge, code, FONT, 14, GOLD, True)
+        shape_text(badge, code, FONT, 16, GOLD, True)
         tag_box = rrect(s, Inches(1.62), Inches(y + 0.28), Inches(1.35), Inches(0.46), TEAL_SOFT, radius=0.2)
-        shape_text(tag_box, tag, FONT, 11, TEAL, True)
+        shape_text(tag_box, tag, FONT, 13, TEAL, True)
         add_text_box(s, Inches(3.12), Inches(y + 0.12), Inches(9.45), Inches(0.78),
-                     text, FONT, 13, INK, anchor=MSO_ANCHOR.MIDDLE)
+                     text, FONT, 15, INK, anchor=MSO_ANCHOR.MIDDLE)
     add_transition(s)
 
     # ---------- 14 Framework ----------
@@ -664,26 +666,26 @@ def build():
 
     # ---------- 15 Two phases ----------
     s = new_slide(prs)
-    content_chrome(s, 15, "Chapter 2  ·  Conceptual model", "This Research Framework has 2 Phases", 26)
+    content_chrome(s, 15, "Chapter 2  ·  Conceptual model", "This Research Framework has 2 Phases", 29)
     p1 = rrect(s, Inches(0.6), Inches(1.5), Inches(12.15), Inches(2.5), WHITE, LINE, 1.0, 0.05)
     add_shadow(p1, "14000")
     rect(s, Inches(0.6), Inches(1.5), Inches(0.14), Inches(2.5), GOLD)
     add_text_box(s, Inches(1.05), Inches(1.7), Inches(11.3), Inches(0.35),
-                 "FIRST PHASE  ·  INTENTION AND RELOCATION", FONT, 13, GOLD_DEEP, bold=True)
+                 "FIRST PHASE  ·  INTENTION AND RELOCATION", FONT, 15, GOLD_DEEP, bold=True)
     add_text_box(
         s, Inches(1.05), Inches(2.15), Inches(11.3), Inches(1.55),
         "Push and pull factors induce a Migration Intention. Actual Relocation to the Taiwanese semiconductor ecosystem happens when Taiwanese Government Facilitations act as moderating factors.",
-        FONT, 18, INK,
+        FONT, 20, INK,
     )
     p2 = rrect(s, Inches(0.6), Inches(4.2), Inches(12.15), Inches(2.5), WHITE, LINE, 1.0, 0.05)
     add_shadow(p2, "14000")
     rect(s, Inches(0.6), Inches(4.2), Inches(0.14), Inches(2.5), TEAL)
     add_text_box(s, Inches(1.05), Inches(4.4), Inches(11.3), Inches(0.35),
-                 "SECOND PHASE  ·  AFTER ARRIVAL", FONT, 13, TEAL, bold=True)
+                 "SECOND PHASE  ·  AFTER ARRIVAL", FONT, 15, TEAL, bold=True)
     add_text_box(
         s, Inches(1.05), Inches(4.85), Inches(11.3), Inches(1.55),
         "The researcher verifies what happens to a STEM talent after arrival in Taiwan: workplace integration, and the organizational and personal impact of this geographical relocation.",
-        FONT, 18, INK,
+        FONT, 20, INK,
     )
     add_transition(s)
 
@@ -708,11 +710,11 @@ def build():
         card = rrect(s, Inches(x), Inches(y), Inches(6.2), Inches(1.26), WHITE, LINE, 1.0, 0.08)
         add_shadow(card, "10000")
         badge = rrect(s, Inches(x + 0.16), Inches(y + 0.32), Inches(0.78), Inches(0.62), NAVY, radius=0.12)
-        shape_text(badge, num, FONT, 12, GOLD, True)
+        shape_text(badge, num, FONT, 14, GOLD, True)
         add_text_box(s, Inches(x + 1.1), Inches(y + 0.14), Inches(4.9), Inches(0.34),
-                     head, FONT, 15, NAVY, bold=True)
+                     head, FONT, 17, NAVY, bold=True)
         add_text_box(s, Inches(x + 1.1), Inches(y + 0.5), Inches(4.9), Inches(0.64),
-                     body, FONT, 12, SLATE)
+                     body, FONT, 14, SLATE)
     add_transition(s)
 
     # ---------- 17 Thank you ----------
@@ -721,17 +723,17 @@ def build():
     rect(s, Inches(0), Inches(0), Inches(0.18), H, GOLD)
     rect(s, Inches(0), Inches(7.28), W, Inches(0.22), GOLD)
     add_text_box(s, Inches(0.7), Inches(1.7), Inches(12), Inches(0.35),
-                 "QUESTIONS AND DISCUSSION", FONT, 14, GOLD, bold=True, align=PP_ALIGN.CENTER)
+                 "QUESTIONS AND DISCUSSION", FONT, 16, GOLD, bold=True, align=PP_ALIGN.CENTER)
     add_text_box(s, Inches(0.7), Inches(2.2), Inches(12), Inches(1.0),
-                 "Thank You", FONT_SERIF, 60, WHITE, bold=True, align=PP_ALIGN.CENTER)
+                 "Thank You", FONT_SERIF, 64, WHITE, bold=True, align=PP_ALIGN.CENTER)
     rect(s, Inches(5.9), Inches(3.35), Inches(1.55), Inches(0.05), GOLD)
     add_text_box(s, Inches(1.5), Inches(3.65), Inches(10.3), Inches(0.7),
-                 "Hounding the Silicon Horizons", FONT_SERIF, 22, GOLD, align=PP_ALIGN.CENTER)
+                 "Hounding the Silicon Horizons", FONT_SERIF, 25, GOLD, align=PP_ALIGN.CENTER)
     add_text_box(s, Inches(1.5), Inches(4.4), Inches(10.3), Inches(0.4),
-                 "Jestin George Vazhayil   ·   Roll No. 414416029", FONT, 16, RGBColor(0xD5, 0xDE, 0xE8),
+                 "Jestin George Vazhayil   ·   Roll No. 414416029", FONT, 18, LIGHT_ON_DARK,
                  align=PP_ALIGN.CENTER)
     add_text_box(s, Inches(1.5), Inches(4.85), Inches(10.3), Inches(0.4),
-                 "Advisor: Dr. Kai-Ping Huang   ·   23 December 2026", FONT, 16, RGBColor(0xD5, 0xDE, 0xE8),
+                 "Advisor: Dr. Kai-Ping Huang   ·   23 December 2026", FONT, 18, LIGHT_ON_DARK,
                  align=PP_ALIGN.CENTER)
     add_transition(s, "fade")
 
@@ -762,7 +764,7 @@ def connector(slide, x1, y1, x2, y2, color=NAVY, width=1.5, dashed=False, kind=1
     return line
 
 
-def fw_box(slide, x, y, w, h, fill, title, subtitle=None, title_size=11, sub_size=9, title_color=NAVY):
+def fw_box(slide, x, y, w, h, fill, title, subtitle=None, title_size=13, sub_size=11, title_color=NAVY):
     box = rrect(slide, Inches(x), Inches(y), Inches(w), Inches(h), fill, NAVY_SOFT, 1.0, 0.12)
     tf = box.text_frame
     tf.word_wrap = True
@@ -786,24 +788,24 @@ def fw_box(slide, x, y, w, h, fill, title, subtitle=None, title_size=11, sub_siz
 
 def draw_framework(slide):
     add_text_box(slide, Inches(0.55), Inches(1.26), Inches(4), Inches(0.22),
-                 "PHASE 1  ·  MIGRATION", FONT, 10, GOLD_DEEP, bold=True)
+                 "PHASE 1  ·  MIGRATION", FONT, 12, GOLD_DEEP, bold=True)
 
     fw_box(slide, 0.50, 1.50, 3.28, 0.88, PUSH_BG,
            "Perceived Domestic Push Factors",
            "K-Shaped Growth, Deficient R&D, Gated Infrastructural Costs, Low-Rung Focus",
-           11, 9)
+           13, 11)
     fw_box(slide, 0.50, 2.50, 3.28, 0.78, PULL_BG,
            "Perceived Taiwanese Pull Factors",
            "Structural Density & Semiconductor Ecosystem",
-           11, 9)
+           13, 11)
     fw_box(slide, 4.85, 1.88, 2.55, 0.92, INTENT_BG,
-           "Migration Intentions Toward Taiwan", None, 12, 9)
+           "Migration Intentions Toward Taiwan", None, 14, 11)
     fw_box(slide, 8.05, 1.48, 4.70, 0.70, FACIL_BG,
            "Perceived Taiwan Gov. Facilitation",
            "Diplomatic Deals, Gold Card Visa, New Southbound Policy",
-           11, 9)
+           13, 11)
     fw_box(slide, 9.55, 2.48, 3.20, 0.78, RELOC_BG,
-           "Actual Relocation to Taiwan", None, 13, 9)
+           "Actual Relocation to Taiwan", None, 15, 11)
 
     # H1 / H2 into intentions
     connector(slide, 3.78, 1.94, 4.85, 2.18, NAVY, 1.5)
@@ -814,54 +816,54 @@ def draw_framework(slide):
     connector(slide, 8.70, 2.18, 8.70, 2.58, TEAL, 1.35, dashed=True)
 
     add_text_box(slide, Inches(4.00), Inches(1.70), Inches(0.75), Inches(0.20),
-                 "H1 (+)", FONT, 10, NAVY, bold=True)
-    add_text_box(slide, Inches(4.05), Inches(2.95), Inches(0.75), Inches(0.20),
-                 "H2 (+)", FONT, 10, NAVY, bold=True)
+                 "H1 (+)", FONT, 12, NAVY, bold=True)
+    add_text_box(slide, Inches(4.22), Inches(2.98), Inches(0.85), Inches(0.22),
+                 "H2 (+)", FONT, 12, NAVY, bold=True)
     add_text_box(slide, Inches(8.82), Inches(2.22), Inches(0.85), Inches(0.20),
-                 "H3 (W)", FONT, 10, TEAL, bold=True)
+                 "H3 (W)", FONT, 12, TEAL, bold=True)
 
     add_text_box(slide, Inches(0.55), Inches(3.40), Inches(5), Inches(0.22),
-                 "PHASE 2  ·  AFTER ARRIVAL", FONT, 10, TEAL, bold=True)
+                 "PHASE 2  ·  AFTER ARRIVAL", FONT, 12, TEAL, bold=True)
     bar = rrect(slide, Inches(0.50), Inches(3.64), Inches(12.30), Inches(0.44), WORK_BG, NAVY_SOFT, 1.0, 0.18)
-    shape_text(bar, "Workplace Integration of Indian STEM Talent", FONT, 13, NAVY, True)
+    shape_text(bar, "Workplace Integration of Indian STEM Talent", FONT, 15, NAVY, True)
 
     fw_box(slide, 2.20, 4.38, 3.85, 0.72, MED_BG,
-           "R&D Teams’ Absorptive Capacity (M1)", None, 12, 9)
+           "R&D Teams’ Absorptive Capacity (M1)", None, 14, 11)
     fw_box(slide, 8.20, 4.38, 4.15, 0.72, OUT_BG,
-           "Perceived Dynamic Capabilities of Taiwanese Firms", None, 12, 9)
+           "Perceived Dynamic Capabilities of Taiwanese Firms", None, 14, 11)
 
     # Vertical H4 from workplace bar into M1, then across to dynamic capabilities
     connector(slide, 4.12, 4.08, 4.12, 4.38, NAVY, 1.5)
     connector(slide, 6.05, 4.74, 8.20, 4.74, NAVY, 1.5)
     add_text_box(slide, Inches(4.22), Inches(4.10), Inches(0.75), Inches(0.20),
-                 "H4 (+)", FONT, 10, NAVY, bold=True)
+                 "H4 (+)", FONT, 12, NAVY, bold=True)
 
     rrect(slide, Inches(1.45), Inches(5.38), Inches(5.70), Inches(1.18), IVORY, TEAL, 1.25, 0.08)
-    fw_box(slide, 1.65, 5.52, 1.65, 0.58, MED_BG, "PO Fit", None, 12)
-    fw_box(slide, 3.45, 5.52, 1.65, 0.58, MED_BG, "PJ Fit", None, 12)
-    fw_box(slide, 5.25, 5.52, 1.70, 0.58, MED_BG, "Cross-Cultural Adjustment", None, 10)
+    fw_box(slide, 1.65, 5.52, 1.65, 0.58, MED_BG, "PO Fit", None, 14)
+    fw_box(slide, 3.45, 5.52, 1.65, 0.58, MED_BG, "PJ Fit", None, 14)
+    fw_box(slide, 5.25, 5.52, 1.70, 0.58, MED_BG, "Cross-Cultural Adjustment", None, 12)
     add_text_box(slide, Inches(1.60), Inches(6.16), Inches(5.40), Inches(0.28),
-                 "Parallel mediation  (M2a, M2b, M2c)", FONT, 10, TEAL, bold=True, align=PP_ALIGN.CENTER)
+                 "Parallel mediation  (M2a, M2b, M2c)", FONT, 12, TEAL, bold=True, align=PP_ALIGN.CENTER)
 
     fw_box(slide, 8.20, 5.52, 4.15, 0.78, OUT_BG,
-           "Long-Term Retention Intention", None, 13)
+           "Long-Term Retention Intention", None, 15)
 
     connector(slide, 4.12, 5.10, 4.12, 5.38, NAVY, 1.5)
     connector(slide, 7.15, 5.91, 8.20, 5.91, NAVY, 1.5)
     add_text_box(slide, Inches(4.22), Inches(5.12), Inches(0.75), Inches(0.20),
-                 "H5 (+)", FONT, 10, NAVY, bold=True)
+                 "H5 (+)", FONT, 12, NAVY, bold=True)
 
     rrect(slide, Inches(0.50), Inches(6.68), Inches(12.30), Inches(0.40), WHITE, LINE, 1.0, 0.2)
     add_text_box(slide, Inches(0.68), Inches(6.68), Inches(1.05), Inches(0.40),
-                 "Legend", FONT, 11, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+                 "Legend", FONT, 13, NAVY, bold=True, anchor=MSO_ANCHOR.MIDDLE)
     connector(slide, 1.85, 6.88, 2.50, 6.88, NAVY, 1.5)
     add_text_box(slide, Inches(2.60), Inches(6.68), Inches(1.55), Inches(0.40),
-                 "Direct Effect", FONT, 11, SLATE, anchor=MSO_ANCHOR.MIDDLE)
+                 "Direct Effect", FONT, 13, SLATE, anchor=MSO_ANCHOR.MIDDLE)
     add_text_box(slide, Inches(4.40), Inches(6.68), Inches(3.10), Inches(0.40),
-                 "Outlined box: Parallel Mediation", FONT, 11, SLATE, anchor=MSO_ANCHOR.MIDDLE)
+                 "Outlined box: Parallel Mediation", FONT, 13, SLATE, anchor=MSO_ANCHOR.MIDDLE)
     connector(slide, 7.70, 6.88, 8.35, 6.88, TEAL, 1.35, dashed=True)
     add_text_box(slide, Inches(8.45), Inches(6.68), Inches(1.70), Inches(0.40),
-                 "Moderation", FONT, 11, SLATE, anchor=MSO_ANCHOR.MIDDLE)
+                 "Moderation", FONT, 13, SLATE, anchor=MSO_ANCHOR.MIDDLE)
 
 
 if __name__ == "__main__":
