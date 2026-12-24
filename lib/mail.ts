@@ -4,7 +4,7 @@ import { memoryStore, newId, type MailOutboxRecord } from "@/lib/memory-store";
 import { prisma } from "@/lib/prisma";
 import { notifyInboxEmail } from "@/lib/super-admin-account";
 
-export type MailKind = "VERIFY" | "RESET";
+export type MailKind = "VERIFY" | "RESET" | "PASSWORD";
 
 export function newActionToken() {
   return randomBytes(32).toString("hex");
@@ -14,7 +14,7 @@ export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-async function deliver(to: string, subject: string, body: string) {
+export async function deliverMail(to: string, subject: string, body: string) {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return false;
   const from = process.env.MAIL_FROM?.trim() || "Migrant Helpdesk <onboarding@resend.dev>";
@@ -33,15 +33,17 @@ async function deliver(to: string, subject: string, body: string) {
   }
 }
 
-export async function sendStaffMail(input: {
+export async function sendAccountMail(input: {
   kind: MailKind;
+  toEmail: string;
   subject: string;
   body: string;
   relatedEmail: string;
   actionUrl: string;
+  deliverBody?: string;
 }) {
-  const toEmail = notifyInboxEmail();
-  const sent = await deliver(toEmail, input.subject, input.body);
+  const toEmail = input.toEmail.trim().toLowerCase();
+  const sent = await deliverMail(toEmail, input.subject, input.deliverBody ?? input.body);
   const record = {
     kind: input.kind,
     toEmail,
@@ -57,7 +59,7 @@ export async function sendStaffMail(input: {
     });
     return { item, sent, toEmail };
   } catch (error) {
-    if (!isMissingDatabase(error)) console.error("sendStaffMail");
+    if (!isMissingDatabase(error)) console.error("sendAccountMail");
     const item: MailOutboxRecord = {
       id: newId(),
       kind: input.kind,
@@ -72,6 +74,19 @@ export async function sendStaffMail(input: {
     memoryStore().mailOutbox.unshift(item);
     return { item, sent, toEmail };
   }
+}
+
+export async function sendStaffMail(input: {
+  kind: MailKind;
+  subject: string;
+  body: string;
+  relatedEmail: string;
+  actionUrl: string;
+}) {
+  return sendAccountMail({
+    ...input,
+    toEmail: notifyInboxEmail(),
+  });
 }
 
 export async function listStaffMail() {

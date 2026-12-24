@@ -4,3 +4,8 @@ export function isMissingDatabase(error: unknown) {
     message,
   );
 }
+
+export function isMissingTable(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  return /P2021|P2010|does not exist|password_reset_requests/i.test(message);
+}

@@ -38,7 +38,7 @@ export type AdminUser = StaffUser;
 
 export type MailOutboxRecord = {
   id: string;
-  kind: "VERIFY" | "RESET";
+  kind: "VERIFY" | "RESET" | "PASSWORD";
   toEmail: string;
   subject: string;
   body: string;
@@ -56,6 +56,17 @@ export type PasswordResetRecord = {
   usedAt: string | null;
 };
 
+export type PasswordResetRequestRecord = {
+  id: string;
+  userId: string;
+  email: string;
+  displayName: string;
+  role: StaffRoleName;
+  status: "PENDING" | "SENT_PASSWORD" | "SENT_RESET";
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
 type Memory = {
   checkIns: CheckInRecord[];
   sessions: ChatSessionRecord[];
@@ -70,6 +81,7 @@ type Memory = {
   communityEvents: CommunityEvent[];
   mailOutbox: MailOutboxRecord[];
   passwordResets: PasswordResetRecord[];
+  passwordResetRequests: PasswordResetRequestRecord[];
 };
 
 const globalForMemory = globalThis as unknown as { __mhStore?: Memory };
@@ -206,11 +218,13 @@ export function memoryStore(): Memory {
       communityEvents: structuredClone(COMMUNITY_EVENTS),
       mailOutbox: [],
       passwordResets: [],
+      passwordResetRequests: [],
     };
   }
   const store = globalForMemory.__mhStore;
   store.mailOutbox ??= [];
   store.passwordResets ??= [];
+  store.passwordResetRequests ??= [];
   store.navItems ??= structuredClone(DEFAULT_NAV_ITEMS_EN);
   return store;
 }

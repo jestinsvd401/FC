@@ -47,7 +47,11 @@ export default function SuperMailPage() {
             <p className="whitespace-pre-wrap font-semibold leading-snug">{item.body}</p>
             {item.actionUrl ? (
               <a href={item.actionUrl} className="mt-2 inline-block text-lg font-black underline">
-                {item.kind === "RESET" ? dictionary.staff.resetTitle : dictionary.super.people}
+                {item.actionUrl.includes("/staff/reset")
+                  ? dictionary.staff.resetTitle
+                  : item.actionUrl.includes("/staff/super")
+                    ? dictionary.super.hubTitle
+                    : dictionary.super.people}
               </a>
             ) : null}
           </li>

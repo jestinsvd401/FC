@@ -16,6 +16,20 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(4).max(72),
 });
 
+export const superPasswordActionSchema = z.object({
+  id: z.string().min(1),
+  action: z.enum(["send-password", "send-reset"]),
+  password: z
+    .string()
+    .max(72)
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim();
+      return trimmed ? trimmed : undefined;
+    })
+    .pipe(z.string().min(4).max(72).optional()),
+});
+
 export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(4).max(72),
