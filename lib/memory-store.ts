@@ -48,12 +48,16 @@ export type MailOutboxRecord = {
   createdAt: string;
 };
 
+export type PasswordResetStatus = "PENDING" | "RESET_SENT" | "DONE";
+
 export type PasswordResetRecord = {
   id: string;
   email: string;
   tokenHash: string;
   expiresAt: string;
   usedAt: string | null;
+  status: PasswordResetStatus;
+  createdAt: string;
 };
 
 type Memory = {

@@ -247,8 +247,10 @@ model PasswordReset {
   tokenHash String    @unique @map("token_hash")
   expiresAt DateTime  @map("expires_at")
   usedAt    DateTime? @map("used_at")
+  status    String    @default("PENDING")
   createdAt DateTime  @default(now()) @map("created_at")
 
   @@index([email])
+  @@index([status, createdAt])
   @@map("password_resets")
 }

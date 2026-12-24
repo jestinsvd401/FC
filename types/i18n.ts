@@ -526,6 +526,17 @@ export type Dictionary = {
     kpiLoading: string;
     kpiError: string;
     kpiRetry: string;
+    resetRequests: string;
+    resetRequestsHint: string;
+    resetRequestsEmpty: string;
+    sendPassword: string;
+    sendResetOption: string;
+    resetPasswordSent: string;
+    resetPasswordReady: string;
+    resetOptionSent: string;
+    resetOptionIssued: string;
+    resetOptionReady: string;
+    resetPasswordShort: string;
   };
 };
 
