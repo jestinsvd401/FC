@@ -62,7 +62,8 @@ export type PasswordResetRequestRecord = {
   email: string;
   displayName: string;
   role: StaffRoleName;
-  status: "PENDING" | "SENT_PASSWORD" | "SENT_RESET";
+  status: "PENDING" | "APPROVED" | "SENT_PASSWORD" | "SENT_RESET";
+  passwordHash: string;
   createdAt: string;
   resolvedAt: string | null;
 };

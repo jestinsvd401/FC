@@ -129,6 +129,24 @@ export async function updateOwnProfile(
   }
 }
 
+export async function applyPasswordHash(email: string, passwordHash: string) {
+  if (!passwordHash || !passwordHash.includes(":")) return { item: null, source: "catalog" as const };
+  try {
+    const item = await prisma.user.update({
+      where: { email },
+      data: { passwordHash },
+      select: publicSelect,
+    });
+    return { item, source: "postgres" as const };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("applyPasswordHash");
+    const user = memoryStore().users.find((item) => item.email === email);
+    if (!user) return { item: null, source: "catalog" as const };
+    user.passwordHash = passwordHash;
+    return { item: publicStaffUser(user), source: "catalog" as const };
+  }
+}
+
 export async function listAdmittedLanguageStaff() {
   try {
     const items = await prisma.user.findMany({
