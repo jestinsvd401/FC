@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Globe } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { parseGuideContent } from "@/lib/guide-content";
@@ -36,17 +36,24 @@ export function HomeSupport() {
       .finally(() => setLoading(false));
   }, [locale]);
 
-  const cards = guides
-    .map((guide) => {
-      const parsed = parseGuideContent(guide.content);
-      if (!parsed || parsed.kind !== "home") return null;
-      return { guide, parsed };
-    })
-    .filter((row): row is { guide: GuideRecord; parsed: HomeGuideContent } => row !== null);
+  const cards = useMemo(
+    () =>
+      guides
+        .map((guide) => {
+          const parsed = parseGuideContent(guide.content);
+          if (!parsed || parsed.kind !== "home") return null;
+          return { guide, parsed };
+        })
+        .filter((row): row is { guide: GuideRecord; parsed: HomeGuideContent } => row !== null),
+    [guides],
+  );
 
   useEffect(() => {
     if (!topic || cards.length === 0) return;
-    setOpenId(cards[0].guide.id);
+    setOpenId((current) => {
+      if (current && cards.some((card) => card.guide.id === current)) return current;
+      return cards[0].guide.id;
+    });
   }, [topic, cards]);
 
   return (
