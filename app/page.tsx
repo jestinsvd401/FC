@@ -15,6 +15,7 @@ import { DashboardCard } from "@/components/DashboardCard";
 import { HomeNewsWarp } from "@/components/HomeNewsWarp";
 import { ExchangeCard } from "@/components/ExchangeCard";
 import { HealthCentersCard } from "@/components/HealthCentersCard";
+import { HomeKpiCards } from "@/components/HomeKpiCards";
 import { WeatherCard } from "@/components/WeatherCard";
 import { ScrollExpandMedia } from "@/components/ui/scroll-expansion-hero";
 import {
@@ -171,7 +172,8 @@ export default function HomePage() {
         ) : null}
       </div>
 
-      <div className="mx-auto mt-6 w-full min-w-0 max-w-6xl">
+      <div className="mx-auto mt-6 w-full min-w-0 max-w-6xl space-y-4">
+        <HomeKpiCards />
         <div
           className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3 [&>*]:h-full [&>*]:min-w-0"
           data-testid="home-live-cards"

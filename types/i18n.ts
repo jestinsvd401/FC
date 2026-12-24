@@ -128,6 +128,17 @@ export type Dictionary = {
     healthCentersSourceTime: string;
     healthCentersFetchedTime: string;
     healthCentersRefreshing: string;
+    kpiUsers: string;
+    kpiUsersHint: string;
+    kpiSelfcheck: string;
+    kpiSelfcheckHint: string;
+    kpiAnnouncements: string;
+    kpiAnnouncementsHint: string;
+    kpiLoading: string;
+    kpiError: string;
+    kpiRetry: string;
+    kpiLive: string;
+    kpiUpdated: string;
   };
   pages: {
     comingSoon: string;
@@ -491,6 +502,28 @@ export type Dictionary = {
     when: string;
     host: string;
     spots: string;
+    kpiPending: string;
+    kpiPendingHint: string;
+    kpiMostUsedLanguage: string;
+    kpiMostUsedLanguageHint: string;
+    kpiActiveChats: string;
+    kpiActiveChatsHint: string;
+    kpiLanguageChart: string;
+    kpiLanguageChartHint: string;
+    kpiWeatherChart: string;
+    kpiWeatherChartHint: string;
+    kpiCaseChart: string;
+    kpiCaseChartHint: string;
+    kpiDownloadCsv: string;
+    kpiDownloadHint: string;
+    kpiNoData: string;
+    kpiNone: string;
+    kpiMean: string;
+    kpiMax: string;
+    kpiMin: string;
+    kpiLoading: string;
+    kpiError: string;
+    kpiRetry: string;
   };
 };
 

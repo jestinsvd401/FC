@@ -21,6 +21,42 @@ const tones = {
     extra: "text-rose-100",
     footer: "text-rose-100",
   },
+  users: {
+    card: "bg-indigo-800",
+    icon: "text-indigo-800",
+    extra: "text-indigo-100",
+    footer: "text-indigo-100",
+  },
+  selfcheck: {
+    card: "bg-violet-800",
+    icon: "text-violet-800",
+    extra: "text-violet-100",
+    footer: "text-violet-100",
+  },
+  announcements: {
+    card: "bg-orange-700",
+    icon: "text-orange-800",
+    extra: "text-orange-100",
+    footer: "text-orange-100",
+  },
+  pending: {
+    card: "bg-amber-700",
+    icon: "text-amber-800",
+    extra: "text-amber-50",
+    footer: "text-amber-50",
+  },
+  language: {
+    card: "bg-zinc-950",
+    icon: "text-zinc-950",
+    extra: "text-amber-200",
+    footer: "text-amber-200",
+  },
+  chats: {
+    card: "bg-blue-800",
+    icon: "text-blue-800",
+    extra: "text-blue-100",
+    footer: "text-blue-100",
+  },
 } as const;
 
 export type LiveKpiTone = keyof typeof tones;
