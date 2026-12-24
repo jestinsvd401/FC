@@ -23,11 +23,22 @@ export type IndustryGuideContent = {
   steps: string[];
 };
 
+export type HomeGuideResource = {
+  title: string;
+  url: string;
+  publisher: string;
+};
+
 export type HomeGuideContent = {
   kind: "home";
   country: "id" | "vn" | "ph" | "th";
   countryName: string;
-  faqs: { topic: string; question: string; answer: string }[];
+  faqs: {
+    topic: string;
+    question: string;
+    answer: string;
+    resources?: HomeGuideResource[];
+  }[];
 };
 
 export type GuideRecord = {

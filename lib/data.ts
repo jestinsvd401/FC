@@ -1,5 +1,6 @@
 import { filterClinics, filterGuides } from "@/lib/catalog";
 import { isMissingDatabase } from "@/lib/db-errors";
+import { attachHomeCountryResources } from "@/lib/home-country";
 import { prisma } from "@/lib/prisma";
 import type { ClinicRecord, GuideRecord } from "@/types/catalog";
 
@@ -54,11 +55,11 @@ export async function listGuides(options: {
       },
       orderBy: { title: "asc" },
     });
-    return { guides, source: "postgres" };
+    return { guides: guides.map(attachHomeCountryResources), source: "postgres" };
   } catch (error) {
     if (!isMissingDatabase(error)) {
       console.error("listGuides", error);
     }
-    return { guides: filterGuides(options), source: "catalog" };
+    return { guides: filterGuides(options).map(attachHomeCountryResources), source: "catalog" };
   }
 }

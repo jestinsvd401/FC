@@ -309,6 +309,8 @@ const zhTW: Dictionary = {
     eldercare: "長者照顧",
     remittance: "合法匯款",
     government: "政府協助",
+    officialDocuments: "官方文件",
+    openDocument: "開啟",
   },
   extra: {
     community: "社群",

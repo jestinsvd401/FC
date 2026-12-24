@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Globe } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { parseGuideContent } from "@/lib/guide-content";
+import { homeCountryResources } from "@/lib/home-country-resources";
 import type { GuideRecord, HomeGuideContent } from "@/types/catalog";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -75,7 +76,9 @@ export function HomeSupport() {
                 <div className="space-y-3 border-t-4 border-zinc-950 bg-white p-4 text-zinc-950">
                   {parsed.faqs
                     .filter((faq) => !topic || faq.topic === topic)
-                    .map((faq) => (
+                    .map((faq) => {
+                    const resources = homeCountryResources(parsed.country, faq.topic);
+                    return (
                     <div
                       key={faq.question}
                       className="rounded-xl border-4 border-zinc-950 p-3"
@@ -89,8 +92,39 @@ export function HomeSupport() {
                       </p>
                       <p className="mt-1 text-lg font-black">{faq.question}</p>
                       <p className="mt-1 font-semibold leading-snug">{faq.answer}</p>
+                      {resources.length > 0 ? (
+                        <div className="mt-3 space-y-2">
+                          <p className="text-sm font-black uppercase text-orange-800">
+                            {dictionary.homeSupport.officialDocuments}
+                          </p>
+                          <ul className="space-y-2">
+                            {resources.map((resource) => (
+                              <li key={resource.url}>
+                                <a
+                                  href={resource.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex min-h-12 items-center justify-between gap-3 rounded-xl border-4 border-zinc-950 px-3 py-2"
+                                >
+                                  <span className="min-w-0">
+                                    <span className="block font-black leading-snug">{resource.title}</span>
+                                    <span className="block text-sm font-semibold text-zinc-700">
+                                      {resource.publisher}
+                                    </span>
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-1 text-sm font-black uppercase">
+                                    {dictionary.homeSupport.openDocument}
+                                    <ExternalLink className="size-4" strokeWidth={2.5} aria-hidden />
+                                  </span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : null}
             </article>

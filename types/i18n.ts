@@ -310,6 +310,8 @@ export type Dictionary = {
     eldercare: string;
     remittance: string;
     government: string;
+    officialDocuments: string;
+    openDocument: string;
   };
   extra: {
     community: string;

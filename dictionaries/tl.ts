@@ -314,6 +314,8 @@ const tl: Dictionary = {
     eldercare: "Eldercare",
     remittance: "Legal na padala",
     government: "Tulong ng gobyerno",
+    officialDocuments: "Opisyal na dokumento",
+    openDocument: "Buksan",
   },
   extra: {
     community: "Community",
