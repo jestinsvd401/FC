@@ -321,6 +321,20 @@ export function buildOpenMeteoUrl(place: WeatherPlace = DEFAULT_WEATHER_PLACE): 
   return url.toString();
 }
 
+export function buildOpenMeteoDailyUrl(
+  place: WeatherPlace = DEFAULT_WEATHER_PLACE,
+  pastDays = WEATHER_SERIES_PAST_DAYS,
+): string {
+  const url = new URL(OPEN_METEO_BASE_URL);
+  url.searchParams.set("latitude", String(place.latitude));
+  url.searchParams.set("longitude", String(place.longitude));
+  url.searchParams.set("daily", OPEN_METEO_DAILY);
+  url.searchParams.set("timezone", place.timezone);
+  url.searchParams.set("past_days", String(pastDays));
+  url.searchParams.set("forecast_days", "1");
+  return url.toString();
+}
+
 export type OpenMeteoCurrent = {
   time?: string;
   temperature_2m?: number;
@@ -336,11 +350,37 @@ export type OpenMeteoCurrentUnits = {
   wind_speed_10m?: string;
 };
 
+export type OpenMeteoDaily = {
+  time?: string[];
+  temperature_2m_max?: number[];
+  temperature_2m_min?: number[];
+  temperature_2m_mean?: number[];
+};
+
+export type OpenMeteoDailyUnits = {
+  temperature_2m_max?: string;
+  temperature_2m_min?: string;
+  temperature_2m_mean?: string;
+};
+
 export type OpenMeteoForecast = {
   timezone?: string;
   current?: OpenMeteoCurrent;
   current_units?: OpenMeteoCurrentUnits;
+  daily?: OpenMeteoDaily;
+  daily_units?: OpenMeteoDailyUnits;
 };
+
+export type WeatherDay = {
+  date: string;
+  min: number;
+  max: number;
+  mean: number;
+  unit: string;
+};
+
+export const OPEN_METEO_DAILY = "temperature_2m_max,temperature_2m_min,temperature_2m_mean";
+export const WEATHER_SERIES_PAST_DAYS = 6;
 
 export type CurrentWeather = {
   temperature: number;
@@ -390,6 +430,29 @@ export function parseCurrentWeather(
     observedAt: current.time ?? null,
     timezone: payload.timezone || fallbackTimezone,
   };
+}
+
+export function parseDailyWeatherSeries(payload: OpenMeteoForecast): WeatherDay[] {
+  const daily = payload.daily;
+  if (!daily?.time?.length) return [];
+  const unit = payload.daily_units?.temperature_2m_mean || "°C";
+  const days: WeatherDay[] = [];
+  for (let i = 0; i < daily.time.length; i += 1) {
+    const date = daily.time[i];
+    const min = finiteNumber(daily.temperature_2m_min?.[i]);
+    const max = finiteNumber(daily.temperature_2m_max?.[i]);
+    const mean = finiteNumber(daily.temperature_2m_mean?.[i]);
+    if (!date || min === null || max === null || mean === null) continue;
+    days.push({ date, min, max, mean, unit });
+  }
+  return days;
+}
+
+export async function fetchTaipeiWeatherSeries(signal?: AbortSignal): Promise<WeatherDay[]> {
+  const response = await fetch(buildOpenMeteoDailyUrl(), { cache: "no-store", signal });
+  if (!response.ok) throw new Error(`Open-Meteo ${response.status}`);
+  const payload = (await response.json()) as OpenMeteoForecast;
+  return parseDailyWeatherSeries(payload);
 }
 
 export function formatWeatherValue(value: number, unit: string, digits = 1): string {

@@ -5,12 +5,15 @@ import {
   DEFAULT_WEATHER_PLACE_ID,
   DISPLAY_TIMEZONE,
   OPEN_METEO_CURRENT,
+  OPEN_METEO_DAILY,
   OPEN_METEO_TIMEZONE,
   TAIPEI_LATITUDE,
   TAIPEI_LONGITUDE,
   WEATHER_COUNTRY_ORDER,
   WEATHER_PLACES,
   WEATHER_REFRESH_MS,
+  WEATHER_SERIES_PAST_DAYS,
+  buildOpenMeteoDailyUrl,
   buildOpenMeteoUrl,
   dateFromOpenMeteoTime,
   formatClock,
@@ -18,6 +21,7 @@ import {
   formatWeatherValue,
   getWeatherPlace,
   parseCurrentWeather,
+  parseDailyWeatherSeries,
   placesForCountry,
 } from "./weather";
 
@@ -94,6 +98,30 @@ test("formatWeatherValue keeps degree units tight", () => {
   assert.equal(formatWeatherValue(18.4, "°C"), "18.4°C");
   assert.equal(formatWeatherValue(71, "%"), "71%");
   assert.equal(formatWeatherValue(12.6, "km/h"), "12.6 km/h");
+});
+
+test("Taipei daily series URL asks Open-Meteo for a 7-day line chart", () => {
+  const href = buildOpenMeteoDailyUrl();
+  const url = new URL(href);
+  assert.equal(url.searchParams.get("latitude"), String(TAIPEI_LATITUDE));
+  assert.equal(url.searchParams.get("longitude"), String(TAIPEI_LONGITUDE));
+  assert.equal(url.searchParams.get("daily"), OPEN_METEO_DAILY);
+  assert.equal(url.searchParams.get("timezone"), OPEN_METEO_TIMEZONE);
+  assert.equal(url.searchParams.get("past_days"), String(WEATHER_SERIES_PAST_DAYS));
+  assert.equal(url.searchParams.get("forecast_days"), "1");
+  const days = parseDailyWeatherSeries({
+    daily_units: { temperature_2m_mean: "°C" },
+    daily: {
+      time: ["2026-12-23", "2026-12-24"],
+      temperature_2m_min: [14.1, 15],
+      temperature_2m_max: [20.2, 21],
+      temperature_2m_mean: [17.4, 18],
+    },
+  });
+  assert.equal(days.length, 2);
+  assert.equal(days[0]?.date, "2026-12-23");
+  assert.equal(days[0]?.mean, 17.4);
+  assert.equal(parseDailyWeatherSeries({}).length, 0);
 });
 
 test("weather auto-refresh is 15 minutes and clocks display in Asia/Taipei", () => {

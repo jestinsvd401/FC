@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Bell, Images, Inbox, LayoutGrid, Menu, MessageSquareText, PanelsTopLeft, Users } from "lucide-react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
+import { SuperKpiDashboard } from "@/components/staff/SuperKpiDashboard";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 
@@ -72,6 +73,7 @@ export default function SuperAdminHubPage() {
       <SuperHubNav />
       <h1 className="text-3xl font-black">{dictionary.super.hubTitle}</h1>
       <p className="text-base font-semibold leading-snug">{dictionary.super.hubIntro}</p>
+      <SuperKpiDashboard />
       <section className="grid gap-3">
         {cards.map((card) => {
           const Icon = card.icon;
