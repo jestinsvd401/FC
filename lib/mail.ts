@@ -74,6 +74,48 @@ export async function sendStaffMail(input: {
   }
 }
 
+export async function sendAccountMail(input: {
+  kind: MailKind;
+  toEmail: string;
+  subject: string;
+  body: string;
+  relatedEmail: string;
+  actionUrl: string;
+}) {
+  const toEmail = input.toEmail.trim().toLowerCase();
+  const sent = await deliver(toEmail, input.subject, input.body);
+  const record = {
+    kind: input.kind,
+    toEmail,
+    subject: input.subject,
+    body: input.body,
+    relatedEmail: input.relatedEmail.toLowerCase(),
+    actionUrl: input.actionUrl,
+    sentAt: sent ? new Date() : null,
+  };
+  try {
+    const item = await prisma.mailOutbox.create({
+      data: record,
+    });
+    return { item, sent, toEmail };
+  } catch (error) {
+    if (!isMissingDatabase(error)) console.error("sendAccountMail");
+    const item: MailOutboxRecord = {
+      id: newId(),
+      kind: input.kind,
+      toEmail,
+      subject: input.subject,
+      body: input.body,
+      relatedEmail: record.relatedEmail,
+      actionUrl: input.actionUrl,
+      sentAt: record.sentAt ? record.sentAt.toISOString() : null,
+      createdAt: new Date().toISOString(),
+    };
+    memoryStore().mailOutbox.unshift(item);
+    return { item, sent, toEmail };
+  }
+}
+
 export async function listStaffMail() {
   try {
     const items = await prisma.mailOutbox.findMany({

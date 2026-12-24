@@ -16,6 +16,18 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(4).max(72),
 });
 
+export const passwordResetActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    id: z.string().min(1),
+    action: z.literal("send-password"),
+    password: z.string().min(4).max(72),
+  }),
+  z.object({
+    id: z.string().min(1),
+    action: z.literal("send-reset"),
+  }),
+]);
+
 export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(4).max(72),
