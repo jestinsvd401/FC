@@ -81,15 +81,35 @@ test("Admin inbox drops private staff threads; Super Admin keeps them", () => {
   assert.equal(adminMayClaimSession(adminUser), true);
 });
 
-test("pending staff applications are visible to any registered staff until one accepts", () => {
+test("pending staff applications are only for the requested staff, that user, and Super Admin", () => {
   assert.equal(isPendingStaffApplication(pendingApplication), true);
   assert.equal(isPendingStaffApplication(privateThread), false);
   assert.equal(canViewChat(pendingApplication, { role: "WORKER", status: "ADMITTED", userId: "user-1" }), true);
-  assert.equal(canViewChat(pendingApplication, { role: "LANGUAGE_STAFF", status: "ADMITTED", userId: "staff-2" }), true);
+  assert.equal(canViewChat(pendingApplication, { role: "LANGUAGE_STAFF", status: "ADMITTED", userId: "staff-1" }), true);
+  assert.equal(canViewChat(pendingApplication, { role: "LANGUAGE_STAFF", status: "ADMITTED", userId: "staff-2" }), false);
   assert.equal(canViewChat(pendingApplication, { role: "ADMIN", status: "ADMITTED", userId: "admin-1" }), false);
   assert.equal(canViewChat(pendingApplication, { role: "SUPER_ADMIN", status: "ADMITTED", userId: "super-1" }), true);
-  assert.equal(canListChatInInbox(pendingApplication, { id: "staff-2", role: "LANGUAGE_STAFF" }), true);
+  assert.equal(canListChatInInbox(pendingApplication, { id: "staff-1", role: "LANGUAGE_STAFF" }), true);
+  assert.equal(canListChatInInbox(pendingApplication, { id: "staff-2", role: "LANGUAGE_STAFF" }), false);
   assert.equal(canListChatInInbox(pendingApplication, { id: "admin-1", role: "ADMIN" }), false);
   assert.equal(canSendStaffReply(pendingApplication, { role: "LANGUAGE_STAFF", status: "ADMITTED", userId: "staff-1" }), false);
   assert.equal(canSendStaffReply(pendingApplication, { role: "SUPER_ADMIN", status: "ADMITTED", userId: "super-1" }), true);
+});
+
+test("one registered user cannot view another user's thread, even with that visitor cookie", () => {
+  assert.equal(canViewChat(adminUser, { role: "WORKER", status: "ADMITTED", userId: "user-2" }), false);
+  assert.equal(
+    canViewChat(adminUser, {
+      role: "WORKER",
+      status: "ADMITTED",
+      userId: "user-2",
+      visitorWorkerId: "user-1",
+    }),
+    false,
+  );
+  assert.equal(canViewChat(privateThread, { role: "WORKER", status: "ADMITTED", userId: "user-2" }), false);
+  assert.equal(
+    canViewChat(adminUser, { role: null, status: null, visitorWorkerId: "user-1" }),
+    true,
+  );
 });

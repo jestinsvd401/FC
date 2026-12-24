@@ -89,7 +89,6 @@ export const checkInSchema = z.object({
 export const chatCreateSchema = z.object({
   language: z.enum(["en", "zh-TW", "id", "vi", "tl", "th"]),
   kind: z.enum(["COUNSELOR", "MEDICAL", "LEGAL"]),
-  visitorKey: z.string().min(8).max(80).optional(),
   staffId: z.string().min(1).optional(),
 });
 

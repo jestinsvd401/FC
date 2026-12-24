@@ -3,10 +3,10 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { isPendingStaffApplication, isPrivateStaffThread } from "@/lib/chat-rules";
+import { isPendingStaffApplication } from "@/lib/chat-rules";
 import { isDeskKind, mapDeskKind } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
-import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
+import type { ChatHistoryItem, ChatMessageRecord, ChatSessionRecord } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 
 type DirectoryStaff = {
@@ -22,6 +22,7 @@ function ChatInner() {
   const params = useSearchParams();
   const langParam = params.get("lang");
   const kindParam = params.get("kind");
+  const sessionParam = params.get("session");
   const language = isLocale(langParam) ? langParam : locale;
   const kind = isDeskKind(kindParam) ? kindParam : "COUNSELOR";
   const [session, setSession] = useState<ChatSessionRecord | null>(null);
@@ -42,7 +43,14 @@ function ChatInner() {
     void fetch("/api/auth/me")
       .then((response) => (response.ok ? response.json() : null))
       .then(async (data: { item?: { role?: string } } | null) => {
-        if (data?.item?.role !== "WORKER") return;
+        if (data?.item?.role !== "WORKER") {
+          if (!sessionParam) return;
+          const loaded = await fetch(`/api/chat/sessions?id=${encodeURIComponent(sessionParam)}`).then(
+            (response) => (response.ok ? (response.json() as Promise<{ session?: ChatSessionRecord }>) : null),
+          );
+          if (!cancelled && loaded?.session) setSession(loaded.session);
+          return;
+        }
         setRegistered(true);
         void fetch("/api/staff/directory")
           .then((response) => (response.ok ? response.json() : null))
@@ -52,18 +60,32 @@ function ChatInner() {
           .catch(() => undefined);
         setBusy(true);
         try {
+          const history = await fetch("/api/account/chats").then((response) =>
+            response.ok ? (response.json() as Promise<{ items?: ChatHistoryItem[] }>) : { items: [] },
+          );
+          const items = history.items ?? [];
+          const exact = sessionParam ? items.find((item) => item.id === sessionParam) : undefined;
+          const matching = items.find(
+            (item) => item.language === language && mapDeskKind(item.serviceKind) === kind,
+          );
+          const existing = exact ?? matching;
+          if (cancelled) return;
+          if (existing) {
+            setSession(existing);
+            setMessages(existing.messages ?? []);
+            return;
+          }
+          // A foreign ?session= id must not spawn a new thread. Start one only when
+          // the user opened chat without pointing at a specific session.
+          if (sessionParam) return;
           const created = await fetch("/api/chat/sessions", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ language, kind }),
-          }).then((response) => response.json() as Promise<{ session: ChatSessionRecord }>);
-          if (!cancelled && created.session) {
-            setSession((current) =>
-              current && (isPendingStaffApplication(current) || isPrivateStaffThread(current))
-                ? current
-                : created.session,
-            );
-          }
+          }).then((response) =>
+            response.ok ? (response.json() as Promise<{ session?: ChatSessionRecord }>) : null,
+          );
+          if (!cancelled && created?.session) setSession(created.session);
         } finally {
           if (!cancelled) setBusy(false);
         }
@@ -72,20 +94,26 @@ function ChatInner() {
     return () => {
       cancelled = true;
     };
-  }, [language, kind]);
+  }, [language, kind, sessionParam]);
 
   useEffect(() => {
     if (!session) return;
     const tick = () => {
-      void fetch(`/api/chat/sessions?id=${session.id}`)
-        .then((response) => response.json() as Promise<{ session: ChatSessionRecord }>)
+      void fetch(`/api/chat/sessions?id=${encodeURIComponent(session.id)}`)
+        .then((response) =>
+          response.ok ? (response.json() as Promise<{ session?: ChatSessionRecord }>) : null,
+        )
         .then((data) => {
-          if (data.session) setSession(data.session);
+          if (data?.session) setSession(data.session);
         })
         .catch(() => undefined);
-      void fetch(`/api/chat/messages?sessionId=${session.id}`)
-        .then((response) => response.json() as Promise<{ messages: ChatMessageRecord[] }>)
-        .then((data) => setMessages(data.messages ?? []))
+      void fetch(`/api/chat/messages?sessionId=${encodeURIComponent(session.id)}`)
+        .then((response) =>
+          response.ok ? (response.json() as Promise<{ messages?: ChatMessageRecord[] }>) : null,
+        )
+        .then((data) => {
+          if (data?.messages) setMessages(data.messages);
+        })
         .catch(() => undefined);
     };
     tick();
@@ -134,10 +162,11 @@ function ChatInner() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId: session.id, body: text }),
     });
-    const data = await fetch(`/api/chat/messages?sessionId=${session.id}`).then(
-      (response) => response.json() as Promise<{ messages: ChatMessageRecord[] }>,
+    const data = await fetch(`/api/chat/messages?sessionId=${encodeURIComponent(session.id)}`).then(
+      (response) =>
+        response.ok ? (response.json() as Promise<{ messages?: ChatMessageRecord[] }>) : null,
     );
-    setMessages(data.messages ?? []);
+    if (data?.messages) setMessages(data.messages);
   }
 
   const connected = session?.status === "ACTIVE" && session.linkageOk;

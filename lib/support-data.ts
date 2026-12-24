@@ -775,6 +775,7 @@ export async function acceptStaffApplication(
   const existing = await getChatSession(sessionId);
   if (!existing.session) return { error: "missing" };
   if (!isPendingStaffApplication(existing.session)) return { error: "not-pending" };
+  if (existing.session.volunteerId !== staff.id) return { error: "forbidden" };
   const flags = verifyLinkage(
     { ...staff, staffStatus: staff.staffStatus ?? "ADMITTED" },
     existing.session.language,
@@ -980,12 +981,7 @@ export async function listStaffInbox(staff: {
           ? {
               AND: [assignedOnly, { NOT: { volunteer: { role: Role.LANGUAGE_STAFF } } }],
             }
-          : {
-              OR: [
-                assignedOnly,
-                { status: ChatStatus.PENDING, volunteer: { role: Role.LANGUAGE_STAFF } },
-              ],
-            };
+          : assignedOnly;
     const rows = await prisma.chatSession.findMany({
       where: inboxWhere,
       orderBy: { createdAt: "desc" },

@@ -108,7 +108,9 @@ export default function UserAccountPage() {
           const chat = chatsByKind.get(card.kind);
           const available = Boolean(staff?.available);
           const waiting = staff?.waitingCount ?? 0;
-          const href = `/chat?lang=${encodeURIComponent(lang)}&kind=${card.kind}`;
+          const href = chat
+            ? `/chat?lang=${encodeURIComponent(lang)}&kind=${card.kind}&session=${encodeURIComponent(chat.id)}`
+            : `/chat?lang=${encodeURIComponent(lang)}&kind=${card.kind}`;
           const hint = [
             available
               ? `${dictionary.visit.available} · ${staff?.staffCount ?? 0}`

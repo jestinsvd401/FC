@@ -22,7 +22,7 @@ export function isPrivateStaffThread(session: ChatThread) {
   return false;
 }
 
-/** Direct User→Staff application waiting for any registered staff to accept. */
+/** Direct User→Staff application waiting for the requested staff to accept. */
 export function isPendingStaffApplication(session: ChatThread) {
   return isPrivateStaffThread(session) && session.status === "PENDING";
 }
@@ -32,12 +32,17 @@ export function canViewChat(session: ChatThread, actor: ChatViewer) {
   if (actor.userId && actor.userId === session.workerId) return true;
   const admittedStaff =
     actor.status === "ADMITTED" && (actor.role === "ADMIN" || actor.role === "LANGUAGE_STAFF");
-  if (!admittedStaff && actor.visitorWorkerId && actor.visitorWorkerId === session.workerId) {
+  // Logged-in accounts never inherit another browser visitor's thread.
+  if (
+    !actor.userId &&
+    !admittedStaff &&
+    actor.visitorWorkerId &&
+    actor.visitorWorkerId === session.workerId
+  ) {
     return true;
   }
   if (isPrivateStaffThread(session)) {
     if (actor.role === "LANGUAGE_STAFF" && actor.status === "ADMITTED") {
-      if (isPendingStaffApplication(session)) return true;
       return Boolean(actor.userId && actor.userId === session.volunteerId);
     }
     return false;
@@ -64,7 +69,6 @@ export function canSendStaffReply(session: ChatThread, actor: ChatViewer) {
 export function canListChatInInbox(session: ChatThread, staff: { id: string; role: string }) {
   if (staff.role === "SUPER_ADMIN") return true;
   if (staff.role === "LANGUAGE_STAFF") {
-    if (isPendingStaffApplication(session)) return true;
     return session.volunteerId === staff.id || session.assigneeId === staff.id;
   }
   if (staff.role === "ADMIN") {

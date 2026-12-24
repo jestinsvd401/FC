@@ -52,7 +52,7 @@ export function UserActivityHistory({
         <ul className="space-y-4">
           {items.map((item) => {
             const kind = mapDeskKind(item.serviceKind);
-            const href = `/chat?lang=${encodeURIComponent(item.language)}&kind=${encodeURIComponent(kind)}`;
+            const href = `/chat?lang=${encodeURIComponent(item.language)}&kind=${encodeURIComponent(kind)}&session=${encodeURIComponent(item.id)}`;
             return (
               <li
                 key={item.id}
