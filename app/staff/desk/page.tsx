@@ -74,9 +74,13 @@ export default function LanguageDeskPage() {
   useEffect(() => {
     if (!active) return;
     const tick = () => {
-      void fetch(`/api/chat/messages?sessionId=${active.id}`)
-        .then((response) => response.json() as Promise<{ messages: ChatMessageRecord[] }>)
-        .then((data) => setMessages(data.messages ?? []))
+      void fetch(`/api/chat/messages?sessionId=${encodeURIComponent(active.id)}`)
+        .then((response) =>
+          response.ok ? (response.json() as Promise<{ messages?: ChatMessageRecord[] }>) : null,
+        )
+        .then((data) => {
+          if (data?.messages) setMessages(data.messages);
+        })
         .catch(() => undefined);
     };
     tick();

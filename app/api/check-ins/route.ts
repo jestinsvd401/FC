@@ -8,13 +8,11 @@ import { visitorKeyFromCookie } from "@/lib/visitor";
 
 async function currentCheckInOwner() {
   const session = await getSession();
-  let workerId: string | undefined;
   if (session.role === "WORKER" && session.email) {
     const user = await findStaffByEmail(session.email);
-    workerId = user?.id;
+    if (user) return { workerId: user.id, visitorKey: undefined };
   }
-  const visitorKey = await visitorKeyFromCookie();
-  return { workerId, visitorKey };
+  return { workerId: undefined, visitorKey: await visitorKeyFromCookie() };
 }
 
 export async function GET() {

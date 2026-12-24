@@ -12,9 +12,7 @@ export async function GET(request: Request) {
     const sessionId = new URL(request.url).searchParams.get("sessionId");
     if (!sessionId) return jsonError("sessionId required");
     const loaded = await loadAccessibleChat(sessionId);
-    if ("error" in loaded) {
-      return jsonError(loaded.error === "missing" ? "Not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
-    }
+    if ("error" in loaded) return jsonError("Not found", 404);
     return NextResponse.json({ messages: await listMessages(sessionId) });
   } catch (error) {
     console.error(error);
@@ -27,9 +25,7 @@ export async function POST(request: Request) {
     const parsed = await readJson(request, chatMessageSchema);
     if ("error" in parsed) return parsed.error;
     const loaded = await loadAccessibleChat(parsed.data.sessionId);
-    if ("error" in loaded) {
-      return jsonError(loaded.error === "missing" ? "Session not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
-    }
+    if ("error" in loaded) return jsonError("Session not found", 404);
     if (!loaded.session) return jsonError("Session not found", 404);
 
     const auth = await getSession();

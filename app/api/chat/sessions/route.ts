@@ -5,7 +5,7 @@ import { isPendingStaffApplication } from "@/lib/chat-rules";
 import { jsonError, readJson } from "@/lib/http";
 import { isDeskKind } from "@/lib/desk";
 import { findStaffByEmail } from "@/lib/staff-data";
-import { loadAccessibleChat } from "@/lib/chat-access";
+import { listOwnChats, loadAccessibleChat } from "@/lib/chat-access";
 import {
   acceptStaffApplication,
   activateChatSession,
@@ -18,11 +18,9 @@ import { visitorKeyFromCookie } from "@/lib/visitor";
 export async function GET(request: Request) {
   try {
     const id = new URL(request.url).searchParams.get("id");
-    if (!id) return jsonError("id required");
+    if (!id) return NextResponse.json(await listOwnChats());
     const loaded = await loadAccessibleChat(id);
-    if ("error" in loaded) {
-      return jsonError(loaded.error === "missing" ? "Not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
-    }
+    if ("error" in loaded) return jsonError("Not found", 404);
     return NextResponse.json(loaded);
   } catch (error) {
     console.error(error);
@@ -55,9 +53,17 @@ export async function POST(request: Request) {
       }
       return NextResponse.json(result);
     }
-    const visitorKey = parsed.data.visitorKey || (await visitorKeyFromCookie());
+    if (auth.role === "WORKER") {
+      if (auth.status !== "ADMITTED" || !workerId) {
+        return jsonError("Users only", 403);
+      }
+      return NextResponse.json(
+        await createChatSession(parsed.data.language, parsed.data.kind, "", workerId),
+      );
+    }
+    const visitorKey = await visitorKeyFromCookie();
     return NextResponse.json(
-      await createChatSession(parsed.data.language, parsed.data.kind, visitorKey, workerId),
+      await createChatSession(parsed.data.language, parsed.data.kind, visitorKey),
     );
   } catch (error) {
     console.error(error);
@@ -95,9 +101,7 @@ export async function PATCH(request: Request) {
       return jsonError("Staff only", 403);
     }
     const loaded = await loadAccessibleChat(parsed.data.id);
-    if ("error" in loaded) {
-      return jsonError(loaded.error === "missing" ? "Not found" : "Forbidden", loaded.error === "missing" ? 404 : 403);
-    }
+    if ("error" in loaded) return jsonError("Not found", 404);
     if (staff.role === "LANGUAGE_STAFF" && loaded.session && isPendingStaffApplication(loaded.session)) {
       const accepted = await acceptStaffApplication(parsed.data.id, {
         ...staff,
