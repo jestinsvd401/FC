@@ -324,6 +324,8 @@ const vi: Dictionary = {
     eldercare: "Chăm sóc người già",
     remittance: "Chuyển tiền hợp pháp",
     government: "Hỗ trợ nhà nước",
+    officialDocuments: "Tài liệu chính thức",
+    openDocument: "Mở",
   },
   extra: {
     community: "Cộng đồng",

@@ -326,6 +326,8 @@ const en: Dictionary = {
     eldercare: "Eldercare",
     remittance: "Legal remittances",
     government: "Government assistance",
+    officialDocuments: "Official documents",
+    openDocument: "Open",
   },
   extra: {
     community: "Community",

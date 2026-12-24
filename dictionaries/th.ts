@@ -323,6 +323,8 @@ const th: Dictionary = {
     eldercare: "ดูแลผู้สูงอายุ",
     remittance: "โอนเงินถูกกฎหมาย",
     government: "ความช่วยเหลือจากรัฐ",
+    officialDocuments: "เอกสารราชการ",
+    openDocument: "เปิด",
   },
   extra: {
     community: "ชุมชน",

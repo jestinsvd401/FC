@@ -324,6 +324,8 @@ const id: Dictionary = {
     eldercare: "Perawatan lansia",
     remittance: "Remitansi legal",
     government: "Bantuan pemerintah",
+    officialDocuments: "Dokumen resmi",
+    openDocument: "Buka",
   },
   extra: {
     community: "Komunitas",

@@ -1,3 +1,5 @@
+import { parseGuideContent } from "@/lib/guide-content";
+import { homeCountryResources } from "@/lib/home-country-resources";
 import type { GuideRecord } from "@/types/catalog";
 import type { Locale } from "@/types/i18n";
 import { LOCALES } from "@/types/i18n";
@@ -520,6 +522,21 @@ const PACKS: Record<Locale, Record<Country, Pack>> = {
   },
 };
 
+export function attachHomeCountryResources(guide: GuideRecord): GuideRecord {
+  const parsed = parseGuideContent(guide.content);
+  if (!parsed || parsed.kind !== "home") return guide;
+  return {
+    ...guide,
+    content: JSON.stringify({
+      ...parsed,
+      faqs: parsed.faqs.map((faq) => ({
+        ...faq,
+        resources: homeCountryResources(parsed.country, faq.topic),
+      })),
+    }),
+  };
+}
+
 export function homeCountryGuides(): GuideRecord[] {
   return LOCALES.flatMap((locale) => {
     const pack = PACKS[locale];
@@ -534,7 +551,10 @@ export function homeCountryGuides(): GuideRecord[] {
           kind: "home",
           country,
           countryName: item.countryName,
-          faqs: item.faqs,
+          faqs: item.faqs.map((faq) => ({
+            ...faq,
+            resources: homeCountryResources(country, faq.topic),
+          })),
         }),
         imageUrl: country,
       };
