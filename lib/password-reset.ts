@@ -1,18 +1,15 @@
-import { randomBytes } from "node:crypto";
 import { Role } from "@prisma/client";
 import { isMissingDatabase, isMissingTable } from "@/lib/db-errors";
-import { hashToken, newActionToken, sendAccountMail, sendStaffMail } from "@/lib/mail";
+import { hashToken, sendAccountMail, sendStaffMail } from "@/lib/mail";
 import { memoryStore, newId, type PasswordResetRequestRecord } from "@/lib/memory-store";
+import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
-import { findStaffByEmail, updateOwnProfile } from "@/lib/staff-data";
+import { applyPasswordHash, findStaffByEmail, updateOwnProfile } from "@/lib/staff-data";
 import { canRequestSuperAdminReset } from "@/lib/staff-roles";
 import { appBaseUrl } from "@/lib/super-admin-account";
 
-const TTL_MS = 1000 * 60 * 60 * 48;
 const PENDING = "PENDING";
-const SENT_PASSWORD = "SENT_PASSWORD";
-const SENT_RESET = "SENT_RESET";
-const ISSUED_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+const APPROVED = "APPROVED";
 
 export type PublicPasswordResetRequest = {
   id: string;
@@ -28,25 +25,11 @@ function dbUnavailable(error: unknown) {
   return isMissingDatabase(error) || isMissingTable(error);
 }
 
-export function newIssuedPassword() {
-  const bytes = randomBytes(12);
-  return Array.from(bytes, (byte) => ISSUED_ALPHABET[byte % ISSUED_ALPHABET.length]).join("");
-}
-
-export function passwordIssuedOutboxBody(email: string) {
+export function passwordApprovedOutboxBody(email: string) {
   return [
-    "A password was issued for this account.",
+    "Super Admin approved a new password for this account.",
     `Account: ${email}`,
-    "The password is not stored. Share it privately if email did not send.",
-    "Do not reply with a password.",
-  ].join("\n");
-}
-
-export function resetIssuedOutboxBody(email: string) {
-  return [
-    "A password reset link was issued for this account.",
-    `Account: ${email}`,
-    "The reset link is not stored in this mailbox.",
+    "The password is not stored in this mailbox.",
     "Do not reply with a password.",
   ].join("\n");
 }
@@ -78,11 +61,15 @@ async function ensureRequestTable() {
         "display_name" TEXT NOT NULL,
         "role" "Role" NOT NULL,
         "status" TEXT NOT NULL DEFAULT 'PENDING',
+        "password_hash" TEXT NOT NULL DEFAULT '',
         "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         "resolved_at" TIMESTAMP(3),
         CONSTRAINT "password_reset_requests_pkey" PRIMARY KEY ("id")
       )
     `);
+    await prisma.$executeRawUnsafe(
+      `ALTER TABLE "password_reset_requests" ADD COLUMN IF NOT EXISTS "password_hash" TEXT NOT NULL DEFAULT ''`,
+    );
     await prisma.$executeRawUnsafe(
       `CREATE INDEX IF NOT EXISTS "password_reset_requests_status_created_at_idx" ON "password_reset_requests"("status", "created_at")`,
     );
@@ -100,6 +87,7 @@ async function upsertPendingRequest(user: {
   email: string;
   displayName: string;
   role: string;
+  passwordHash: string;
 }) {
   await ensureRequestTable();
   const now = new Date();
@@ -115,6 +103,7 @@ async function upsertPendingRequest(user: {
           userId: user.id,
           displayName: user.displayName,
           role: user.role as Role,
+          passwordHash: user.passwordHash,
           createdAt: now,
         },
       });
@@ -127,6 +116,7 @@ async function upsertPendingRequest(user: {
         displayName: user.displayName,
         role: user.role as Role,
         status: PENDING,
+        passwordHash: user.passwordHash,
       },
     });
     return toPublic(row);
@@ -138,6 +128,7 @@ async function upsertPendingRequest(user: {
       existing.userId = user.id;
       existing.displayName = user.displayName;
       existing.role = user.role as PasswordResetRequestRecord["role"];
+      existing.passwordHash = user.passwordHash;
       existing.createdAt = now.toISOString();
       return toPublic(existing);
     }
@@ -148,6 +139,7 @@ async function upsertPendingRequest(user: {
       displayName: user.displayName,
       role: user.role as PasswordResetRequestRecord["role"],
       status: PENDING,
+      passwordHash: user.passwordHash,
       createdAt: now.toISOString(),
       resolvedAt: null,
     };
@@ -170,12 +162,12 @@ async function findPendingRequest(id: string) {
   }
 }
 
-async function resolveRequest(id: string, status: typeof SENT_PASSWORD | typeof SENT_RESET) {
+async function resolveRequest(id: string, status: typeof APPROVED) {
   const now = new Date();
   try {
     await prisma.passwordResetRequest.update({
       where: { id },
-      data: { status, resolvedAt: now },
+      data: { status, resolvedAt: now, passwordHash: "" },
     });
   } catch (error) {
     if (!dbUnavailable(error)) console.error("resolveRequest");
@@ -183,28 +175,12 @@ async function resolveRequest(id: string, status: typeof SENT_PASSWORD | typeof 
     if (row) {
       row.status = status;
       row.resolvedAt = now.toISOString();
+      row.passwordHash = "";
     }
   }
 }
 
-async function storeResetToken(email: string, tokenHash: string, expiresAt: Date) {
-  try {
-    await prisma.passwordReset.create({
-      data: { email, tokenHash, expiresAt },
-    });
-  } catch (error) {
-    if (!isMissingDatabase(error)) console.error("storeResetToken");
-    memoryStore().passwordResets.unshift({
-      id: newId(),
-      email,
-      tokenHash,
-      expiresAt: expiresAt.toISOString(),
-      usedAt: null,
-    });
-  }
-}
-
-export async function requestPasswordReset(emailRaw: string, request?: Request) {
+export async function requestPasswordReset(emailRaw: string, password: string, request?: Request) {
   const email = emailRaw.trim().toLowerCase();
   const user = await findStaffByEmail(email);
   if (!user || !canRequestSuperAdminReset(user.role)) return { ok: true as const };
@@ -213,6 +189,7 @@ export async function requestPasswordReset(emailRaw: string, request?: Request) 
     email: user.email,
     displayName: user.displayName,
     role: user.role,
+    passwordHash: hashPassword(password),
   });
   const actionUrl = `${appBaseUrl(request)}/staff/super`;
   await sendStaffMail({
@@ -221,12 +198,12 @@ export async function requestPasswordReset(emailRaw: string, request?: Request) 
     actionUrl,
     subject: `Password reset request: ${email}`,
     body: [
-      "An administrator, user, or registered staff asked Super Admin to reset a password.",
+      "An administrator, user, or registered staff chose a new password and asked Super Admin to approve it.",
       `Account: ${email}`,
       `Name: ${user.displayName}`,
       `Role: ${user.role}`,
       "",
-      "Open the Super Admin dashboard to send a password or a reset link.",
+      "Open the Super Admin dashboard to approve the new password. The password is not shown.",
       actionUrl,
       "",
       "Do not reply with a password. Passwords are never stored in this mailbox.",
@@ -254,64 +231,24 @@ export async function listPendingPasswordResetRequests() {
   }
 }
 
-export async function sendPasswordForRequest(id: string, password?: string) {
+export async function approvePasswordForRequest(id: string) {
   const row = await findPendingRequest(id);
   if (!row) return { error: "missing" as const };
-  const issued = password?.trim() || newIssuedPassword();
-  if (issued.length < 4 || issued.length > 72) return { error: "invalid" as const };
-  const result = await updateOwnProfile(row.email, { password: issued });
+  if (!row.passwordHash) return { error: "invalid" as const };
+  const result = await applyPasswordHash(row.email, row.passwordHash);
   if (!result.item) return { error: "missing" as const };
-  await resolveRequest(row.id, SENT_PASSWORD);
+  await resolveRequest(row.id, APPROVED);
   const mailed = (
     await sendAccountMail({
       kind: "PASSWORD",
       toEmail: row.email,
       relatedEmail: row.email,
       actionUrl: "",
-      subject: "Migrant Helpdesk password",
-      body: passwordIssuedOutboxBody(row.email),
-      deliverBody: [
-        "Super Admin set a new password for your Migrant Helpdesk account.",
-        `Account: ${row.email}`,
-        `Password: ${issued}`,
-        "",
-        "Sign in, then change this password in your profile if you want.",
-        "Do not reply with a password.",
-      ].join("\n"),
+      subject: "Migrant Helpdesk password approved",
+      body: passwordApprovedOutboxBody(row.email),
     })
   ).sent;
-  return { ok: true as const, mailed, issuedPassword: issued, email: row.email };
-}
-
-export async function sendResetForRequest(id: string, request?: Request) {
-  const row = await findPendingRequest(id);
-  if (!row) return { error: "missing" as const };
-  const token = newActionToken();
-  const tokenHash = hashToken(token);
-  const expiresAt = new Date(Date.now() + TTL_MS);
-  await storeResetToken(row.email, tokenHash, expiresAt);
-  await resolveRequest(row.id, SENT_RESET);
-  const resetUrl = `${appBaseUrl(request)}/staff/reset?token=${token}`;
-  const mailed = (
-    await sendAccountMail({
-      kind: "RESET",
-      toEmail: row.email,
-      relatedEmail: row.email,
-      actionUrl: "",
-      subject: "Migrant Helpdesk password reset",
-      body: resetIssuedOutboxBody(row.email),
-      deliverBody: [
-        "Super Admin sent a password reset link for your Migrant Helpdesk account.",
-        `Account: ${row.email}`,
-        "",
-        "Open this link to set a new password:",
-        resetUrl,
-        "",
-        "Do not reply with a password.",
-      ].join("\n"),
-    })
-  ).sent;
-  return { ok: true as const, mailed, resetUrl, email: row.email };
+  return { ok: true as const, mailed, email: row.email };
 }
 
 export async function completePasswordReset(token: string, password: string) {

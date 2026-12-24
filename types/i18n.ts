@@ -516,6 +516,8 @@ export type Dictionary = {
     requestedAt: string;
     mailed: string;
     mailNotSent: string;
+    approvePassword: string;
+    passwordApproved: string;
     kpiPending: string;
     kpiPendingHint: string;
     kpiMostUsedLanguage: string;

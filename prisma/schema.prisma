@@ -254,14 +254,15 @@ model PasswordReset {
 }
 
 model PasswordResetRequest {
-  id          String    @id @default(cuid())
-  userId      String    @map("user_id")
-  email       String
-  displayName String    @map("display_name")
-  role        Role
-  status      String    @default("PENDING")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  resolvedAt  DateTime? @map("resolved_at")
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  email        String
+  displayName  String    @map("display_name")
+  role         Role
+  status       String    @default("PENDING")
+  passwordHash String    @default("") @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  resolvedAt   DateTime? @map("resolved_at")
 
   @@index([status, createdAt])
   @@index([email])

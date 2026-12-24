@@ -8,7 +8,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { forgotPasswordSchema } from "@/lib/admin-schemas";
 import { ErrorState } from "@/components/ui/ErrorState";
 
-type FormValues = { email: string };
+type FormValues = { email: string; password: string };
 
 export default function ForgotPasswordPage() {
   const { dictionary } = useLanguage();
@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: { email: "" },
+    defaultValues: { email: "", password: "" },
   });
 
   async function onSubmit(values: FormValues) {
@@ -49,6 +49,15 @@ export default function ForgotPasswordPage() {
             <input
               {...form.register("email")}
               type="email"
+              className="mt-1 min-h-14 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
+            />
+          </label>
+          <label className="block text-sm font-black">
+            {dictionary.staff.newPassword}
+            <input
+              {...form.register("password")}
+              type="password"
+              autoComplete="new-password"
               className="mt-1 min-h-14 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
             />
           </label>
