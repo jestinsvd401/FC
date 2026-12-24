@@ -4,6 +4,7 @@ import {
   ACCOUNT_ROLES,
   admissionRowClass,
   canAdmitApplication,
+  canRequestSuperAdminReset,
   canReviewAdmissions,
   isAccountRole,
   isStaffRole,
@@ -78,4 +79,13 @@ test("only Super Admin reviews and admits pending users", () => {
   assert.equal(canReviewAdmissions("LANGUAGE_STAFF"), false);
   assert.equal(canReviewAdmissions("WORKER"), false);
   assert.equal(canReviewAdmissions(null), false);
+});
+
+test("administrators, registered staff, and users may ask Super Admin to reset a password", () => {
+  assert.equal(canRequestSuperAdminReset("ADMIN"), true);
+  assert.equal(canRequestSuperAdminReset("LANGUAGE_STAFF"), true);
+  assert.equal(canRequestSuperAdminReset("WORKER"), true);
+  assert.equal(canRequestSuperAdminReset("SUPER_ADMIN"), false);
+  assert.equal(canRequestSuperAdminReset("VOLUNTEER"), false);
+  assert.equal(canRequestSuperAdminReset(null), false);
 });

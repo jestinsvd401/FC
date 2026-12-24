@@ -5,6 +5,8 @@ export const STAFF_ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF"] as const;
 export const DESK_ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN"] as const;
 export const REGISTER_ROLES = ["ADMIN", "LANGUAGE_STAFF", "WORKER"] as const;
 export const ACCOUNT_ROLES = ["SUPER_ADMIN", "ADMIN", "LANGUAGE_STAFF", "WORKER"] as const;
+/** Administrator, registered staff, and user may ask Super Admin to reset a password. */
+export const SUPER_ADMIN_RESET_ROLES = ["ADMIN", "LANGUAGE_STAFF", "WORKER"] as const;
 /** Roles Super Admin reviews on /staff/super/people. Volunteer stays unlisted. */
 export const PEOPLE_ROLES = ACCOUNT_ROLES;
 export const STAFF_STATUSES = ["PENDING", "ADMITTED", "REJECTED"] as const;
@@ -69,4 +71,8 @@ export function canAdmitApplication(status: string) {
 /** Super Admin reviews registrations. Pending applicants cannot admit themselves. */
 export function canReviewAdmissions(role: string | null | undefined) {
   return role === "SUPER_ADMIN";
+}
+
+export function canRequestSuperAdminReset(role: string | null | undefined) {
+  return SUPER_ADMIN_RESET_ROLES.includes(role as (typeof SUPER_ADMIN_RESET_ROLES)[number]);
 }

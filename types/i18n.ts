@@ -504,6 +504,18 @@ export type Dictionary = {
     when: string;
     host: string;
     spots: string;
+    resetRequests: string;
+    resetRequestsHint: string;
+    resetRequestsEmpty: string;
+    sendPassword: string;
+    sendReset: string;
+    passwordOptional: string;
+    passwordIssuedOnce: string;
+    resetLinkIssued: string;
+    hideSecret: string;
+    requestedAt: string;
+    mailed: string;
+    mailNotSent: string;
     kpiPending: string;
     kpiPendingHint: string;
     kpiMostUsedLanguage: string;
