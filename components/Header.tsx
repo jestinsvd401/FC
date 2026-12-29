@@ -26,6 +26,7 @@ import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 import { loginOptions } from "@/lib/login-options";
+import { foldScrollDelta, nextMenuPeek } from "@/lib/menu-peek";
 import { orgNav, type NavMenuItemRecord } from "@/lib/org-nav";
 
 const wordmark = Archivo_Black({
@@ -47,6 +48,10 @@ export function Header() {
   const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [officeAnchor, setOfficeAnchor] = useState<HTMLButtonElement | null>(null);
   const lastScroll = useRef(0);
+  const peekRef = useRef(true);
+  const cooldownUntilRef = useRef(0);
+  const accumRef = useRef(0);
+  const scrollIdleRef = useRef(0);
 
   useEffect(() => {
     const stored = window.sessionStorage.getItem(MENU_KEY);
@@ -68,21 +73,40 @@ export function Header() {
 
   useEffect(() => {
     lastScroll.current = window.scrollY;
+    peekRef.current = true;
+    accumRef.current = 0;
     function onScroll() {
       const y = window.scrollY;
       const delta = y - lastScroll.current;
-      if (y < 16) {
-        setMenuPeek(true);
-      } else if (delta > 8) {
-        setMenuPeek(false);
-        setOpenGroup(null);
-      } else if (delta < -8) {
-        setMenuPeek(true);
-      }
       lastScroll.current = y;
+      accumRef.current = foldScrollDelta(accumRef.current, delta);
+
+      document.documentElement.dataset.mhScrolling = "";
+      window.clearTimeout(scrollIdleRef.current);
+      scrollIdleRef.current = window.setTimeout(() => {
+        delete document.documentElement.dataset.mhScrolling;
+      }, 140);
+
+      const next = nextMenuPeek(
+        y,
+        accumRef.current,
+        peekRef.current,
+        performance.now(),
+        cooldownUntilRef.current,
+      );
+      accumRef.current = next.accum;
+      cooldownUntilRef.current = next.cooldownUntil;
+      if (next.peek === peekRef.current) return;
+      peekRef.current = next.peek;
+      setMenuPeek(next.peek);
+      if (!next.peek) setOpenGroup(null);
     }
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(scrollIdleRef.current);
+      delete document.documentElement.dataset.mhScrolling;
+    };
   }, []);
 
   useEffect(() => {
@@ -115,7 +139,10 @@ export function Header() {
   const isBackOffice = pathname.startsWith("/staff") || pathname.startsWith("/admin");
 
   return (
-    <header className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300 pt-[env(safe-area-inset-top)]">
+    <header
+      data-mh-peek={menuPeek ? "1" : "0"}
+      className="relative z-[80] overflow-visible border-b-4 border-zinc-950 bg-amber-300 pt-[env(safe-area-inset-top)]"
+    >
       <div className="border-b-2 border-zinc-950 bg-zinc-950 text-amber-300">
         <div className="mx-auto max-w-5xl min-w-0 px-2 py-0.5 text-center sm:px-4">
           <p className="min-w-0 text-[10px] font-black leading-tight sm:text-xs">
@@ -129,7 +156,9 @@ export function Header() {
       <div className="relative z-[120] mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
         <div
           className={`pointer-events-none absolute inset-0 z-[130] flex items-center justify-center px-2 sm:px-4 ${
-            isBackOffice ? "pr-[10rem] sm:pr-[18rem]" : "pr-[6.75rem] sm:pr-[14.5rem]"
+            isBackOffice
+              ? "pr-[10rem] md:pr-[16rem] lg:pr-[18rem]"
+              : "pr-[6.75rem] md:pr-[12.5rem] lg:pr-[14.5rem]"
           }`}
         >
           <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5 sm:gap-2.5">
@@ -176,17 +205,17 @@ export function Header() {
 
             <Link href="/" className="min-w-0 text-center text-zinc-950">
               <span
-                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] md:hidden`}
+                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] lg:hidden`}
               >
                 Migrant
               </span>
               <span
-                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] md:hidden`}
+                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] lg:hidden`}
               >
                 Helpdesk
               </span>
               <span
-                className={`${wordmark.className} hidden whitespace-nowrap text-[2.15rem] leading-none tracking-tight md:block`}
+                className={`${wordmark.className} hidden whitespace-nowrap text-[1.85rem] leading-none tracking-tight lg:block xl:text-[2.15rem]`}
               >
                 Migrant Helpdesk
               </span>
@@ -198,7 +227,7 @@ export function Header() {
         </div>
 
         <div className="relative z-[110] ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <ActionArea compact />
           </div>
           {isBackOffice ? <UserDropMenu /> : null}
