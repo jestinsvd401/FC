@@ -537,7 +537,7 @@ const tl: Dictionary = {
     kpiWeatherChartHint: "Araw-araw na temperatura mula sa Open-Meteo",
     kpiCaseChart: "Mga uri ng case",
     kpiCaseChartHint: "Mga support chat sa Counselor, Medical, at Legal",
-    kpiDownloadCsv: "I-download ang CSV",
+    kpiDownloadCsv: "I-download ang Excel",
     kpiDownloadHint: "I-download ang KPI, wika, case type, at weather tables.",
     kpiNoData: "Wala pang data",
     kpiNone: "Wala",

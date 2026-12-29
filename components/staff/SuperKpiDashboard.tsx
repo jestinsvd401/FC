@@ -8,7 +8,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
-import { formatKpiNumber, kpiCsvFilename, type SuperKpiStats } from "@/lib/kpi-model";
+import { formatKpiNumber, kpiXlsxFilename, type SuperKpiStats } from "@/lib/kpi-model";
 import { LOCALE_LABELS, type Locale } from "@/types/i18n";
 
 function fetchSuperStats() {
@@ -53,18 +53,18 @@ export function SuperKpiDashboard() {
       .finally(() => setLoading(false));
   }
 
-  async function downloadCsv() {
+  async function downloadExcel() {
     setDownloading(true);
     try {
       const response = await fetch("/api/super/stats/csv", { cache: "no-store" });
-      if (!response.ok) throw new Error("csv");
+      if (!response.ok) throw new Error("xlsx");
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       const header = response.headers.get("Content-Disposition");
       const match = header?.match(/filename="([^"]+)"/);
       link.href = url;
-      link.download = match?.[1] || kpiCsvFilename();
+      link.download = match?.[1] || kpiXlsxFilename();
       link.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -190,7 +190,7 @@ export function SuperKpiDashboard() {
 
       <button
         type="button"
-        onClick={() => void downloadCsv()}
+        onClick={() => void downloadExcel()}
         disabled={downloading}
         data-testid="super-csv-download"
         className={`flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-4 border-zinc-950 bg-amber-300 px-4 text-lg font-black text-zinc-950 shadow-[4px_4px_0_#09090b] disabled:opacity-70 ${iconHoverClass}`}

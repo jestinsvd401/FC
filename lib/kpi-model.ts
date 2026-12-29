@@ -2,6 +2,7 @@ import { csvTable } from "@/lib/csv";
 import { DESK_KINDS, type DeskKindName } from "@/lib/desk";
 import { LOCALES } from "@/types/i18n";
 import { DISPLAY_TIMEZONE, type WeatherDay } from "@/lib/weather";
+import { xlsxFromRows } from "@/lib/xlsx";
 
 export const ANON_PREFIX = "anon.";
 export const ANON_DOMAIN = "@helpdesk.local";
@@ -75,17 +76,17 @@ export function formatKpiNumber(value: number, locale: string) {
   return new Intl.NumberFormat(locale === "zh-TW" ? "zh-TW" : locale).format(value);
 }
 
-export function kpiCsvFilename(now = new Date()) {
+export function kpiXlsxFilename(now = new Date()) {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: DISPLAY_TIMEZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now);
-  return `migrant-helpdesk-kpis-${day}.csv`;
+  return `migrant-helpdesk-kpis-${day}.xlsx`;
 }
 
-export function superStatsToCsv(stats: SuperKpiStats): string {
+export function superStatsRows(stats: SuperKpiStats) {
   const rows: Array<Array<string | number | null | undefined>> = [
     ["section", "key", "value"],
     ["summary", "generatedAt", stats.fetchedAt],
@@ -108,5 +109,13 @@ export function superStatsToCsv(stats: SuperKpiStats): string {
   for (const day of stats.weather) {
     rows.push(["weather", day.date, day.min, day.mean, day.max, day.unit]);
   }
-  return `\uFEFF${csvTable(rows)}\r\n`;
+  return rows;
+}
+
+export function superStatsToCsv(stats: SuperKpiStats): string {
+  return `\uFEFF${csvTable(superStatsRows(stats))}\r\n`;
+}
+
+export function superStatsToXlsx(stats: SuperKpiStats) {
+  return xlsxFromRows("KPIs", superStatsRows(stats));
 }

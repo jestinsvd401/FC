@@ -6,10 +6,11 @@ import {
   countsByLanguage,
   formatKpiNumber,
   isAnonymousEmail,
-  kpiCsvFilename,
+  kpiXlsxFilename,
   languageCountsFromGroups,
   mostUsedLanguage,
   superStatsToCsv,
+  superStatsToXlsx,
   type SuperKpiStats,
 } from "./kpi-model";
 
@@ -54,37 +55,52 @@ test("case type pie always includes counselor, medical, and legal", () => {
   ]);
 });
 
-test("CSV quotes commas and Super Admin export includes KPI, language, case, weather", () => {
+const SAMPLE_STATS: SuperKpiStats = {
+  totalUsers: 2,
+  selfcheckUsers: 1,
+  announcements: 3,
+  fetchedAt: "2026-12-24T07:00:00.000Z",
+  source: "catalog",
+  pendingApprovals: 4,
+  mostUsedLanguage: "id",
+  mostUsedLanguageUsers: 8,
+  activeChats: 5,
+  languageUsers: [
+    { language: "en", users: 1 },
+    { language: "id", users: 8 },
+  ],
+  caseTypes: [
+    { kind: "COUNSELOR", count: 2 },
+    { kind: "MEDICAL", count: 1 },
+    { kind: "LEGAL", count: 0 },
+  ],
+  weather: [{ date: "2026-12-24", min: 14, max: 20, mean: 17, unit: "°C" }],
+};
+
+test("CSV quotes commas and Super Admin table includes KPI, language, case, weather", () => {
   assert.equal(csvEscape("Taipei, TW"), '"Taipei, TW"');
   assert.equal(csvTable([["a", "b"], ["1", "2"]]), "a,b\r\n1,2");
-  const stats: SuperKpiStats = {
-    totalUsers: 2,
-    selfcheckUsers: 1,
-    announcements: 3,
-    fetchedAt: "2026-12-24T07:00:00.000Z",
-    source: "catalog",
-    pendingApprovals: 4,
-    mostUsedLanguage: "id",
-    mostUsedLanguageUsers: 8,
-    activeChats: 5,
-    languageUsers: [
-      { language: "en", users: 1 },
-      { language: "id", users: 8 },
-    ],
-    caseTypes: [
-      { kind: "COUNSELOR", count: 2 },
-      { kind: "MEDICAL", count: 1 },
-      { kind: "LEGAL", count: 0 },
-    ],
-    weather: [{ date: "2026-12-24", min: 14, max: 20, mean: 17, unit: "°C" }],
-  };
-  const csv = superStatsToCsv(stats);
+  const csv = superStatsToCsv(SAMPLE_STATS);
   assert.match(csv, /^\uFEFF/);
   assert.match(csv, /summary,pendingApprovals,4/);
   assert.match(csv, /summary,mostUsedLanguage,id/);
   assert.match(csv, /languageUsers,id,8/);
   assert.match(csv, /caseTypes,MEDICAL,1/);
   assert.match(csv, /weather,2026-12-24,14,17,20,°C/);
-  assert.match(kpiCsvFilename(new Date("2026-12-24T16:00:00+08:00")), /^migrant-helpdesk-kpis-2026-12-24\.csv$/);
   assert.equal(formatKpiNumber(1200, "en"), "1,200");
+});
+
+test("Super Admin download is an Excel workbook with the same KPI tables", () => {
+  const xlsx = superStatsToXlsx(SAMPLE_STATS);
+  assert.equal(xlsx.subarray(0, 2).toString("ascii"), "PK");
+  const text = xlsx.toString("utf8");
+  assert.match(text, /xl\/worksheets\/sheet1\.xml/);
+  assert.match(text, /pendingApprovals/);
+  assert.match(text, /mostUsedLanguage/);
+  assert.match(text, /languageUsers/);
+  assert.match(text, /caseTypes/);
+  assert.match(text, /2026-12-24/);
+  assert.match(text, /<v>4<\/v>/);
+  assert.match(text, /<v>8<\/v>/);
+  assert.match(kpiXlsxFilename(new Date("2026-12-24T16:00:00+08:00")), /^migrant-helpdesk-kpis-2026-12-24\.xlsx$/);
 });

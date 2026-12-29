@@ -529,7 +529,7 @@ const zhTW: Dictionary = {
     kpiWeatherChartHint: "Open-Meteo 每日氣溫",
     kpiCaseChart: "案件類型",
     kpiCaseChartHint: "諮商、醫療與法律協助對話",
-    kpiDownloadCsv: "下載 CSV",
+    kpiDownloadCsv: "下載 Excel",
     kpiDownloadHint: "下載統計、語言、案件類型與天氣資料表。",
     kpiNoData: "尚無資料",
     kpiNone: "無",
