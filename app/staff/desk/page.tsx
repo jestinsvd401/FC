@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, MessageCircle, Send, UserPlus } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
+import { chatThreadBubbleClass } from "@/lib/chat-bubble";
 import { isPendingStaffApplication, isPrivateStaffThread } from "@/lib/chat-rules";
 import { mapDeskKind } from "@/lib/desk";
 import type { ChatHistoryItem, ChatMessageRecord, ChatSessionRecord } from "@/types/support";
@@ -266,12 +267,7 @@ export default function LanguageDeskPage() {
           ) : null}
           <ul className="min-h-40 space-y-2">
             {messages.map((message) => (
-              <li
-                key={message.id}
-                className={`max-w-[90%] rounded-xl border-4 border-zinc-950 px-3 py-2 font-bold ${
-                  message.from === "staff" ? "ml-auto bg-amber-300" : "bg-blue-800 text-white"
-                }`}
-              >
+              <li key={message.id} className={chatThreadBubbleClass(message.from, "staff")}>
                 {message.body}
               </li>
             ))}

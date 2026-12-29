@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { chatThreadBubbleClass } from "@/lib/chat-bubble";
 import { isPendingStaffApplication } from "@/lib/chat-rules";
 import { isDeskKind, mapDeskKind } from "@/lib/desk";
 import { isLocale } from "@/lib/staff-roles";
@@ -282,14 +283,7 @@ function ChatInner() {
                   <li className="font-bold text-zinc-700">{session.volunteerAlias}</li>
                 ) : null}
                 {messages.map((message) => (
-                  <li
-                    key={message.id}
-                    className={`max-w-[90%] rounded-xl border-4 border-zinc-950 px-3 py-2 font-bold ${
-                      message.from === "visitor"
-                        ? "ml-auto bg-blue-800 text-white"
-                        : "bg-amber-300 text-zinc-950"
-                    }`}
-                  >
+                  <li key={message.id} className={chatThreadBubbleClass(message.from, "user")}>
                     {message.body}
                   </li>
                 ))}

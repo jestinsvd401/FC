@@ -265,6 +265,8 @@ const vi: Dictionary = {
     langMatch: "Khớp ngôn ngữ",
     admittedMatch: "Nhân sự đã duyệt",
     kindMatch: "Khớp vai",
+    userSide: "Người dùng",
+    staffSide: "Nhân viên",
   },
   visit: {
     pickLanguage: "Chọn ngôn ngữ",

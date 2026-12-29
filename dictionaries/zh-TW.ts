@@ -262,6 +262,8 @@ const zhTW: Dictionary = {
     langMatch: "語言相符",
     admittedMatch: "已核准人員",
     kindMatch: "角色相符",
+    userSide: "使用者",
+    staffSide: "人員",
   },
   visit: {
     pickLanguage: "選擇語言",

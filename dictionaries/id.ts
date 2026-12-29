@@ -265,6 +265,8 @@ const id: Dictionary = {
     langMatch: "Bahasa cocok",
     admittedMatch: "Staf diterima",
     kindMatch: "Peran cocok",
+    userSide: "Pengguna",
+    staffSide: "Staf",
   },
   visit: {
     pickLanguage: "Pilih bahasa",

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { CheckInResultCard } from "@/components/check-in/CheckInResultCard";
+import { chatBubbleOwnAlignClass, chatBubbleToneClass } from "@/lib/chat-bubble";
 import { mapDeskKind, type DeskKindName } from "@/lib/desk";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
@@ -76,9 +77,7 @@ export function UserActivityHistory({
                       return (
                         <li
                           key={message.id}
-                          className={`max-w-[95%] rounded-xl border-4 border-zinc-950 px-3 py-2 text-base font-bold ${
-                            mine ? "bg-blue-800 text-white" : "ml-auto bg-amber-300 text-zinc-950"
-                          }`}
+                          className={`max-w-[95%] rounded-xl border-4 border-zinc-950 px-3 py-2 text-base font-bold ${chatBubbleToneClass(message.from)} ${chatBubbleOwnAlignClass(message.from, "staff")}`}
                         >
                           <span className="block text-xs font-black uppercase tracking-wide opacity-90">
                             {mine ? dictionary.staff.youSent : dictionary.staff.staffReplied}
