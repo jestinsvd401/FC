@@ -535,7 +535,7 @@ const th: Dictionary = {
     kpiWeatherChartHint: "อุณหภูมิรายวันจาก Open-Meteo",
     kpiCaseChart: "ประเภทเคส",
     kpiCaseChartHint: "แชทช่วยเหลือที่ปรึกษา การแพทย์ และกฎหมาย",
-    kpiDownloadCsv: "ดาวน์โหลด CSV",
+    kpiDownloadCsv: "ดาวน์โหลด Excel",
     kpiDownloadHint: "ดาวน์โหลดตาราง KPI ภาษา ประเภทเคส และอากาศ",
     kpiNoData: "ยังไม่มีข้อมูล",
     kpiNone: "ไม่มี",

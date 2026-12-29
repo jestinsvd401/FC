@@ -536,7 +536,7 @@ const vi: Dictionary = {
     kpiWeatherChartHint: "Nhiệt độ hằng ngày từ Open-Meteo",
     kpiCaseChart: "Loại vụ việc",
     kpiCaseChartHint: "Trò chuyện hỗ trợ Tư vấn, Y tế và Pháp lý",
-    kpiDownloadCsv: "Tải CSV",
+    kpiDownloadCsv: "Tải Excel",
     kpiDownloadHint: "Tải bảng KPI, ngôn ngữ, loại vụ việc và thời tiết.",
     kpiNoData: "Chưa có dữ liệu",
     kpiNone: "Không",

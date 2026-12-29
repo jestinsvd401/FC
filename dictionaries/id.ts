@@ -536,7 +536,7 @@ const id: Dictionary = {
     kpiWeatherChartHint: "Suhu harian dari Open-Meteo",
     kpiCaseChart: "Jenis kasus",
     kpiCaseChartHint: "Obrolan bantuan Konselor, Medis, dan Hukum",
-    kpiDownloadCsv: "Unduh CSV",
+    kpiDownloadCsv: "Unduh Excel",
     kpiDownloadHint: "Unduh tabel KPI, bahasa, jenis kasus, dan cuaca.",
     kpiNoData: "Belum ada data",
     kpiNone: "Tidak ada",

@@ -539,7 +539,7 @@ const en: Dictionary = {
     kpiWeatherChartHint: "Daily temperature from Open-Meteo",
     kpiCaseChart: "Case types",
     kpiCaseChartHint: "Support chats by Counselor, Medical, and Legal",
-    kpiDownloadCsv: "Download CSV",
+    kpiDownloadCsv: "Download Excel",
     kpiDownloadHint: "Download KPI, language, case type, and weather tables.",
     kpiNoData: "No data yet",
     kpiNone: "None",
