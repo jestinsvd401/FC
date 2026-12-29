@@ -23,6 +23,7 @@ const zhTW: Dictionary = {
     back: "返回",
     close: "關閉",
     signedInAs: "已登入",
+    backToOffice: "返回後台",
     interfaceUser: "使用者儀表板",
     interfaceStaff: "人員櫃台",
     interfaceAdmin: "管理員",

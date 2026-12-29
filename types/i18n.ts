@@ -25,6 +25,7 @@ export type Dictionary = {
     back: string;
     close: string;
     signedInAs: string;
+    backToOffice: string;
     interfaceUser: string;
     interfaceStaff: string;
     interfaceAdmin: string;

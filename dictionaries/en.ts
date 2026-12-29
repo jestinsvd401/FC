@@ -23,6 +23,7 @@ const en: Dictionary = {
     back: "Back",
     close: "Close",
     signedInAs: "Signed in as",
+    backToOffice: "Back to dashboard",
     interfaceUser: "User dashboard",
     interfaceStaff: "Staff desk",
     interfaceAdmin: "Admin",

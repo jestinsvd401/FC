@@ -23,6 +23,7 @@ const vi: Dictionary = {
     back: "Quay lại",
     close: "Đóng",
     signedInAs: "Đã đăng nhập",
+    backToOffice: "Về bảng điều khiển",
     interfaceUser: "Bảng điều khiển người dùng",
     interfaceStaff: "Bàn nhân viên",
     interfaceAdmin: "Quản trị",
