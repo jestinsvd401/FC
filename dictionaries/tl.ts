@@ -266,6 +266,8 @@ const tl: Dictionary = {
     langMatch: "Language match",
     admittedMatch: "Admitted staff",
     kindMatch: "Role match",
+    userSide: "Gumagamit",
+    staffSide: "Kawani",
   },
   visit: {
     pickLanguage: "Pumili ng wika",

@@ -267,6 +267,8 @@ const en: Dictionary = {
     langMatch: "Language match",
     admittedMatch: "Admitted staff",
     kindMatch: "Role match",
+    userSide: "User",
+    staffSide: "Staff",
   },
   visit: {
     pickLanguage: "Choose your language",

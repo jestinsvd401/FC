@@ -263,6 +263,8 @@ export type Dictionary = {
     langMatch: string;
     admittedMatch: string;
     kindMatch: string;
+    userSide: string;
+    staffSide: string;
   };
   visit: {
     pickLanguage: string;

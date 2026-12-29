@@ -264,6 +264,8 @@ const th: Dictionary = {
     langMatch: "ภาษาตรง",
     admittedMatch: "เจ้าหน้าที่ที่อนุมัติ",
     kindMatch: "บทบาทตรง",
+    userSide: "ผู้ใช้",
+    staffSide: "เจ้าหน้าที่",
   },
   visit: {
     pickLanguage: "เลือกภาษา",

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { SuperHubNav } from "@/components/staff/SuperHubNav";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { chatTraceBubbleClass, isStaffChatMessage } from "@/lib/chat-bubble";
 import { mapDeskKind } from "@/lib/desk";
 import type { ChatMessageRecord, ChatSessionRecord } from "@/types/support";
 import { CardSkeleton } from "@/components/ui/Skeleton";
@@ -86,8 +87,11 @@ export default function SuperChatTracesPage() {
             {open === item.id ? (
               <ul className="mt-3 space-y-2">
                 {(item.messages ?? []).map((message) => (
-                  <li key={message.id} className="rounded-lg border-2 border-zinc-950 px-2 py-1 text-sm font-semibold">
-                    <span className="font-black">{message.from}:</span> {message.body}
+                  <li key={message.id} className={chatTraceBubbleClass(message.from)}>
+                    <span className="font-black">
+                      {isStaffChatMessage(message.from) ? dictionary.chat.staffSide : dictionary.chat.userSide}:
+                    </span>{" "}
+                    {message.body}
                   </li>
                 ))}
               </ul>
