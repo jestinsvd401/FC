@@ -78,6 +78,8 @@ body {
 
 .lucide {
   cursor: pointer;
+  /* Hover belongs to the host, not the thin SVG stroke (self-hover scale shivers). */
+  pointer-events: none;
   transition:
     transform 160ms ease,
     filter 160ms ease,
@@ -92,8 +94,7 @@ body {
   article:hover .lucide:not(.mh-icon-chevron),
   select:hover .lucide:not(.mh-icon-chevron),
   .group:hover .lucide:not(.mh-icon-chevron),
-  .icon-hover:hover .lucide:not(.mh-icon-chevron),
-  .lucide:not(.mh-icon-chevron):hover {
+  .icon-hover:hover .lucide:not(.mh-icon-chevron) {
     transform: translateY(-2px) scale(1.12);
     filter: drop-shadow(3px 3px 0 #09090b);
     outline: 2px solid #fbbf24;
@@ -143,8 +144,7 @@ button:active .lucide:not(.mh-icon-chevron) {
   article.mh-kpi:hover .lucide:not(.mh-icon-chevron),
   .mh-kpi a:hover .lucide:not(.mh-icon-chevron),
   .mh-kpi button:hover .lucide:not(.mh-icon-chevron),
-  .mh-kpi label:hover .lucide:not(.mh-icon-chevron),
-  .mh-kpi .lucide:not(.mh-icon-chevron):hover {
+  .mh-kpi label:hover .lucide:not(.mh-icon-chevron) {
     transform: translateY(-3px);
     filter: none;
     outline: none;
@@ -165,4 +165,18 @@ button:active .lucide:not(.mh-icon-chevron) {
   .mh-kpi:hover .mh-kpi-value {
     font-weight: 900;
   }
+}
+
+/* While the page is scrolling, freeze host/icon lifts so a laptop pointer
+   on the sticky menu cannot flicker hover transforms on and off. */
+html[data-mh-scrolling] .icon-hover {
+  transform: none;
+  transition: none;
+}
+
+html[data-mh-scrolling] .lucide:not(.mh-icon-chevron) {
+  transform: none;
+  filter: none;
+  outline: none;
+  transition: none;
 }
