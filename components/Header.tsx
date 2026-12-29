@@ -24,8 +24,10 @@ import { NavSubmenu } from "@/components/NavSubmenu";
 import { SessionBar } from "@/components/SessionBar";
 import { UserDropMenu } from "@/components/UserDropMenu";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { useAuthSession } from "@/components/providers/AuthSessionProvider";
 import { iconHoverClass } from "@/lib/icon-hover";
 import { loginOptions } from "@/lib/login-options";
+import { backOfficeLabel, backOfficePath } from "@/lib/office-nav";
 import { foldScrollDelta, nextMenuPeek } from "@/lib/menu-peek";
 import { orgNav, type NavMenuItemRecord } from "@/lib/org-nav";
 
@@ -38,6 +40,7 @@ const MENU_KEY = "mh-header-menu";
 
 export function Header() {
   const { dictionary } = useLanguage();
+  const { user } = useAuthSession();
   const pathname = usePathname();
   const [cmsItems, setCmsItems] = useState<NavMenuItemRecord[] | undefined>(undefined);
   const groups = orgNav(dictionary, cmsItems);
@@ -137,6 +140,8 @@ export function Header() {
 
   const loginItems = loginOptions(dictionary);
   const isBackOffice = pathname.startsWith("/staff") || pathname.startsWith("/admin");
+  const officeHref = user ? backOfficePath(user.role, user.staffStatus) : null;
+  const showUserDrop = isBackOffice || Boolean(user);
 
   return (
     <header
@@ -156,36 +161,55 @@ export function Header() {
       <div className="relative z-[120] mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
         <div
           className={`pointer-events-none absolute inset-0 z-[130] flex items-center justify-center px-2 sm:px-4 ${
-            isBackOffice
+            showUserDrop
               ? "pr-[10rem] md:pr-[16rem] lg:pr-[18rem]"
               : "pr-[6.75rem] md:pr-[12.5rem] lg:pr-[14.5rem]"
           }`}
         >
           <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5 sm:gap-2.5">
             <div className="relative z-[140] shrink-0">
-              <button
-                type="button"
-                data-office-emblem=""
-                ref={setOfficeAnchor}
-                onClick={() => {
-                  setOfficeOpen((open) => !open);
-                  setOpenGroup(null);
-                }}
-                className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
-                aria-expanded={officeOpen}
-                aria-haspopup="menu"
-                title={dictionary.staff.officeTitle}
-              >
-                <Image
-                  src="/logo-mark.png"
-                  alt="Migrant Help Desk"
-                  fill
-                  sizes="72px"
-                  className="object-cover"
-                  priority
-                />
-              </button>
-              {officeOpen && officeAnchor ? (
+              {user && officeHref ? (
+                <Link
+                  href={officeHref}
+                  data-office-emblem=""
+                  data-testid="back-office-emblem"
+                  className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
+                  title={`${dictionary.nav.backToOffice} · ${backOfficeLabel(user.role, dictionary)}`}
+                >
+                  <Image
+                    src="/logo-mark.png"
+                    alt={`${dictionary.nav.backToOffice} · ${backOfficeLabel(user.role, dictionary)}`}
+                    fill
+                    sizes="72px"
+                    className="object-cover"
+                    priority
+                  />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  data-office-emblem=""
+                  ref={setOfficeAnchor}
+                  onClick={() => {
+                    setOfficeOpen((open) => !open);
+                    setOpenGroup(null);
+                  }}
+                  className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
+                  aria-expanded={officeOpen}
+                  aria-haspopup="menu"
+                  title={dictionary.staff.officeTitle}
+                >
+                  <Image
+                    src="/logo-mark.png"
+                    alt="Migrant Help Desk"
+                    fill
+                    sizes="72px"
+                    className="object-cover"
+                    priority
+                  />
+                </button>
+              )}
+              {!officeHref && officeOpen && officeAnchor ? (
                 <NavSubmenu anchor={officeAnchor} label={dictionary.staff.officeTitle}>
                   {loginItems.map((item) => (
                     <li key={`office-${item.href}`} role="none">
@@ -230,7 +254,7 @@ export function Header() {
           <div className="hidden md:block">
             <ActionArea compact />
           </div>
-          {isBackOffice ? <UserDropMenu /> : null}
+          {showUserDrop ? <UserDropMenu /> : null}
           <button
             type="button"
             onClick={toggleMenu}

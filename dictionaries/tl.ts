@@ -23,6 +23,7 @@ const tl: Dictionary = {
     back: "Bumalik",
     close: "Isara",
     signedInAs: "Naka-sign in bilang",
+    backToOffice: "Bumalik sa dashboard",
     interfaceUser: "User dashboard",
     interfaceStaff: "Desk ng staff",
     interfaceAdmin: "Admin",

@@ -23,6 +23,7 @@ const id: Dictionary = {
     back: "Kembali",
     close: "Tutup",
     signedInAs: "Masuk sebagai",
+    backToOffice: "Kembali ke dasbor",
     interfaceUser: "Dasbor pengguna",
     interfaceStaff: "Meja staf",
     interfaceAdmin: "Admin",

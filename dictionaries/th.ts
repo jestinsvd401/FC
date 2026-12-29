@@ -23,6 +23,7 @@ const th: Dictionary = {
     back: "ย้อนกลับ",
     close: "ปิด",
     signedInAs: "เข้าสู่ระบบในชื่อ",
+    backToOffice: "กลับไปแดชบอร์ด",
     interfaceUser: "แดชบอร์ดผู้ใช้",
     interfaceStaff: "โต๊ะเจ้าหน้าที่",
     interfaceAdmin: "ผู้ดูแล",

@@ -1,51 +1,18 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-
-type SessionUser = {
-  displayName: string;
-  email: string;
-  role: string;
-};
-
-function interfaceTitle(
-  role: string,
-  pathname: string,
-  dictionary: ReturnType<typeof useLanguage>["dictionary"],
-) {
-  if (role === "SUPER_ADMIN") return dictionary.nav.interfaceSuper;
-  if (role === "WORKER") return dictionary.nav.interfaceUser;
-  if (pathname.startsWith("/admin")) return dictionary.nav.interfaceAdmin;
-  return dictionary.nav.interfaceStaff;
-}
+import { useAuthSession } from "@/components/providers/AuthSessionProvider";
+import { officeInterfaceTitle } from "@/lib/office-nav";
 
 export function SessionBar() {
   const { dictionary } = useLanguage();
   const pathname = usePathname();
-  const [user, setUser] = useState<SessionUser | null>(null);
-
-  useEffect(() => {
-    void fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { item?: SessionUser } | null) => {
-        if (data?.item?.role) {
-          setUser({
-            displayName: data.item.displayName ?? "",
-            email: data.item.email ?? "",
-            role: data.item.role,
-          });
-        } else {
-          setUser(null);
-        }
-      })
-      .catch(() => setUser(null));
-  }, [pathname]);
+  const { user } = useAuthSession();
 
   if (!user) return null;
 
-  const title = interfaceTitle(user.role, pathname, dictionary);
+  const title = officeInterfaceTitle(user.role, pathname, dictionary);
   const who = user.displayName || user.email;
 
   return (
