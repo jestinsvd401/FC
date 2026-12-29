@@ -112,7 +112,7 @@ export function HomeNewsWarp({
           onIndexChange={(index) => setFront(((index % feed.length) + feed.length) % feed.length)}
           onSelect={select}
           autoplay={!open}
-          interval={7.5}
+          interval={6}
           step={1}
           warp={warp}
           background="#09090b"

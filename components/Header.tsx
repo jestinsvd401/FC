@@ -163,7 +163,7 @@ export function Header() {
 
       <SessionBar />
 
-      <div className="relative z-[120] mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
+      <div className="relative z-[120] mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-0.5 sm:min-h-[5rem] sm:px-4">
         <div
           className={`pointer-events-none absolute inset-0 z-[130] flex items-center justify-center px-2 sm:px-4 ${
             showOfficeIcon
@@ -184,14 +184,14 @@ export function Header() {
                   href={officeHref}
                   data-office-emblem=""
                   data-testid="back-office-emblem"
-                  className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
+                  className={`relative z-[140] block size-[4.25rem] overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.75rem] ${iconHoverClass}`}
                   title={officeTitle}
                 >
                   <Image
                     src="/logo-mark.png"
                     alt={officeTitle}
                     fill
-                    sizes="72px"
+                    sizes="76px"
                     className="object-cover"
                     priority
                   />
@@ -205,7 +205,7 @@ export function Header() {
                     setOfficeOpen((open) => !open);
                     setOpenGroup(null);
                   }}
-                  className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
+                  className={`relative z-[140] block size-[4.25rem] overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.75rem] ${iconHoverClass}`}
                   aria-expanded={officeOpen}
                   aria-haspopup="menu"
                   title={dictionary.staff.officeTitle}
@@ -214,7 +214,7 @@ export function Header() {
                     src="/logo-mark.png"
                     alt="Migrant Help Desk"
                     fill
-                    sizes="72px"
+                    sizes="76px"
                     className="object-cover"
                     priority
                   />
@@ -240,21 +240,21 @@ export function Header() {
 
             <Link href="/" className="min-w-0 text-center text-zinc-950">
               <span
-                className={`${wordmark.className} block leading-[0.86] tracking-tight lg:hidden ${
-                  showOfficeIcon ? "text-[1.1rem] sm:text-[1.7rem]" : "text-[1.4rem] sm:text-[1.7rem]"
+                className={`${wordmark.className} block leading-[0.82] tracking-tight lg:hidden ${
+                  showOfficeIcon ? "text-[1.25rem] sm:text-[1.85rem]" : "text-[1.55rem] sm:text-[1.95rem]"
                 }`}
               >
                 Migrant
               </span>
               <span
-                className={`${wordmark.className} block leading-[0.86] tracking-tight lg:hidden ${
-                  showOfficeIcon ? "text-[1.1rem] sm:text-[1.7rem]" : "text-[1.4rem] sm:text-[1.7rem]"
+                className={`${wordmark.className} block leading-[0.82] tracking-tight lg:hidden ${
+                  showOfficeIcon ? "text-[1.25rem] sm:text-[1.85rem]" : "text-[1.55rem] sm:text-[1.95rem]"
                 }`}
               >
                 Helpdesk
               </span>
               <span
-                className={`${wordmark.className} hidden whitespace-nowrap text-[1.85rem] leading-none tracking-tight lg:block xl:text-[2.15rem]`}
+                className={`${wordmark.className} hidden whitespace-nowrap text-[2rem] leading-none tracking-tight lg:block xl:text-[2.4rem]`}
               >
                 Migrant Helpdesk
               </span>
