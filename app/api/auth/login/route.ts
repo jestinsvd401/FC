@@ -8,8 +8,6 @@ import { applyPasswordHash, findStaffByEmail } from "@/lib/staff-data";
 import { isAccountRole, matchesLoginRole, postLoginPath } from "@/lib/staff-roles";
 import { superAdminPasswordMatches } from "@/lib/super-admin-account";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(request: Request) {
   const parsed = await readJson(request, loginSchema);
   if ("error" in parsed) return parsed.error;
