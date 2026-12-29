@@ -12,6 +12,7 @@ import {
   HeartHandshake,
   Home,
   Info,
+  LayoutDashboard,
   LogIn,
   Menu,
   Newspaper,
@@ -142,6 +143,10 @@ export function Header() {
   const isBackOffice = pathname.startsWith("/staff") || pathname.startsWith("/admin");
   const officeHref = user ? backOfficePath(user.role, user.staffStatus) : null;
   const showUserDrop = isBackOffice || Boolean(user);
+  const showOfficeIcon = Boolean(user && officeHref);
+  const officeTitle = user
+    ? `${dictionary.nav.backToOffice} · ${backOfficeLabel(user.role, dictionary)}`
+    : dictionary.nav.backToOffice;
 
   return (
     <header
@@ -161,12 +166,18 @@ export function Header() {
       <div className="relative z-[120] mx-auto flex min-h-[4.5rem] max-w-5xl min-w-0 items-center px-2 py-1 sm:min-h-[5rem] sm:px-4">
         <div
           className={`pointer-events-none absolute inset-0 z-[130] flex items-center justify-center px-2 sm:px-4 ${
-            showUserDrop
-              ? "pr-[10rem] md:pr-[16rem] lg:pr-[18rem]"
-              : "pr-[6.75rem] md:pr-[12.5rem] lg:pr-[14.5rem]"
+            showOfficeIcon
+              ? "pr-[14rem] md:pr-[19.25rem] lg:pr-[21.25rem]"
+              : showUserDrop
+                ? "pr-[10rem] md:pr-[16rem] lg:pr-[18rem]"
+                : "pr-[6.75rem] md:pr-[12.5rem] lg:pr-[14.5rem]"
           }`}
         >
-          <div className="pointer-events-auto flex min-w-0 max-w-full items-center justify-center gap-1.5 sm:gap-2.5">
+          <div
+            className={`pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 overflow-hidden sm:gap-2.5 ${
+              showOfficeIcon ? "justify-start md:justify-center" : "justify-center"
+            }`}
+          >
             <div className="relative z-[140] shrink-0">
               {user && officeHref ? (
                 <Link
@@ -174,11 +185,11 @@ export function Header() {
                   data-office-emblem=""
                   data-testid="back-office-emblem"
                   className={`relative z-[140] block size-16 overflow-hidden rounded-full border-4 bg-white shadow-[2px_2px_0_#09090b] sm:size-[4.5rem] ${iconHoverClass}`}
-                  title={`${dictionary.nav.backToOffice} · ${backOfficeLabel(user.role, dictionary)}`}
+                  title={officeTitle}
                 >
                   <Image
                     src="/logo-mark.png"
-                    alt={`${dictionary.nav.backToOffice} · ${backOfficeLabel(user.role, dictionary)}`}
+                    alt={officeTitle}
                     fill
                     sizes="72px"
                     className="object-cover"
@@ -229,12 +240,16 @@ export function Header() {
 
             <Link href="/" className="min-w-0 text-center text-zinc-950">
               <span
-                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] lg:hidden`}
+                className={`${wordmark.className} block leading-[0.86] tracking-tight lg:hidden ${
+                  showOfficeIcon ? "text-[1.1rem] sm:text-[1.7rem]" : "text-[1.4rem] sm:text-[1.7rem]"
+                }`}
               >
                 Migrant
               </span>
               <span
-                className={`${wordmark.className} block text-[1.4rem] leading-[0.86] tracking-tight sm:text-[1.7rem] lg:hidden`}
+                className={`${wordmark.className} block leading-[0.86] tracking-tight lg:hidden ${
+                  showOfficeIcon ? "text-[1.1rem] sm:text-[1.7rem]" : "text-[1.4rem] sm:text-[1.7rem]"
+                }`}
               >
                 Helpdesk
               </span>
@@ -250,10 +265,21 @@ export function Header() {
           </div>
         </div>
 
-        <div className="relative z-[110] ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+        <div className="relative z-[150] ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <div className="hidden md:block">
             <ActionArea compact />
           </div>
+          {showOfficeIcon && officeHref ? (
+            <Link
+              href={officeHref}
+              data-testid="back-office-icon"
+              title={officeTitle}
+              className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-4 bg-zinc-950 text-amber-300 ${iconHoverClass}`}
+            >
+              <LayoutDashboard className="size-5" strokeWidth={2.5} aria-hidden />
+              <span className="sr-only">{officeTitle}</span>
+            </Link>
+          ) : null}
           {showUserDrop ? <UserDropMenu /> : null}
           <button
             type="button"
