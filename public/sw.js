@@ -1,4 +1,4 @@
-const CACHE = "mh-pwa-v3";
+const CACHE = "mh-pwa-v4";
 const PRECACHE = [
   "/",
   "/icons/icon-192.png",
@@ -31,12 +31,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith("/api/")) {
-    event.respondWith(
-      fetch(request).catch(() =>
-        caches.match(request).then((cached) => cached || Response.error()),
-      ),
-    );
+  const skipCache =
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/staff") ||
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/account");
+  if (skipCache) {
+    event.respondWith(fetch(request));
     return;
   }
 

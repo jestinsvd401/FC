@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { getDictionary } from "@/dictionaries";
 import { forgotPasswordSchema } from "@/lib/admin-schemas";
 import { passwordApprovedOutboxBody } from "@/lib/password-reset";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword, secretsEqual, verifyPassword } from "@/lib/password";
 import { LOCALES } from "@/types/i18n";
 
 test("forgot password requires the requester's new password", () => {
@@ -13,6 +13,12 @@ test("forgot password requires the requester's new password", () => {
     forgotPasswordSchema.safeParse({ email: "admin@example.com", password: "new-pass-ok" }).success,
     true,
   );
+});
+
+test("secretsEqual is length-safe and case-sensitive", () => {
+  assert.equal(secretsEqual("abc", "abc"), true);
+  assert.equal(secretsEqual("abc", "ab"), false);
+  assert.equal(secretsEqual("Abc", "abc"), false);
 });
 
 test("chosen passwords are stored as hashes and approval mail omits secrets", () => {

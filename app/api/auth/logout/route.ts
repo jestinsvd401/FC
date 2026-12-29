@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import { clearAdminSession } from "@/lib/admin-auth";
+import { clearStaffSession } from "@/lib/session-cookies";
 
 export async function POST() {
-  await clearAdminSession();
-  return NextResponse.json({ ok: true });
+  const response = NextResponse.json(
+    { ok: true },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+  return clearStaffSession(response);
 }

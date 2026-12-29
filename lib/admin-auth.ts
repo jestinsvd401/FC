@@ -1,11 +1,16 @@
 import { cookies } from "next/headers";
 import { jsonError } from "@/lib/http";
+import {
+  ADMIN_COOKIE,
+  ADMIN_EMAIL_COOKIE,
+  STAFF_STATUS_COOKIE,
+  applyStaffSessionCookies,
+  expireStaffSessionCookies,
+} from "@/lib/session-cookies";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { isAccountRole, isDeskAdminRole, isStaffRole } from "@/lib/staff-roles";
 
-export const ADMIN_COOKIE = "mh_role";
-export const ADMIN_EMAIL_COOKIE = "mh_email";
-export const STAFF_STATUS_COOKIE = "mh_status";
+export { ADMIN_COOKIE, ADMIN_EMAIL_COOKIE, STAFF_STATUS_COOKIE };
 
 export function demoAdminPassword() {
   return process.env.ADMIN_DEMO_PASSWORD ?? "helpdesk-admin";
@@ -25,10 +30,7 @@ export async function getSession() {
         jar.get(ADMIN_COOKIE)?.value !== role ||
         jar.get(STAFF_STATUS_COOKIE)?.value !== status
       ) {
-        const options = cookieOptions();
-        jar.set(ADMIN_COOKIE, role, options);
-        jar.set(ADMIN_EMAIL_COOKIE, email, options);
-        jar.set(STAFF_STATUS_COOKIE, status, options);
+        applyStaffSessionCookies(jar, { email, role, status });
       }
     }
   }
@@ -40,21 +42,9 @@ export async function getAdminRole() {
   return session.role;
 }
 
-function cookieOptions() {
-  return {
-    httpOnly: true,
-    sameSite: "lax" as const,
-    path: "/",
-    maxAge: 60 * 60 * 8,
-  };
-}
-
 export async function setStaffSession(email: string, role: string, status: string) {
   const jar = await cookies();
-  const options = cookieOptions();
-  jar.set(ADMIN_COOKIE, role, options);
-  jar.set(ADMIN_EMAIL_COOKIE, email, options);
-  jar.set(STAFF_STATUS_COOKIE, status, options);
+  applyStaffSessionCookies(jar, { email, role, status });
 }
 
 export async function setAdminSession(email: string) {
@@ -63,9 +53,7 @@ export async function setAdminSession(email: string) {
 
 export async function clearAdminSession() {
   const jar = await cookies();
-  jar.delete(ADMIN_COOKIE);
-  jar.delete(ADMIN_EMAIL_COOKIE);
-  jar.delete(STAFF_STATUS_COOKIE);
+  expireStaffSessionCookies(jar);
 }
 
 export async function requireStaff() {

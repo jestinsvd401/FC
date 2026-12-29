@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { attachStaffSession } from "@/lib/session-cookies";
 import { findStaffByEmail } from "@/lib/staff-data";
 import { isAccountRole, isDeskAdminRole, isStaffRole } from "@/lib/staff-roles";
 
@@ -17,10 +18,7 @@ function applySession(
   response: NextResponse,
   session: { email: string; role: string; status: string },
 ) {
-  response.cookies.set("mh_role", session.role, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
-  response.cookies.set("mh_email", session.email, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
-  response.cookies.set("mh_status", session.status, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
-  return response;
+  return attachStaffSession(response, session);
 }
 
 export async function middleware(request: NextRequest) {

@@ -9,7 +9,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    void fetch("/api/auth/me")
+    void fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { item?: { role: string; staffStatus: string } } | null) => {
         setRole(data?.item?.role ?? null);

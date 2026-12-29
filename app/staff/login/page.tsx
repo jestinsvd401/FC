@@ -32,10 +32,12 @@ function StaffLoginForm() {
       form.setValue("email", "");
       return;
     }
-    void fetch("/api/staff/login-hints")
+    void fetch("/api/staff/login-hints", { credentials: "include", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { superAdminEmail?: string } | null) => {
-        if (data?.superAdminEmail) form.setValue("email", data.superAdminEmail);
+        if (data?.superAdminEmail && !form.getValues("email")) {
+          form.setValue("email", data.superAdminEmail);
+        }
       })
       .catch(() => undefined);
   }, [form, role]);
@@ -45,6 +47,8 @@ function StaffLoginForm() {
     setError(null);
     const response = await fetch("/api/auth/login", {
       method: "POST",
+      credentials: "include",
+      cache: "no-store",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...values, role: selected.role }),
     });
@@ -101,6 +105,11 @@ function StaffLoginForm() {
           <input
             {...form.register("email")}
             type="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            inputMode="email"
             className="mt-1 min-h-14 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
           />
         </label>
@@ -109,6 +118,7 @@ function StaffLoginForm() {
           <input
             {...form.register("password")}
             type="password"
+            autoComplete="current-password"
             className="mt-1 min-h-14 w-full min-w-0 rounded-xl border-4 border-zinc-950 px-3 text-lg font-semibold"
           />
         </label>
