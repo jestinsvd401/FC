@@ -27,7 +27,7 @@ export function SessionBar() {
   const [user, setUser] = useState<SessionUser | null>(null);
 
   useEffect(() => {
-    void fetch("/api/auth/me")
+    void fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { item?: SessionUser } | null) => {
         if (data?.item?.role) {

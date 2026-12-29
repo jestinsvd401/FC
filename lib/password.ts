@@ -15,3 +15,16 @@ export function verifyPassword(password: string, stored: string | null | undefin
   if (next.length !== prev.length) return false;
   return timingSafeEqual(next, prev);
 }
+
+export function secretsEqual(left: string, right: string) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  const size = Math.max(a.length, b.length);
+  const paddedA = Buffer.alloc(size + 1);
+  const paddedB = Buffer.alloc(size + 1);
+  a.copy(paddedA);
+  b.copy(paddedB);
+  paddedA[size] = a.length;
+  paddedB[size] = b.length;
+  return timingSafeEqual(paddedA, paddedB);
+}

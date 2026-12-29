@@ -86,7 +86,7 @@ export default function UserAccountPage() {
   }, [items]);
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include", cache: "no-store" });
     router.push("/");
     router.refresh();
   }

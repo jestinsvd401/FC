@@ -37,7 +37,7 @@ export function SuperHubNav() {
   const { dictionary } = useLanguage();
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include", cache: "no-store" });
     router.push("/staff/login?role=SUPER_ADMIN");
     router.refresh();
   }
